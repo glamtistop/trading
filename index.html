@@ -823,7 +823,7 @@ function ideas(a, side){
     const b = sc.bear;
     B_ = {name:'Short the breakdown below support', entry:b.trig, stop:b.inv, t1:b.tgt, t2: next(b.tgt, -1) ?? (b.tgt - (b.inv - b.trig)),
       when:`Wait for a 1h candle to close below ${fd(b.trig)} on stronger volume, then short the first bounce that fails to get back above it.`,
-      status: b.status === 'Confirmed' ? ['CONFIRMED','up','The breakdown and failed retest have happened.'] : b.status === 'Failed' ? ['FAILED','dn','Price broke down and then closed back above. Stand aside.'] : ['WAITING','am',`Price is ${((px - b.trig)/px*100).toFixed(1)}% above the level.`]};
+      status: b.status === 'Confirmed' ? ['CONFIRMED','up','The breakdown and failed retest have happened.'] : b.status === 'Failed' ? ['FAILED','dn','Price broke down and then closed back above. Stand aside.'] : ['WAITING','am', px <= b.trig ? `Price is just below ${fd(b.trig)} but no 1h candle has closed below it on stronger volume yet.` : `Price is ${((px - b.trig)/px*100).toFixed(1)}% above the level.`]};
   } else {
     const wick = c1.map(c => c.l).filter(l => l < S && l > S*0.97), stop = Math.min(S - a1, wick.length ? Math.min(...wick) : Infinity)*0.999;
     const t1 = R > S ? R : next(S, 1), t2 = t1 != null ? (next(t1, 1) ?? t1 + (S - stop)) : null, off = px < S*0.998, far = !off && (px - S)/px > 0.03;
@@ -833,7 +833,7 @@ function ideas(a, side){
     const b = sc.bull;
     B_ = {name:'Buy the breakout above resistance', entry:b.trig, stop:b.inv, t1:b.tgt, t2: next(b.tgt, 1) ?? (b.tgt + (b.trig - b.inv)),
       when:`Wait for a 1h candle to close above ${fd(b.trig)} on stronger volume, then buy the first pullback that holds above it.`,
-      status: b.raw === 'Confirmed' ? ['CONFIRMED','up','The breakout and held retest have happened.'] : b.raw === 'Failed' ? ['FAILED','dn','Price broke out and then closed back below. Stand aside.'] : ['WAITING','am',`Price is ${((b.trig - px)/px*100).toFixed(1)}% below the level.`]};
+      status: b.raw === 'Confirmed' ? ['CONFIRMED','up','The breakout and held retest have happened.'] : b.raw === 'Failed' ? ['FAILED','dn','Price broke out and then closed back below. Stand aside.'] : ['WAITING','am', px >= b.trig ? `Price is just above ${fd(b.trig)} but no 1h candle has closed above it on stronger volume yet.` : `Price is ${((b.trig - px)/px*100).toFixed(1)}% below the level.`]};
   }
   [A_, B_].forEach(x => { x.d = Math.abs(x.stop - x.entry);
     x.block = lv.filter(p => dir < 0 ? (p < x.entry - 0.25*x.d && p > x.entry - 2*x.d) : (p > x.entry + 0.25*x.d && p < x.entry + 2*x.d)).sort((p,q) => (p - q)*dir)[0];
