@@ -1,0 +1,10 @@
+{
+  "name": "setup-desk",
+  "private": true,
+  "type": "module",
+  "description": "Crypto futures setup study app: live Hyperliquid data, no API keys.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

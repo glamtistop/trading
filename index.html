@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup Desk</title>
+<meta name="description" content="Crypto futures setup study tool: live levels, scenarios, positioning and a paper-trade calculator.">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Setup Desk">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a trader's rulebook - calm, exact, no hype.
+   IDEA: a departure board for setups: one status, two scenarios, then the evidence and the money.
+   COLOUR and TYPE: white / black / signal red, green only for bullish and gains, amber for waiting; Archivo wide + Archivo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#9c9c9c);--line:light-dark(#e2e2e2,#2a2a2a);--card:light-dark(#f5f5f5,#171717);--red:#e4002b;--grn:light-dark(#0b7a50,#2fbf86);--amb:light-dark(#9a5b00,#e0a040)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:22px;margin-bottom:8px}h3{font-size:17px}
+.band{padding:clamp(18px,3vw,34px) max(4vw,14px);border-top:3px solid var(--ink)}
+.mut{color:var(--mut)}.small{font-size:13px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--grn)}.dn{color:var(--red)}.am{color:var(--amb)}
+button,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;min-height:44px;padding:8px 12px}
+button{font-weight:700;cursor:pointer}button.pri{background:var(--ink);color:var(--bg)}button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:16px max(4vw,14px) 6px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(28px,6vw,44px)}
+.chips{display:flex;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;contain:inline-size;padding:4px max(4vw,14px) 8px;scroll-snap-type:x proximity}
+.chips button{flex:none;min-width:64px;scroll-snap-align:start}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips input{flex:none;width:110px;text-transform:uppercase}
+.jump{display:flex;gap:14px;overflow-x:auto;contain:inline-size;padding:0 max(4vw,14px) 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.jump a{color:var(--ink);flex:none}
+#status{margin:0 max(4vw,14px) 10px;padding:10px 12px;border-left:4px solid var(--amb);background:var(--card);font-size:14px;display:none}
+#toast{position:sticky;top:0;z-index:5;margin:0;padding:10px max(4vw,14px);background:var(--ink);color:var(--bg);font-size:14px;display:none}
+.inst{padding:0 max(4vw,14px);font-size:13px}
+.inst b{font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border:1.5px solid currentColor;border-radius:99px;vertical-align:middle}
+/* status */
+.hero{padding:6px max(4vw,14px) 18px;display:grid;gap:14px}
+.px{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.px .big{font-size:clamp(36px,9vw,56px);font-weight:800;font-stretch:115%;line-height:1}
+.stat-big{font-size:clamp(30px,8vw,46px);font-weight:800;font-stretch:115%;line-height:1.02}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:760px){.cards{grid-template-columns:1fr 1fr}}
+.card{border:1.5px solid var(--ink);border-radius:8px;padding:14px;display:grid;gap:8px;align-content:start}
+.card .head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.kv{font-size:15px;border-top:1px solid var(--line);padding-top:4px}
+.kv>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;padding:4px 0;border-bottom:1px solid var(--line)}
+.kv .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.kv .lab{color:var(--mut);font-size:13px}
+.flag{padding:6px 8px;border-left:4px solid var(--amb);background:var(--card);font-size:14px}
+details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
+ul.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
+ul.chk li{display:grid;grid-template-columns:1.4em 1fr;gap:4px}
+/* tf + chart */
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:960px){.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.r,th.r{text-align:right}
+.fig{position:relative;min-height:340px;border:1.5px solid var(--ink);border-radius:6px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:6px}
+.legend i{display:inline-block;width:18px;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.seg button{min-height:36px;padding:4px 12px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.stat{border-top:2px solid var(--ink);padding-top:6px}.stat .v.wrap{white-space:normal;font-size:15px;font-weight:500}.stat .k{font-size:13px;color:var(--mut)}.stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.plan label,.form label{display:grid;gap:2px;font-size:13px;color:var(--mut)}.plan input,.plan select,.form input,.form select{width:100%}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.verdict{font-size:28px;font-weight:800;font-stretch:115%;margin:16px 0 4px}
+.news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.news li{border-top:1px solid var(--line);padding-top:8px}
+.news a{color:var(--ink);font-weight:700}
+tbody tr[data-c]{cursor:pointer}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0 2px 7.5em;text-align:left!important}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut);font-size:13px}}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:14px}.log li{border-top:1px solid var(--line);padding-top:6px}
+</style>
+</head>
+<body>
+<div id="toast" role="alert"></div>
+<header>
+  <h1>Setup Desk</h1>
+  <div class="small mut" id="fresh">Loading live data…</div>
+</header>
+<nav class="chips" id="chips" aria-label="Watchlist"></nav>
+<datalist id="coinlist"></datalist>
+<nav class="jump" aria-label="Sections"><a href="#sec-setup">Setup</a><a href="#sec-chart">Chart</a><a href="#sec-pos">Positioning</a><a href="#sec-news">News</a><a href="#sec-calc">Calculator</a><a href="#sec-hist">History</a><a href="#sec-scan">Scanner</a><a href="#sec-alerts">Alerts</a></nav>
+<div id="status" role="status"></div>
+
+<div class="inst" id="inst">—</div>
+
+<section class="hero" id="sec-setup" aria-label="Current read">
+  <div>
+    <div class="px"><span class="big num" id="price">—</span><span class="num" id="chg"></span></div>
+    <div class="stat-big am" id="read" style="margin-top:10px">Loading…</div>
+    <p id="readTxt" style="margin:6px 0 0;font-size:17px"></p>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="band" id="sec-chart" aria-labelledby="h-tf">
+  <h2 id="h-tf">Three timeframes</h2>
+  <div class="top">
+    <div>
+      <table id="tfTab"><tbody></tbody></table>
+      <p class="small mut" id="tfNote" style="margin-top:8px"></p>
+    </div>
+    <div>
+      <div class="row seg" id="tfsel" role="group" aria-label="Chart timeframe"><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="15m" aria-pressed="false">15m</button></div>
+      <div class="fig" style="margin-top:8px"><canvas id="cv" role="img" aria-label="Candles with confirmation, target and invalidation levels"></canvas></div>
+      <div class="legend"><span><i style="border-color:var(--grn)"></i>support</span><span><i style="border-color:var(--red)"></i>resistance (last lower high)</span><span><i style="border-color:var(--grn);border-top-style:dashed"></i>bullish target</span><span><i style="border-color:var(--red);border-top-style:dashed"></i>bearish target</span><span><i style="border-color:var(--amb);border-top-style:dotted"></i>invalidation</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>planner entry</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="sec-pos" aria-labelledby="h-pos">
+  <h2 id="h-pos">Futures positioning &amp; strength vs Bitcoin</h2>
+  <div class="grid2">
+    <div id="posBox" class="small">Loading…</div>
+    <div id="btcBox" class="small">Loading…</div>
+  </div>
+</section>
+
+<section class="band" id="sec-news" aria-labelledby="h-news">
+  <h2 id="h-news">News &amp; catalysts</h2>
+  <p class="small mut">Headlines from CoinDesk, Cointelegraph and Decrypt, newest first.</p>
+  <ul class="news" id="newsList"><li class="mut small">Loading…</li></ul>
+  <h3 style="margin-top:18px">Economic events that move crypto <span class="small mut" id="evStat"></span></h3>
+  <ul class="news" id="evList" style="margin-top:8px"><li class="mut small">Loading…</li></ul>
+  <p class="small mut" style="margin-top:10px">Not covered by free feeds: token unlock schedules (check <a href="https://tokenomist.ai" target="_blank" rel="noopener noreferrer">Tokenomist</a>) and exchange listing notices (check each exchange's announcements page).</p>
+</section>
+
+<section class="band" id="sec-calc" aria-labelledby="h-plan">
+  <h2 id="h-plan">Profit and loss calculator <span class="tag mut">paper trade</span></h2>
+  <p class="small mut">Filled in from the setup above as an example entry at the trigger level. Change any number. Nothing here places an order. Fees are an assumption: check your own BYDFi rate.</p>
+  <div class="plan">
+    <label>Side<select id="p_side"><option value="long">Long</option><option value="short">Short</option></select></label>
+    <label>Entry<input id="p_entry" type="number" step="any" inputmode="decimal"></label>
+    <label>Stop (invalidation)<input id="p_stop" type="number" step="any" inputmode="decimal"></label>
+    <label>Target<input id="p_tgt" type="number" step="any" inputmode="decimal"></label>
+    <label>Account ($)<input id="p_acct" type="number" step="any" inputmode="decimal" value="800"></label>
+    <label>Risk budget ($)<input id="p_risk" type="number" step="any" inputmode="decimal" value="8"></label>
+    <label>Leverage (×)<input id="p_lev" type="number" step="any" inputmode="decimal" value="5"></label>
+    <label>Fee per side (%)<input id="p_fee" type="number" step="any" inputmode="decimal" value="0.06"></label>
+    <label>Slippage per side (%)<input id="p_slip" type="number" step="any" inputmode="decimal" value="0.02"></label>
+    <label>Hours held (funding)<input id="p_hrs" type="number" step="any" inputmode="decimal" value="24"></label>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="p_reset" type="button">Reset to the setup</button></div>
+  <div class="verdict" id="p_verdict">—</div>
+  <div class="small" id="p_why"></div>
+  <div class="out" id="p_out"></div>
+  <p class="small mut" id="p_px" style="margin-top:12px"></p>
+  <p class="small mut">Mark price vs last price: on most futures venues liquidation is triggered by the mark price, while a stop order can be set to trigger on either. I couldn't find BYDFi's own rule published, so check the "trigger by" setting in the BYDFi order ticket. If your stop triggers on last price and sits close to the liquidation price, a mark-price move can liquidate you first. The liquidation figure here is a rough estimate (0.5% maintenance margin assumed), not BYDFi's number.</p>
+</section>
+
+<section class="band" id="sec-hist" aria-labelledby="h-hist">
+  <h2 id="h-hist">Historical setup results</h2>
+  <p class="small mut">Replays the same rules over the last 2,000 1-hour candles from Hyperliquid (about 83 days). Entry at the next bar's open, stop from the last 8 bars, target 2R, 48-bar limit, costs from the calculator, funding left out. The rules were fixed before testing and not tuned to this data. Results are shown for the later 40% of the window as the held-out test; the earlier 60% is for reference. A win rate shows only when the test window has at least 30 examples.</p>
+  <div class="row"><button class="pri" id="hGo" type="button">Test this coin</button><button id="hPool" type="button">Pool the whole watchlist</button><span class="small mut" id="hStat"></span></div>
+  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Setup</th><th class="r">Examples (test)</th><th class="r">Target first</th><th class="r">Avg gain</th><th class="r">Avg loss</th><th class="r">Expectancy</th><th>Window</th></tr></thead><tbody id="hTab"><tr><td colspan="7" class="mut">Not run yet.</td></tr></tbody></table></div>
+</section>
+
+<section class="band" id="sec-scan" aria-labelledby="h-scan">
+  <h2 id="h-scan">Coin scanner</h2>
+  <p class="small mut">Runs the same rules on every coin in your watchlist. Add coins with the + box at the top. Prices come from one shared Hyperliquid call, so scanning is quick.</p>
+  <div class="row"><button class="pri" id="scanGo" type="button">Scan watchlist</button><span class="small mut" id="scanStat"></span></div>
+  <div class="row seg" id="flt" role="group" aria-label="Filter" style="margin-top:8px">
+    <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="reclaim" aria-pressed="false">Support reclaimed</button><button type="button" data-f="held" aria-pressed="false">Breakout held</button><button type="button" data-f="broke" aria-pressed="false">Support broke</button><button type="button" data-f="squeeze" aria-pressed="false">Possible squeeze</button><button type="button" data-f="hl" aria-pressed="false">Higher low turned</button>
+  </div>
+  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Coin</th><th>Status</th><th>Signal</th><th>4h trend</th><th class="r">Price</th><th class="r">24h</th><th class="r">Funding/yr</th></tr></thead><tbody id="scanTab"><tr><td colspan="7" class="mut">Not scanned yet.</td></tr></tbody></table></div>
+</section>
+
+<section class="band" id="sec-alerts" aria-labelledby="h-al">
+  <h2 id="h-al">Alerts</h2>
+  <p class="small mut"><b>Alerts only fire while this page is open</b> (checked every 3 minutes, and on candle closes it sees). A web page can't push to a closed phone. Keep the page open (on iPhone, add it to your Home Screen first so it can show notifications).</p>
+  <div class="form">
+    <label>Coin<select id="a_coin"></select></label>
+    <label>Alert when<select id="a_type"><option value="1h|above">1h candle closes above</option><option value="1h|below">1h candle closes below</option><option value="15m|above">15m candle closes above</option><option value="15m|below">15m candle closes below</option><option value="4h|above">4h candle closes above</option><option value="4h|below">4h candle closes below</option><option value="bull|status">Bullish retest confirmed</option><option value="bear|status">Bearish retest confirmed</option></select></label>
+    <label id="a_lvl_w">Level<input id="a_lvl" type="number" step="any" inputmode="decimal"></label>
+    <button class="pri" id="a_add" type="button">Add alert</button>
+  </div>
+  <div class="row" style="margin-top:8px"><button class="sm" id="a_notif" type="button">Allow notifications</button><span class="small mut" id="a_stat"></span></div>
+  <h3 style="margin-top:16px">Active</h3><ul class="log" id="a_list"></ul>
+  <h3 style="margin-top:16px">What changed</h3><ul class="log" id="a_log"></ul>
+</section>
+
+<footer class="band small mut">Study tool, not financial advice. Every label is a mechanical check of visible rules on completed candles; it doesn't predict price. Free data sources: prices, candles, funding and open interest from the <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noopener noreferrer">Hyperliquid public API</a> (BYDFi prices can differ slightly); open-interest history and long/short ratio from Binance USD-M futures (OKX as backup); headlines from CoinDesk, Cointelegraph and Decrypt RSS; economic events from Forex Factory.</footer>
+
+<script>
+{
+/* ---------- engine ---------- */
+const H1 = 3600e3, H4 = 4*H1, M15 = 900e3, TFMS = {'4h':H4,'1h':H1,'15m':M15};
+const neg = cs => cs.map(c => ({t:c.t, o:-c.o, h:-c.l, l:-c.h, c:-c.c, v:c.v, closed:c.closed}));
+function swings(cs, k, tf){
+  const out = [];
+  for (let i = k; i < cs.length - k; i++){
+    if (!cs[i+k].closed) continue;
+    let hi = true, lo = true;
+    for (let j = i-k; j <= i+k; j++){ if (j === i) continue;
+      if (j < i){ if (cs[j].h >= cs[i].h) hi = false; if (cs[j].l <= cs[i].l) lo = false; }
+      else { if (cs[j].h > cs[i].h) hi = false; if (cs[j].l < cs[i].l) lo = false; } }
+    const conf = cs[i+k].t + tf;
+    if (hi) out.push({type:'H', t:cs[i].t, p:cs[i].h, conf});
+    if (lo) out.push({type:'L', t:cs[i].t, p:cs[i].l, conf});
+  }
+  return out;
+}
+function trendOf(cs, k, tf){
+  const sw = swings(cs, k, tf), hs = sw.filter(x => x.type === 'H'), ls = sw.filter(x => x.type === 'L');
+  if (hs.length < 2 || ls.length < 2) return null;
+  const [h0, h1] = hs.slice(-2), [l0, l1] = ls.slice(-2);
+  return {dir: h1.p > h0.p && l1.p > l0.p ? 'up' : h1.p < h0.p && l1.p < l0.p ? 'down' : 'mixed', hs:[h0.p,h1.p], ls:[l0.p,l1.p]};
+}
+const rvol = (cs, n=20) => cs.map((c,i) => { if (i < n) return null; let s = 0; for (let j = i-n; j < i; j++) s += cs[j].v; return s > 0 ? c.v/(s/n) : null; });
+function levelScan(cs, L, from, rv, volX, tolPct){
+  const tol = Math.abs(L)*tolPct/100, ev = []; let st = null;
+  for (let i = 0; i < cs.length; i++){
+    const b = cs[i]; if (b.t < from) continue; if (!b.closed) break;
+    if (st === null) st = b.c > L ? 'pre' : 'below';
+    if (st === 'pre'){ if (b.c <= L) st = 'below'; continue; }
+    if (st === 'below' || st === 'weak'){
+      if (b.c > L){ const strong = rv[i] != null && rv[i] >= volX; st = strong ? 'broken' : 'weak'; ev.push({t:b.t, e: strong ? 'break' : 'weakbreak', rv:rv[i], i}); continue; }
+      if (st === 'weak') st = 'below';
+      if (b.h > L) ev.push({t:b.t, e:'fake', i});
+      continue;
+    }
+    if (b.c <= L){ ev.push({t:b.t, e: st === 'held' ? 'lost' : 'failed', i}); st = 'below'; continue; }
+    if (st === 'broken' && b.l <= L + tol){ ev.push({t:b.t, e:'held', i}); st = 'held'; }
+  }
+  return {st: st || 'below', ev};
+}
+function higherLow(c4, k){
+  const cs = c4.filter(c => c.closed); if (cs.length < 4*k+6) return {state:'none'};
+  const sw = swings(cs, k, H4), H = sw.filter(x => x.type === 'H').pop(); if (!H) return {state:'none'};
+  const L1 = sw.filter(x => x.type === 'L' && x.t < H.t).pop(); if (!L1) return {state:'none'};
+  const hi = cs.findIndex(c => c.t === H.t); let st = 'pullback', pl = Infinity, plI = -1, confT = null;
+  for (let j = hi+1; j < cs.length; j++){ const b = cs[j];
+    if (b.c < L1.p){ st = 'broken'; break; }
+    if (st === 'pullback'){ if (b.l < pl){ pl = b.l; plI = j; } else if (plI >= 0 && b.c > cs[plI].h){ st = 'turned'; confT = b.t; } if (b.c > H.p) st = 'running'; }
+    else { if (b.c < pl){ st = 'pullback'; confT = null; pl = b.l; plI = j; } else if (b.c > H.p) st = 'running'; } }
+  return {state:st, confT, fresh: !!confT && confT >= cs[cs.length-1].t - 2*H4, L1:L1.p, pl: isFinite(pl) ? pl : null, trigger: plI >= 0 ? cs[plI].h : null};
+}
+function structure(c4, c1, P){
+  const C4 = c4.filter(c => c.closed), C1 = c1.filter(c => c.closed);
+  if (C4.length < 20 || C1.length < 30) return {none:'Not enough candles yet.'};
+  const sw = swings(c4, P.k, H4), hs = sw.filter(x => x.type === 'H'), ls = sw.filter(x => x.type === 'L');
+  if (hs.length < 2 || ls.length < 2) return {none:'Not enough 4h swings to map the trend.'};
+  const [h0, h1] = hs.slice(-2), [l0, l1] = ls.slice(-2);
+  const trend = h1.p > h0.p && l1.p > l0.p ? 'up' : h1.p < h0.p && l1.p < l0.p ? 'down' : 'mixed';
+  const rv = rvol(c1, 20), now = C1[C1.length-1].t;
+  const res = levelScan(c1, h1.p, h1.conf, rv, P.volX, P.tol);
+  const sup = levelScan(neg(c1), -l1.p, l1.conf, rv, P.volX, P.tol);
+  const last = (r, e) => r.ev.filter(x => e.includes(x.e)).pop();
+  const out = {trend, S:l1.p, R:h1.p, lowerHigh: h1.p < h0.p, hs:[h0.p,h1.p], ls:[l0.p,l1.p], sig:[], hl: higherLow(c4, P.k), sw4: sw, rv, res, sup, now};
+  const add = (key, t, extra) => out.sig.push(Object.assign({key, t}, extra || {}));
+  if (sup.st === 'held') add('reject', last(sup,['held']).t, {rv:(last(sup,['break'])||{}).rv});
+  else if (sup.st === 'broken'){ const x = last(sup,['break']); add('brokeDown', x.t, {rv:x.rv}); }
+  if (res.st === 'held') add('holdUp', last(res,['held']).t, {rv:(last(res,['break'])||{}).rv});
+  else if (res.st === 'broken'){ const x = last(res,['break']); add('brokeUp', x.t, {rv:x.rv}); }
+  else if (res.st === 'weak' || (res.st === 'below' && last(res,['failed','lost']) && last(res,['failed','lost']).t >= now - 6*H1)){ const x = last(res,['failed','lost','weakbreak']); if (x) add('contested', x.t); }
+  const fk = last(sup, ['fake','failed']);
+  if (fk && fk.t >= now - 12*H1 && (sup.st === 'below' || sup.st === 'pre')) add('reclaim', fk.t);
+  if (out.hl.state === 'turned' && out.hl.fresh) add('hlTurn', out.hl.confT);
+  else if (out.hl.state === 'pullback') add('hlWatch', null);
+  const pr = {reject:0, holdUp:0, brokeUp:1, brokeDown:1, contested:2, reclaim:2, hlTurn:3, hlWatch:4};
+  out.sig.sort((a,b) => pr[a.key] - pr[b.key] || (b.t||0) - (a.t||0));
+  return out;
+}
+
+/* ---------- formatting ---------- */
+const $ = id => document.getElementById(id);
+const fmtT = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
+const fmtD = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'});
+const pt = t => (fmtD.format(t) === fmtD.format(Date.now()) ? '' : fmtD.format(t) + ', ') + fmtT.format(t) + ' PT';
+const fp = p => p == null || !isFinite(p) ? '—' : Number(p).toLocaleString('en-US',{maximumFractionDigits: Math.abs(p) >= 1000 ? 0 : Math.abs(p) >= 10 ? 2 : Math.abs(p) >= 1 ? 3 : 6});
+const fd = p => p == null || !isFinite(p) ? '—' : '$' + fp(p);
+const pct = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
+const money = v => (v < 0 ? '−$' : '$') + Math.abs(v).toFixed(2);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- data: free public sources ---------- */
+const HL = 'https://api.hyperliquid.xyz/info';
+let useProxy = true;
+const E = (code, msg) => Object.assign(new Error(msg || code), {code});
+async function getJSON(url, ms){
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 15000);
+  try {
+    const r = await fetch(url, {signal: ctl.signal});
+    let j = null; try { j = await r.json(); } catch(e){}
+    if (!r.ok) throw E(j && j.error ? j.error : 'http', 'HTTP ' + r.status);
+    return j;
+  } catch(e){ if (e.name === 'AbortError') throw E('timeout'); if (!e.code) e.code = 'network'; throw e; }
+  finally { clearTimeout(tm); }
+}
+async function hlDirect(body){
+  const r = await fetch(HL, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw E(r.status === 429 ? 'rate_limited' : 'unknown_coin');
+  const j = await r.json(); if (j == null) throw E('unknown_coin'); return j;
+}
+async function hl(q, body){
+  if (useProxy){
+    try { return await getJSON('/api/hl?' + new URLSearchParams(q)); }
+    catch(e){ if (e.code === 'unknown_coin' || e.code === 'timeout' || e.code === 'rate_limited') throw e; useProxy = false; }
+  }
+  return hlDirect(body);
+}
+async function candles(sym, interval, limit){
+  const ms = TFMS[interval], start = (Math.floor(Date.now()/ms) - limit) * ms;
+  const arr = await hl({type:'candles', coin:sym, interval, start}, {type:'candleSnapshot', req:{coin:sym, interval, startTime:start, endTime:Date.now()}});
+  if (!Array.isArray(arr)) throw E('format');
+  if (!arr.length) throw E('unknown_coin');
+  const now = Date.now();
+  const cs = arr.map(r => ({t:+r.t, o:+r.o, h:+r.h, l:+r.l, c:+r.c, v:+r.v})).filter(c => isFinite(c.t) && isFinite(c.c)).sort((a,b) => a.t - b.t);
+  cs.forEach(c => c.closed = c.t + ms <= now);
+  return {cs, stored: now};
+}
+const CTX = {};
+async function ctxs(dex){
+  const k = dex || '', c = CTX[k]; if (c && Date.now() - c.t < 20000) return c.map;
+  const j = await hl({type:'ctx', dex:k}, k ? {type:'metaAndAssetCtxs', dex:k} : {type:'metaAndAssetCtxs'});
+  if (!Array.isArray(j) || !j[0] || !Array.isArray(j[0].universe)) throw E('format');
+  const map = {}; j[0].universe.forEach((u, i) => { if (!u.isDelisted) map[u.name] = j[1][i]; });
+  CTX[k] = {t: Date.now(), map}; return map;
+}
+async function quote(sym){
+  const dex = sym.includes(':') ? sym.split(':')[0] : '', m = await ctxs(dex), x = m[sym];
+  if (!x) throw E('unknown_coin');
+  const mk = +x.markPx, prev = +x.prevDayPx;
+  return {markPrice: mk, fundingRate: +x.funding, openInterest: +x.openInterest, change24h: prev > 0 ? (mk/prev - 1)*100 : NaN, midPx: x.midPx != null ? +x.midPx : null, oraclePx: +x.oraclePx, vol24: +x.dayNtlVlm};
+}
+const ERR = {
+  unknown_coin: 'Hyperliquid doesn\'t list that market. Check the symbol (for example BTC, SOL, or xyz:GOLD for builder markets).',
+  rate_limited: 'Hyperliquid is rate-limiting right now. Tap Retry in a minute.',
+  timeout: 'The data source didn\'t answer in time. Tap Retry.',
+  network: 'Couldn\'t reach the data source. Check your connection, then tap Retry.',
+  http: 'The data source returned an error. Tap Retry.',
+  format: 'The data source answered in an unexpected format.',
+  not_listed: 'Not listed on Binance or OKX futures, so there\'s no free open-interest history for it.',
+  feeds_unavailable: 'The news feeds didn\'t answer.',
+  calendar_unavailable: 'The economic calendar didn\'t answer.'
+};
+const errMsg = e => ERR[e && e.code] || ('Data error: ' + (e && e.message || e));
+function showErr(e){ const s = $('status'); s.style.display = 'block'; s.innerHTML = esc(errMsg(e)) + ' <button type="button" id="retry" class="sm" style="margin-left:6px">Retry</button>'; $('retry').onclick = () => { s.style.display = 'none'; load(cur, true); }; }
+
+/* ---------- coins ---------- */
+let coins = store.get('sdl_coins', ['BTC','ETH','SOL','HYPE','XRP','DOGE']), cur = store.get('sdl_cur', 'BTC');
+function chips(){
+  $('chips').innerHTML = coins.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c === cur}">${esc(c)}</button>`).join('') + '<input id="addc" list="coinlist" placeholder="Search coin" aria-label="Search or add a coin" maxlength="20"><button type="button" id="addb">+</button>' + (coins.length > 1 ? '<button type="button" id="delb" title="Remove current coin">−</button>' : '');
+  $('a_coin').innerHTML = coins.map(c => `<option>${esc(c)}</option>`).join(''); $('a_coin').value = cur;
+}
+$('chips').addEventListener('click', e => {
+  const c = e.target.dataset && e.target.dataset.c;
+  if (c){ cur = c; store.set('sdl_cur', cur); chips(); load(cur); }
+  if (e.target.id === 'addb') addCoin();
+  if (e.target.id === 'delb'){ coins = coins.filter(x => x !== cur); cur = coins[0]; store.set('sdl_coins', coins); store.set('sdl_cur', cur); chips(); load(cur); }
+});
+$('chips').addEventListener('keydown', e => { if (e.target.id === 'addc' && e.key === 'Enter') addCoin(); });
+function addCoin(){ const v = ($('addc').value || '').trim(); if (!v) return; const s = /^[a-z]+:/i.test(v) ? v.replace(/^[a-z]+/i, m => m.toLowerCase()) : v.toUpperCase(); if (!coins.includes(s)) coins.push(s); cur = s; store.set('sdl_coins', coins); store.set('sdl_cur', cur); chips(); load(cur); }
+
+/* ---------- read, scenarios ---------- */
+const P = {k:2, volX:1.5, tol:0.3};
+const READ = {
+  reject:['Drop could continue','dn','short','It closed below support on stronger volume, bounced, and was rejected at that level. Old support is acting as resistance.'],
+  holdUp:['Trend may be changing up','up','long','It closed above the last lower high on stronger volume and held it on the pullback.'],
+  brokeUp:['Broke the lower high · watch the pullback','am','long','A 1h close above the last lower high on stronger volume. The first pullback shows whether buyers defend it.'],
+  brokeDown:['Broke support · watch the bounce','am','short','A 1h close below support on stronger volume. If the bounce is rejected there, the drop could continue.'],
+  contested:['Contested at the lower high','am','long','Price broke the last lower high but a later 1h candle closed back below it, or the break came on light volume.'],
+  reclaim:['Support reclaimed','up','long','Price dipped below support and closed back above it within the last 12 hours.'],
+  hlTurn:['Higher low turned up','up','long','The 4h pullback stayed above the previous swing low and a 4h candle closed back up.'],
+  hlWatch:['Pulling back above the prior low','am','long','The 4h pullback is still above the previous swing low. Watch for a 4h close back up.'],
+  none:['No signal','mut',null,'Price is between the levels.']
+};
+const BASE = s => s.includes(':') ? s.split(':')[1] : s;
+function levelsOf(a){ const s1 = swings(a.c1.slice(-96), 2, H1); return a.st.sw4.concat(s1).map(x => x.p); }
+function sideStatus(r, now){
+  const ev = r.ev, le = ev[ev.length-1];
+  if (r.st === 'held') return 'Confirmed';
+  if (le && (le.e === 'failed' || le.e === 'lost') && le.t >= now - 12*H1) return 'Invalidated';
+  return 'Watching';
+}
+function checklist(r, side){
+  const ev = r.ev, br = ev.filter(x => x.e === 'break' || x.e === 'weakbreak').pop(), held = ev.filter(x => x.e === 'held').pop(), bad = ev.filter(x => x.e === 'failed' || x.e === 'lost').pop();
+  const word = side === 'bull' ? 'above' : 'below';
+  const out = [];
+  out.push(br ? {ok:true, t:`A 1h candle closed ${word} the level (${pt(br.t)}).`} : {ok:null, t:`No 1h close ${word} the level yet.`});
+  out.push(br ? (br.e === 'break' ? {ok:true, t:`Volume ${br.rv.toFixed(2)}× its 20-bar average, above the 1.5× bar.`} : {ok:false, t:`Volume ${br.rv != null ? br.rv.toFixed(2) + '×' : 'n/a'}, under the 1.5× bar. Light-volume breaks don't count.`}) : {ok:null, t:'Volume check waits for a close through the level.'});
+  const rt = side === 'bull' ? 'held the level on the first retest' : 'was rejected at the level on the first retest';
+  if (held) out.push({ok:true, t:`Price ${rt} (${pt(held.t)}).`});
+  else if (bad && br && bad.t > br.t) out.push({ok:false, t:`Price closed back ${side === 'bull' ? 'below' : 'above'} the level (${pt(bad.t)}). Setup failed.`});
+  else out.push({ok:null, t:br && br.e === 'break' ? 'Retest pending: wait for a pullback to the level.' : 'Retest pending.'});
+  return out;
+}
+function scenarios(a){
+  const st = a.st; if (st.none) return null;
+  const c1 = a.c1.filter(c => c.closed), px = +(a.q.markPrice ?? c1[c1.length-1].c), lv = levelsOf(a), now = st.now;
+  const mk = (side) => {
+    const bull = side === 'bull', trig = bull ? st.R : st.S, r = bull ? st.res : st.sup;
+    const tg = bull ? lv.filter(p => p > trig*1.003).sort((x,y) => x-y)[0] : lv.filter(p => p < trig*0.997).sort((x,y) => y-x)[0];
+    const iv = bull ? lv.filter(p => p < trig*0.995).sort((x,y) => y-x)[0] : lv.filter(p => p > trig*1.005).sort((x,y) => x-y)[0];
+    const inv = iv != null ? iv * (bull ? 0.999 : 1.001) : (bull ? st.S*0.999 : st.R*1.001);
+    const risk = Math.abs(trig - inv);
+    const placeholder = tg == null, tgt = tg != null ? tg : (bull ? trig + 2*risk : trig - 2*risk);
+    const reward = Math.abs(tgt - trig), rr = risk > 0 ? reward/risk : 0;
+    let status = sideStatus(r, now), via = '';
+    if (bull && st.hl.state === 'turned' && st.hl.fresh && status !== 'Confirmed'){ status = 'Confirmed'; via = 'via the 4h higher-low turn'; }
+    return {side, trig, tgt, inv, risk, reward, rr, placeholder, status, via, room: tgt - px, roomPct: (tgt - px)/px*100, chk: checklist(r, side),
+      why: bull ? `Confirm level ${fd(trig)} is the last 4h lower high. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level above'}. Invalidation ${fd(inv)} is just under ${iv != null ? 'the nearest swing low below the trigger' : 'support'}.`
+        : `Confirm level ${fd(trig)} is the latest 4h swing low. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level below'}. Invalidation ${fd(inv)} is just above ${iv != null ? 'the nearest swing high above the trigger' : 'resistance'}.`};
+  };
+  return {bull: mk('bull'), bear: mk('bear'), px};
+}
+function overall(a){
+  const sc = a.sc, st = a.st, sym = BASE(a.sym);
+  if (!sc) return {label:'WAIT', cls:'am', txt: st.none || 'Not enough data.'};
+  const bu = sc.bull.status === 'Confirmed', be = sc.bear.status === 'Confirmed';
+  if (bu && !be) return {label:'BULLISH SETUP', cls:'up', txt:`${sym} ${sc.bull.via ? 'shows a 4h higher low that turned back up' : `closed above ${fd(sc.bull.trig)} on stronger volume and held it on the retest`}, so the bounce setup is confirmed. It fails on a 1h close back below ${fd(sc.bull.trig)}.`};
+  if (be && !bu) return {label:'BEARISH SETUP', cls:'dn', txt:`${sym} closed below ${fd(sc.bear.trig)} on stronger volume and was rejected on the retest, so the breakdown setup is confirmed. It fails on a 1h close back above ${fd(sc.bear.trig)}.`};
+  const bounce = a.t1 && a.t1.dir === 'up' && st.trend === 'down';
+  if (bu && be) return {label:'WAIT', cls:'am', txt:'Both a bounce and a breakdown read as confirmed at once. The signals conflict, so wait for one to fail.'};
+  return {label:'WAIT', cls:'am', txt: bounce ? `${sym} is bouncing on the 1-hour chart inside a 4-hour downtrend. A 1h close above ${fd(sc.bull.trig)} with a held retest would confirm the bounce; a close below ${fd(sc.bear.trig)} with a failed reclaim would confirm the drop.`
+    : `${sym} hasn't confirmed either way. A 1h close above ${fd(sc.bull.trig)} that holds on the retest is bullish; a close below ${fd(sc.bear.trig)} that fails to reclaim is bearish.` };
+}
+
+let A = null, EX = {};
+const LAST = {};
+async function core(sym){
+  const [q, k4, k1, k15] = await Promise.all([quote(sym), candles(sym,'4h',120), candles(sym,'1h',168), candles(sym,'15m',200)]);
+  const st = structure(k4.cs, k1.cs, P);
+  const a = {sym, q, c4:k4.cs, c1:k1.cs, c15:k15.cs, st, stored: Math.min(k4.stored, k1.stored, k15.stored)};
+  a.sc = scenarios(a); a.t1 = trendOf(k1.cs, 2, H1); a.t15 = trendOf(k15.cs, 2, M15);
+  if (a.sc){ LAST[sym] = {lv: levelsOf(a), px: a.sc.px, S: st.S, R: st.R}; noteState(sym, a.sc); }
+  return a;
+}
+async function load(sym, fresh){
+  $('read').textContent = 'Loading ' + sym + '…'; $('read').className = 'stat-big mut';
+  try {
+    const a = await core(sym); if (sym !== cur) return;
+    $('status').style.display = 'none'; A = a; render(); plan(true); extras(sym, fresh);
+  } catch(e){ if (sym === cur) showErr(e); }
+}
+function render(){
+  const {sym, q, c1, st, sc} = A, last = c1[c1.length-1];
+  const px = +(q.markPrice ?? last.c), ch = +q.change24h, f = +q.fundingRate, ov = overall(A);
+  const lastClose = A.c1.filter(c => c.closed).slice(-1)[0], age = (Date.now() - (lastClose.t + H1))/60000, stale = age > 75;
+  $('inst').innerHTML = `<b>Hyperliquid</b> (public API) · ${esc(BASE(sym))}-USD perpetual contract · updated ${fmtT.format(A.stored)} PT · <span class="${stale ? 'dn' : 'up'}"><b>${stale ? 'STALE (last 1h close ' + Math.round(age) + ' min ago)' : 'LIVE'}</b></span> · BYDFi pair for comparison: ${esc(BASE(sym))}USDT.P`;
+  $('price').textContent = fp(px);
+  $('chg').innerHTML = isFinite(ch) ? `<span class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}% 24h</span>` : '';
+  $('fresh').textContent = 'Updated ' + fmtT.format(A.stored) + ' PT · refreshes every 2 min';
+  $('read').textContent = ov.label; $('read').className = 'stat-big ' + ov.cls; $('readTxt').textContent = ov.txt;
+  $('cards').innerHTML = sc ? card(sc.bull, 'Bullish scenario', 'up') + card(sc.bear, 'Bearish scenario', 'dn') : '';
+  tfTable(); draw();
+}
+const BADGE = {Watching:'am', Confirmed:'up', Invalidated:'dn'};
+function card(s, title, cls){
+  const bull = s.side === 'bull', sym = BASE(A.sym), ok = {true:'✓', false:'✗', null:'○'};
+  const sentence = bull ? `A 1-hour close above ${fd(s.trig)} on stronger volume, then a retest that holds. Next target ${fd(s.tgt)}.` : `A 1-hour close below ${fd(s.trig)} on stronger volume, then a failed attempt to reclaim it. Next target ${fd(s.tgt)}.`;
+  const flag = s.rr < 2 ? `<div class="flag"><b>Target too close for the risk.</b> ${s.rr.toFixed(2)}:1 reward to risk if entered at the trigger; your rule needs 2:1.</div>` : '';
+  const dollar = n => (n >= 1 ? n.toFixed(2) : n.toPrecision(3));
+  return `<article class="card"><div class="head"><h3 class="${cls}">${title}</h3><span class="tag ${BADGE[s.status]}">${s.status.toUpperCase()}</span></div>
+  <div class="small">${esc(sentence)}${s.via ? ' <span class="mut">(' + esc(s.via) + ')</span>' : ''}</div>
+  <div class="kv">
+  <div><span class="lab">${bull ? 'Confirms above' : 'Confirms below'}</span><span class="big">${fd(s.trig)}</span></div>
+  <div><span class="lab">Next target</span><span class="big">${fd(s.tgt)}${s.placeholder ? ' <span class="small mut">(2R placeholder)</span>' : ''}</span></div>
+  <div><span class="lab">Invalidated at</span><span class="big am">${fd(s.inv)}</span></div>
+  <div><span class="lab">Room from price now</span><span class="num"><b>${s.room >= 0 ? '+' : '−'}$${dollar(Math.abs(s.room))}</b> (${pct(s.roomPct)})</span></div>
+  <div><span class="lab">If entered at the trigger</span><span>$${dollar(s.reward)} up vs $${dollar(s.risk)} down per ${esc(sym)} = <b>${s.rr.toFixed(1)}:1</b></span></div></div>
+  ${flag}
+  <details><summary>Why these levels, and what's still pending</summary><p class="small" style="margin:6px 0">${esc(s.why)}</p><ul class="chk">${s.chk.map(c => `<li><b class="${c.ok === true ? 'up' : c.ok === false ? 'dn' : 'mut'}">${ok[c.ok]}</b><span>${esc(c.t)}</span></li>`).join('')}</ul></details>
+  <div class="row"><button type="button" class="sm" data-al="${bull ? 'above' : 'below'}" data-lv="${s.trig}">Alert: 1h close ${bull ? 'above' : 'below'} ${fp(s.trig)}</button></div></article>`;
+}
+$('cards').addEventListener('click', e => { const b = e.target.closest('[data-al]'); if (!b) return; addAlert({coin:cur, tf:'1h', dir:b.dataset.al, level:+b.dataset.lv}); location.hash = 'sec-alerts'; });
+
+function tfTable(){
+  const st = A.st, sc = A.sc, tr = {up:'Uptrend: higher highs and higher lows', down:'Downtrend: lower highs and lower lows', mixed:'Mixed: swings don\'t line up'};
+  const rows = [];
+  rows.push(['4H TREND', st.none ? esc(st.none) : `<b class="${st.trend === 'up' ? 'up' : st.trend === 'down' ? 'dn' : 'am'}">${esc(tr[st.trend])}</b><br><span class="small mut">highs ${fp(st.hs[0])} → ${fp(st.hs[1])}, lows ${fp(st.ls[0])} → ${fp(st.ls[1])}</span>`]);
+  const key = !st.none && st.sig[0] ? st.sig[0].key : 'none', t1 = A.t1;
+  rows.push(['1H SETUP', `<b class="${READ[key][1]}">${esc(READ[key][0])}</b><br><span class="small mut">${esc(READ[key][3])}${t1 ? ' 1h swings: ' + esc(t1.dir) + '.' : ''}</span>`]);
+  const c15 = A.c15.filter(c => c.closed), l15 = c15[c15.length-1], t15 = A.t15;
+  let tim = '—';
+  if (l15 && sc){ const rv = rvol(A.c15, 20), r = rv[A.c15.indexOf(l15)];
+    const pos = l15.c > sc.bull.trig ? `closed above ${fd(sc.bull.trig)}` : l15.c < sc.bear.trig ? `closed below ${fd(sc.bear.trig)}` : `between ${fd(sc.bear.trig)} and ${fd(sc.bull.trig)}`;
+    tim = `Last 15m candle ${pos} (${pt(l15.t + M15)}).<br><span class="small mut">15m swings: ${t15 ? esc(t15.dir) : 'n/a'}${r != null ? `; volume ${r.toFixed(2)}× average` : ''}. Timing only: it doesn't change the status above.</span>`; }
+  rows.push(['15M TIMING', tim]);
+  $('tfTab').querySelector('tbody').innerHTML = rows.map(([k,v]) => `<tr><td style="width:7.5em"><b class="small">${k}</b></td><td>${v}</td></tr>`).join('');
+  const bounce = t1 && t1.dir === 'up' && !st.none && st.trend === 'down';
+  $('tfNote').innerHTML = bounce ? '<span class="tag am">BOUNCE INSIDE DOWNTREND</span> The 1h structure is rising while the 4h structure is still falling. Short-term bounces inside a larger downtrend often stall at the last lower high.' : '';
+}
+
+/* ---------- extras: positioning, vs BTC, news, events ---------- */
+const NAMES = {BTC:'Bitcoin', ETH:'Ethereum,Ether', SOL:'Solana', HYPE:'Hyperliquid', XRP:'XRP,Ripple', DOGE:'Dogecoin', BNB:'BNB', ADA:'Cardano', AVAX:'Avalanche', LINK:'Chainlink', SUI:'Sui', TON:'Toncoin', LTC:'Litecoin', BCH:'Bitcoin Cash', DOT:'Polkadot', NEAR:'NEAR', APT:'Aptos', ARB:'Arbitrum', OP:'Optimism', AAVE:'Aave', UNI:'Uniswap', PEPE:'Pepe', TRX:'Tron', ENA:'Ethena', TAO:'Bittensor', WIF:'dogwifhat', SEI:'Sei', TIA:'Celestia', INJ:'Injective', XLM:'Stellar', HBAR:'Hedera'};
+const isCrypto = sym => !sym.includes(':');
+async function extras(sym, fresh){
+  if (!fresh && EX[sym] && Date.now() - EX[sym] < 600000) return;
+  EX[sym] = Date.now();
+  $('posBox').textContent = 'Loading…'; $('btcBox').textContent = 'Loading…'; $('newsList').innerHTML = '<li class="mut small">Loading…</li>';
+  const mine = () => sym === cur;
+  positioning(sym).then(h => mine() && ($('posBox').innerHTML = h)).catch(e => mine() && ($('posBox').textContent = 'Positioning unavailable: ' + errMsg(e)));
+  vsBtc(sym).then(h => mine() && ($('btcBox').innerHTML = h)).catch(e => mine() && ($('btcBox').textContent = 'Comparison unavailable: ' + errMsg(e)));
+  news(sym).then(h => mine() && ($('newsList').innerHTML = h)).catch(e => mine() && ($('newsList').innerHTML = `<li class="mut small">Headlines unavailable: ${esc(errMsg(e))}</li>`));
+}
+const OI = {};
+async function oiHist(sym){ const k = BASE(sym); if (OI[k] && Date.now() - OI[k].t < 300000) return OI[k].v; const v = await getJSON('/api/oi?coin=' + encodeURIComponent(k)); OI[k] = {t:Date.now(), v}; return v; }
+async function positioning(sym){
+  const q = A.q, f = q.fundingRate, out = [], px = q.markPrice;
+  out.push(`<h3 style="margin-bottom:6px">Positioning</h3>`);
+  out.push(`<div>Funding <b>${isFinite(f) ? (f*100).toFixed(4) + '%/h' : '—'}</b>${isFinite(f) ? ` (${(f*100*24*365).toFixed(0)}%/yr, ${f > 0 ? 'longs pay shorts' : f < 0 ? 'shorts pay longs' : 'flat'})` : ''} <span class="mut">· Hyperliquid</span></div>`);
+  out.push(`<div>Open interest now <b>$${fp(q.openInterest*px/1e6)}M</b> <span class="mut">· Hyperliquid</span></div>`);
+  let oiChg = null, pxChg = null, src = null, ls = null;
+  if (isCrypto(sym)){
+    try { const o = await oiHist(sym), h = o.history, a = h[0], b = h[h.length-1]; oiChg = (b.oiUsd/a.oiUsd - 1)*100; src = o; ls = o.longShort;
+      const c1 = A.c1.filter(c => c.closed), i0 = c1.findIndex(c => c.t >= a.t); if (i0 >= 0) pxChg = (c1[c1.length-1].c/c1[i0].c - 1)*100;
+      out.push(`<div>Open interest <b class="${oiChg >= 0 ? 'up' : 'dn'}">${pct(oiChg)}</b> over ${Math.round((b.t - a.t)/H1)}h${pxChg != null ? ` while price moved <b>${pct(pxChg)}</b>` : ''} <span class="mut">· <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.source)}</a></span></div>`);
+      if (ls) out.push(`<div><b>${ls.longPct.toFixed(0)}%</b> of ${esc(o.source.split(' ')[0])} accounts are long, ${(100 - ls.longPct).toFixed(0)}% short</div>`);
+    } catch(e){ out.push(`<div class="mut">Open-interest history: ${esc(errMsg(e))}</div>`); }
+  } else out.push('<div class="mut">Open-interest history isn\'t available for builder markets.</div>');
+  const oiUp = oiChg != null && oiChg >= 2, oiDn = oiChg != null && oiChg <= -2;
+  let say = '';
+  if (oiChg == null) say = isFinite(f) && f !== 0 ? (f > 0 ? 'Funding is positive, so longs are paying to hold. Without open-interest history I can\'t tell if the crowd is growing.' : 'Funding is negative, so shorts are paying to hold. Without open-interest history I can\'t tell if the crowd is growing.') : '';
+  else if (oiUp && f > 0) say = 'Positive funding and rising open interest suggest a crowded long trade. A support break could accelerate the drop.';
+  else if (oiUp && f < 0) say = 'Negative funding and rising open interest suggest a crowded short trade. A push through resistance could force shorts to buy back (a squeeze).';
+  else if (oiDn && pxChg > 0) say = 'Price is rising while open interest falls. That looks like shorts closing, not new buyers.';
+  else if (oiDn && pxChg != null && pxChg <= 0) say = 'Price and open interest are both falling. Traders are closing positions rather than opening new shorts.';
+  else say = 'Open interest is roughly flat, so there\'s no clear crowding signal.';
+  if (say) out.push(`<p style="margin:8px 0">${esc(say)}</p>`);
+  out.push(`<div><b>Liquidation zones</b> <span class="tag mut">NOT AVAILABLE FREE</span><br><span class="mut">No free, reliable source publishes liquidation levels, so the app doesn't guess. Check the <a href="https://www.coinglass.com/pro/futures/LiquidationHeatMap" target="_blank" rel="noopener noreferrer">CoinGlass heatmap</a> (estimated, free to view).</span></div>`);
+  return out.join('');
+}
+async function vsBtc(sym){
+  if (sym === 'BTC') return '<h3 style="margin-bottom:6px">Strength vs Bitcoin</h3><p>This is Bitcoin, the benchmark. Pick another coin to compare.</p>';
+  const b = (await candles('BTC','1h',168)).cs.filter(c => c.closed), c = A.c1.filter(x => x.closed);
+  const ret = (cs, n) => { const L = cs.length - 1, i = Math.max(0, L - n); return (cs[L].c/cs[i].c - 1)*100; };
+  const n2 = Math.min(c.length, b.length) - 1;
+  const rows = [[24, '24 hours'], [n2, `${Math.round(n2/24*10)/10} days`]].map(([n, lab]) => { const rc = ret(c, n), rb = ret(b, n); return {lab, rc, rb, d: rc - rb}; });
+  const w = rows[0], verdict = w.d > 1 ? ['Outperforming Bitcoin', 'up'] : w.d < -1 ? ['Underperforming Bitcoin', 'dn'] : w.rc > 0 && w.rb > 0 ? ['Rising with the market, not leading it', 'am'] : w.rc < 0 && w.rb < 0 ? ['Falling with the market', 'am'] : ['In line with Bitcoin', 'am'];
+  return `<h3 style="margin-bottom:6px">Strength vs Bitcoin</h3><div><b class="${verdict[1]}" style="font-size:18px">${verdict[0]}</b> over 24 hours</div><table style="margin-top:6px"><thead><tr><th>Window</th><th class="r">${esc(BASE(sym))}</th><th class="r">BTC</th><th class="r">Difference</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.lab}</td><td class="r num">${pct(r.rc)}</td><td class="r num">${pct(r.rb)}</td><td class="r num ${r.d >= 0 ? 'up' : 'dn'}">${r.d >= 0 ? '+' : '−'}${Math.abs(r.d).toFixed(1)} pts</td></tr>`).join('')}</tbody></table><div class="mut">Same window, closed 1h candles from Hyperliquid.</div>`;
+}
+async function news(sym){
+  const b = BASE(sym), terms = [b].concat((NAMES[b] || '').split(',').filter(Boolean));
+  const j = await getJSON('/api/news?terms=' + encodeURIComponent(terms.join(',')));
+  if (!j.items || !j.items.length) return '<li class="mut small">No headlines returned.</li>';
+  return (j.matched ? '' : `<li class="small mut">No recent headlines mention ${esc(b)}, so these are the latest market-wide ones.</li>`) + j.items.map(x => { const u = safeUrl(x.url);
+    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>` : esc(x.title)}<div class="small mut">${esc(x.source || '')}${x.t ? ' · ' + esc(pt(x.t)) : ''}</div></li>`; }).join('');
+}
+async function events(){
+  try {
+    const j = await getJSON('/api/events');
+    $('evList').innerHTML = j.items.length ? j.items.map(x => `<li><a href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a><div class="small mut">${esc(pt(x.t))} · US · high impact${x.forecast ? ' · forecast ' + esc(x.forecast) : ''}${x.previous ? ' · previous ' + esc(x.previous) : ''}</div></li>`).join('') : '<li class="mut small">No high-impact US events in the next two weeks.</li>';
+    $('evStat').textContent = 'Source: Forex Factory';
+  } catch(e){ $('evList').innerHTML = `<li class="mut small">${esc(errMsg(e))}</li>`; }
+}
+
+/* ---------- calculator ---------- */
+const pin = ['p_side','p_entry','p_stop','p_tgt','p_acct','p_risk','p_lev','p_fee','p_slip','p_hrs'];
+function autoPlan(){
+  const sc = A.sc, px = sc ? sc.px : +A.q.markPrice, st = A.st;
+  if (!sc) return {side:'long', entry:px, stop:px*0.98, tgt:px*1.04};
+  const bu = sc.bull.status === 'Confirmed', be = sc.bear.status === 'Confirmed';
+  let s;
+  if (bu && !be){ s = sc.bull; return {side:'long', entry:px, stop:s.inv, tgt:s.tgt}; }
+  if (be && !bu){ s = sc.bear; return {side:'short', entry:px, stop:s.inv, tgt:s.tgt}; }
+  const nearR = Math.abs(sc.bull.trig - px) <= Math.abs(sc.bear.trig - px) && st.trend !== 'down';
+  s = nearR ? sc.bull : sc.bear; return {side: nearR ? 'long' : 'short', entry:s.trig, stop:s.inv, tgt:s.tgt};
+}
+function setPlan(p){ $('p_side').value = p.side; $('p_entry').value = +p.entry.toPrecision(6); $('p_stop').value = +p.stop.toPrecision(6); $('p_tgt').value = +p.tgt.toPrecision(6); }
+function plan(reset){
+  if (!A || A.st.none) return;
+  if (reset) setPlan(autoPlan());
+  const v = id => +$(id).value, side = $('p_side').value, e = v('p_entry'), s = v('p_stop'), t = v('p_tgt');
+  const risk = v('p_risk'), acct = v('p_acct'), lev = v('p_lev') || 1, fee = v('p_fee')/100, slip = v('p_slip')/100, hrs = v('p_hrs');
+  const f = +A.q.fundingRate || 0, dir = side === 'long' ? 1 : -1, d = (e - s)*dir, rw = (t - e)*dir;
+  const out = $('p_out'), ver = $('p_verdict'), why = $('p_why');
+  const last = A.c1.filter(c => c.closed).slice(-1)[0];
+  $('p_px').textContent = `Hyperliquid now: mark ${fp(A.q.markPrice)} · book mid ${fp(A.q.midPx)} · oracle (index) ${fp(A.q.oraclePx)}. BYDFi's own mark and last prices will differ a little.`;
+  if (!(d > 0) || !(rw > 0) || !(risk > 0)){ ver.textContent = 'Check the numbers'; ver.style.color = 'var(--amb)'; why.textContent = side === 'long' ? 'For a long, the stop sits below entry and the target above.' : 'For a short, the stop sits above entry and the target below.'; out.innerHTML = ''; A.plan = null; draw(); return; }
+  const qty = risk/d, notional = qty*e, fees = notional*fee*2, sl = notional*slip*2, fund = notional*f*hrs*dir;
+  const cost = fees + sl + fund, gain = rw*qty - cost, loss = risk + cost, bad = loss + s*0.001*qty, rr = rw/d, margin = notional/lev;
+  const liq = side === 'long' ? e*(1 - 1/lev + 0.005) : e*(1 + 1/lev - 0.005), stopFirst = side === 'long' ? s > liq : s < liq;
+  const twoR = e + 2*d*dir, lv = levelsOf(A);
+  const block = lv.filter(p => dir > 0 ? (p > e*1.0005 && p < twoR) : (p < e*0.9995 && p > twoR)).sort((a,b) => (a-b)*dir)[0];
+  let verdict = 'VALID PRACTICE SETUP', color = 'var(--grn)', reason = `Target is ${rr.toFixed(2)}R away and nothing marked sits in the way of 2R.`;
+  if (rr < 2){ verdict = 'PASS'; color = 'var(--red)'; reason = `Target is only ${rr.toFixed(2)}R away. Your rule needs 2R.` + (block != null ? ` The level at ${fp(block)} is in the way.` : ''); }
+  else if (block != null){ verdict = 'PASS'; color = 'var(--red)'; reason = `A level at ${fp(block)} sits ${(Math.abs(block - e)/d).toFixed(2)}R away, short of 2R.`; }
+  if (cost/risk > 0.25){ reason += ` Costs eat ${(cost/risk).toFixed(2)}R.`; if (verdict !== 'PASS'){ verdict = 'PASS'; color = 'var(--red)'; } }
+  if (margin > acct) reason += ` Margin needed ($${margin.toFixed(0)}) is more than the account.`;
+  if (!stopFirst) reason += ' The stop sits beyond the estimated liquidation price: liquidation would come first.';
+  ver.textContent = verdict; ver.style.color = color; why.textContent = reason;
+  const cell = (k, val, cls) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls||''}">${val}</div></div>`;
+  out.innerHTML = cell('Reward-to-risk (after costs ' + ((rw*qty - cost)/(risk + cost)).toFixed(2) + ')', rr.toFixed(2) + 'R') + cell('Size', `${qty < 1 ? qty.toPrecision(3) : qty.toFixed(2)} ${esc(BASE(A.sym))}`) + cell('Position value', '$' + notional.toFixed(0))
+    + cell('Margin at ' + lev + '×', '$' + margin.toFixed(2)) + cell('Est. liquidation', fp(liq), stopFirst ? '' : 'dn')
+    + cell('Move to stop', (d/e*100).toFixed(2) + '%') + cell('Move to target', (rw/e*100).toFixed(2) + '%')
+    + cell('Net gain at target', money(gain), 'up') + cell('Net loss at stop', money(-loss), 'dn') + cell('Loss if stop slips 0.1%', money(-bad), 'dn')
+    + cell('Costs', `${money(fees)} fees + ${money(sl)} slip ${fund >= 0 ? '+' : '−'} ${money(Math.abs(fund))} funding`, 'wrap');
+  A.plan = {e, s, t}; draw();
+}
+pin.forEach(id => $(id).addEventListener('input', () => plan(false)));
+$('p_side').addEventListener('change', () => { if (!A || !A.sc) return; const side = $('p_side').value, s = side === 'long' ? A.sc.bull : A.sc.bear, e = +$('p_entry').value || s.trig; setPlan({side, entry:e, stop:s.inv, tgt:s.tgt}); plan(false); });
+$('p_reset').addEventListener('click', () => plan(true));
+
+/* ---------- chart ---------- */
+let tfv = '1h';
+$('tfsel').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if (!b) return; tfv = b.dataset.tf; [...$('tfsel').children].forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+const cv = $('cv'), probe = document.body.appendChild(Object.assign(document.createElement('span'), {hidden:true}));
+const col = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+function draw(){
+  if (!A) return;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1; cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const ink = col('--ink'), mut = col('--mut'), grn = col('--grn'), red = '#e4002b', amb = col('--amb'), line = col('--line');
+  const src = tfv === '4h' ? A.c4 : tfv === '15m' ? A.c15 : A.c1, ms = TFMS[tfv];
+  const n = W < 520 ? 48 : 72, bars = src.slice(-n), padR = W < 520 ? 92 : 104, pw = W - padR - 4, ph = H - 32;
+  const lv = [];
+  if (A.sc){ const {bull, bear} = A.sc;
+    lv.push({p:A.st.S, c:grn, w:1.5, tag:'Supp'}, {p:A.st.R, c:red, w:1.5, tag:'Resist'},
+      {p:bull.tgt, c:grn, w:1, d:[6,4], tag:'Tgt↑'}, {p:bear.tgt, c:red, w:1, d:[6,4], tag:'Tgt↓'},
+      {p:bull.inv, c:amb, w:1, d:[2,3], tag:'Inv↑'}, {p:bear.inv, c:amb, w:1, d:[2,3], tag:'Inv↓'}); }
+  if (A.plan) lv.push({p:A.plan.e, c:ink, w:1, d:[4,4], tag:'Entry'});
+  let lo = Math.min(...bars.map(b => b.l)), hi = Math.max(...bars.map(b => b.h)); const span0 = hi - lo;
+  lv.forEach(x => { if (x.p > lo - span0*0.6 && x.p < hi + span0*0.6){ lo = Math.min(lo, x.p); hi = Math.max(hi, x.p); } });
+  const pad = (hi - lo)*0.06 || 1; lo -= pad; hi += pad;
+  const y = p => 8 + (hi - p)/(hi - lo)*ph, bw = pw/n;
+  g.font = '11px Archivo, sans-serif'; g.textBaseline = 'middle'; g.strokeStyle = line; g.lineWidth = 1;
+  for (let i = 0; i < 5; i++){ const yy = Math.round(y(lo + (hi-lo)*i/4)) + .5; g.beginPath(); g.moveTo(0,yy); g.lineTo(pw,yy); g.stroke(); }
+  bars.forEach((b, i) => { const x = i*bw + bw/2, up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? grn : red; g.globalAlpha = b.closed ? 1 : .45;
+    g.beginPath(); g.moveTo(x, y(b.h)); g.lineTo(x, y(b.l)); g.stroke(); g.fillRect(x - bw*.35, y(Math.max(b.o,b.c)), bw*.7, Math.max(1, Math.abs(y(b.o) - y(b.c))));
+    g.globalAlpha = 1; if (i % 12 === 6 && x > 26 && x < pw - 26){ g.fillStyle = mut; g.textAlign = 'center'; g.fillText(fmtT.format(b.t), x, H - 11); } });
+  g.textAlign = 'left'; const used = [];
+  lv.sort((a,b) => b.p - a.p).forEach(x => { const yy = y(x.p); if (yy < 2 || yy > H - 26) return; g.strokeStyle = x.c; g.lineWidth = x.w; g.setLineDash(x.d || []); g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke(); g.setLineDash([]);
+    let ty = yy; while (used.some(u => Math.abs(u - ty) < 12)) ty += 12; used.push(ty); g.fillStyle = x.c; g.fillText(x.tag + ' ' + fp(x.p), pw + 4, ty); });
+}
+new ResizeObserver(draw).observe(cv);
+
+/* ---------- state changes, alerts ---------- */
+let alerts = store.get('sdl_alerts', []), log = store.get('sdl_log', []), SWREG = null;
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').then(r => SWREG = r).catch(() => {});
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 15000); }
+function notify(msg){
+  log.unshift({t:Date.now(), msg}); log = log.slice(0, 30); store.set('sdl_log', log); renderAlerts(); toast(msg);
+  try { navigator.vibrate && navigator.vibrate([120,60,120]); } catch(e){}
+  try { if (window.Notification && Notification.permission === 'granted'){ if (SWREG) SWREG.showNotification('Setup Desk', {body: msg, icon:'/icon-192.png'}); else new Notification('Setup Desk', {body: msg}); } } catch(e){}
+}
+function nextText(sc, side){ const s = side === 'bull' ? sc.bull : sc.bear; return `Watch next: ${side === 'bull' ? 'a retest of' : 'a failed reclaim of'} ${fd(s.trig)}, target ${fd(s.tgt)}, invalid at ${fd(s.inv)}.`; }
+function noteState(sym, sc){
+  const all = store.get('sdl_state', {}), prev = all[sym], now = {bull:sc.bull.status, bear:sc.bear.status};
+  all[sym] = now; store.set('sdl_state', all); if (!prev) return;
+  [['bull','bullish'],['bear','bearish']].forEach(([k, nm]) => { if (prev[k] !== now[k] && now[k] !== 'Watching') notify(`${BASE(sym)} ${nm} setup: ${prev[k]} → ${now[k]}. ${now[k] === 'Confirmed' ? nextText(sc, k) : `It no longer holds. Levels to watch: ${fd(sc.bear.trig)} below, ${fd(sc.bull.trig)} above.`}`); });
+}
+function addAlert(a){
+  if (alerts.filter(x => !x.fired).length >= 8){ toast('Limit is 8 active alerts. Remove one first.'); return; }
+  a.id = Date.now() + Math.random(); a.created = Date.now(); if (a.type === 'status'){ a.base = null; }
+  alerts.push(a); store.set('sdl_alerts', alerts); renderAlerts(); toast('Alert added. It only fires while this page is open.');
+}
+function describeAlert(a){ return a.type === 'status' ? `${a.coin}: ${a.side === 'bull' ? 'bullish' : 'bearish'} retest confirmed` : `${a.coin}: ${a.tf} candle closes ${a.dir} ${fp(a.level)}`; }
+function renderAlerts(){
+  const act = alerts.filter(x => !x.fired);
+  $('a_list').innerHTML = act.length ? act.map(a => `<li><span>${esc(describeAlert(a))}</span> <button class="sm" type="button" data-rm="${a.id}">Remove</button></li>`).join('') : '<li class="mut">No active alerts.</li>';
+  $('a_log').innerHTML = log.length ? log.map(l => `<li>${esc(l.msg)}<div class="small mut">${esc(pt(l.t))}</div></li>`).join('') : '<li class="mut">Nothing yet.</li>';
+}
+$('a_list').addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.rm; if (id){ alerts = alerts.filter(x => String(x.id) !== id); store.set('sdl_alerts', alerts); renderAlerts(); } });
+function syncForm(){ const t = $('a_type').value; $('a_lvl_w').style.display = t.endsWith('|status') ? 'none' : ''; if (!t.endsWith('|status') && A && A.sc && $('a_coin').value === A.sym && !$('a_lvl').dataset.touched){ $('a_lvl').value = +(t.endsWith('above') ? A.sc.bull.trig : A.sc.bear.trig).toPrecision(6); } }
+$('a_type').addEventListener('change', () => { $('a_lvl').dataset.touched = ''; syncForm(); }); $('a_coin').addEventListener('change', () => { $('a_lvl').dataset.touched = ''; syncForm(); });
+$('a_lvl').addEventListener('input', () => $('a_lvl').dataset.touched = '1');
+$('a_add').addEventListener('click', () => { const coin = $('a_coin').value, [x, y] = $('a_type').value.split('|');
+  if (y === 'status') return addAlert({coin, type:'status', side:x});
+  const level = +$('a_lvl').value; if (!(level > 0)){ toast('Enter a level first.'); return; } addAlert({coin, type:'close', tf:x, dir:y, level}); });
+$('a_notif').addEventListener('click', async () => { try { const r = await Notification.requestPermission(); $('a_stat').textContent = r === 'granted' ? 'Notifications on (only while the page is open).' : 'Notifications ' + r + '.'; } catch(e){ $('a_stat').textContent = 'This view can\'t show notifications. In-page alerts still work.'; } });
+let checking = false;
+async function checkAlerts(){
+  if (checking) return; const act = alerts.filter(x => !x.fired); if (!act.length) return; checking = true;
+  try {
+    for (const a of act){
+      try {
+        if (a.type === 'close'){
+          const {cs} = await candles(a.coin, a.tf, 12), b = cs.filter(c => c.closed).pop(); if (!b) continue; const closeAt = b.t + TFMS[a.tf];
+          if (closeAt > a.created && (a.dir === 'above' ? b.c > a.level : b.c < a.level)){
+            a.fired = {t:closeAt, c:b.c}; let nx = '';
+            const L = LAST[a.coin]; if (L){ const lvs = L.lv.filter(p => a.dir === 'above' ? p > a.level*1.003 : p < a.level*0.997).sort((x,y) => a.dir === 'above' ? x-y : y-x); nx = ` Watch next: ${a.dir === 'above' ? 'a retest of' : 'a failed reclaim of'} ${fd(a.level)}${lvs.length ? ', then ' + fd(lvs[0]) : ''}.`; }
+            else nx = ` Watch next: ${a.dir === 'above' ? 'a retest of' : 'a failed reclaim of'} ${fd(a.level)}.`;
+            notify(`${a.coin} ${a.tf} candle closed ${a.dir} ${fd(a.level)} (close ${fd(b.c)}, ${pt(closeAt)}).${nx}`);
+          }
+        } else {
+          const full = a.coin === (A && A.sym) ? A : await core(a.coin); if (!full.sc) continue; const s = full.sc[a.side].status;
+          if (s === 'Confirmed' && a.base !== 'Confirmed'){ a.fired = {t:Date.now()}; notify(`${BASE(a.coin)} ${a.side === 'bull' ? 'bullish' : 'bearish'} retest confirmed. ${nextText(full.sc, a.side)}`); }
+          else a.base = s;
+        }
+      } catch(e){}
+    }
+  } finally { store.set('sdl_alerts', alerts); renderAlerts(); checking = false; }
+}
+
+/* ---------- scanner ---------- */
+let SCAN = [], FLT = 'all';
+const SQ = 0.00003;
+async function scanOne(s){
+  const [q, k4, k1] = await Promise.all([quote(s), candles(s,'4h',120), candles(s,'1h',168)]);
+  const a = {sym:s, q, c4:k4.cs, c1:k1.cs, st: structure(k4.cs, k1.cs, P)}; a.sc = scenarios(a); if (a.sc){ LAST[s] = {lv: levelsOf(a), px: a.sc.px, S: a.st.S, R: a.st.R}; noteState(s, a.sc); }
+  let squeeze = null; const f = +q.fundingRate, ch = +q.change24h;
+  if ((f <= -SQ && ch > 0) || (f >= SQ && ch < 0)){
+    if (isCrypto(s)) try { const o = await oiHist(s), h = o.history, oc = (h[h.length-1].oiUsd/h[0].oiUsd - 1)*100; if (oc >= 2) squeeze = f < 0 ? 'Possible short squeeze' : 'Possible long squeeze'; } catch(e){}
+  }
+  return {s, q, st:a.st, sc:a.sc, squeeze};
+}
+function scanRows(){
+  const key = r => r.st && !r.st.none && r.st.sig[0] ? r.st.sig[0].key : 'none';
+  const has = (r, k) => r.st && !r.st.none && r.st.sig.some(x => x.key === k);
+  const flt = { all: () => true, reclaim: r => has(r,'reclaim'), held: r => has(r,'holdUp'), broke: r => has(r,'brokeDown') || has(r,'reject'), squeeze: r => !!r.squeeze, hl: r => has(r,'hlTurn') };
+  const rows = SCAN.filter(r => r.err || flt[FLT](r));
+  if (!rows.length) return '<tr><td colspan="7" class="mut">No coin matches this filter in the last scan.</td></tr>';
+  const pr = {reject:0, holdUp:0, brokeUp:1, brokeDown:1, contested:2, reclaim:2, hlTurn:3, hlWatch:4, none:5};
+  rows.sort((a,b) => (a.err ? 9 : pr[key(a)]) - (b.err ? 9 : pr[key(b)]));
+  return rows.map(r => { if (r.err) return `<tr data-c="${esc(r.s)}"><td data-l="Coin"><b>${esc(r.s)}</b></td><td data-l="Status" colspan="6" class="mut">${esc(r.err)}</td></tr>`;
+    const [lab, cls] = READ[key(r)], ch = +r.q.change24h, f = +r.q.fundingRate, ov = overall({sym:r.s, sc:r.sc, st:r.st, t1:null});
+    const sig = (r.squeeze ? `<b class="am">${esc(r.squeeze)}</b><br>` : '') + `<span class="${cls}">${esc(lab)}</span>`;
+    return `<tr data-c="${esc(r.s)}"><td data-l="Coin"><b>${esc(r.s)}</b></td><td data-l="Status"><b class="${ov.cls}">${esc(ov.label)}</b></td><td data-l="Signal">${sig}</td><td data-l="4h trend">${r.st.none ? '—' : esc(r.st.trend)}</td><td data-l="Price" class="r num">${fp(+r.q.markPrice)}</td><td data-l="24h" class="r num ${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%' : '—'}</td><td data-l="Funding/yr" class="r num">${isFinite(f) ? (f*100*24*365).toFixed(0) + '%' : '—'}</td></tr>`; }).join('');
+}
+$('scanGo').addEventListener('click', async () => {
+  $('scanGo').disabled = true; const list = coins.slice(); SCAN = []; let done = 0;
+  const work = async () => { while (list.length){ const s = list.shift(); try { SCAN.push(await scanOne(s)); } catch(e){ SCAN.push({s, err: errMsg(e)}); } $('scanStat').textContent = `${++done} of ${coins.length}`; } };
+  await Promise.all([work(), work(), work()]);
+  $('scanTab').innerHTML = scanRows(); $('scanStat').textContent = 'Scanned ' + fmtT.format(Date.now()) + ' PT'; $('scanGo').disabled = false;
+});
+$('flt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; FLT = b.dataset.f; [...$('flt').children].forEach(x => x.setAttribute('aria-pressed', x === b)); if (SCAN.length) $('scanTab').innerHTML = scanRows(); });
+$('scanTab').addEventListener('click', e => { const tr = e.target.closest('tr'); const c = tr && tr.dataset.c; if (c){ cur = c; store.set('sdl_cur', cur); chips(); load(cur); window.scrollTo({top:0, behavior:'smooth'}); } });
+
+/* ---------- historical test ---------- */
+function agg4(cs){ const m = new Map(); for (const c of cs){ const b = Math.floor(c.t/H4)*H4; let x = m.get(b); if (!x){ x = {t:b, o:c.o, h:c.h, l:c.l, c:c.c, v:c.v, n:1}; m.set(b, x); } else { x.h = Math.max(x.h, c.h); x.l = Math.min(x.l, c.l); x.c = c.c; x.v += c.v; x.n++; } } return [...m.values()].map(x => ({t:x.t, o:x.o, h:x.h, l:x.l, c:x.c, v:x.v, closed:x.n === 4})); }
+const TESTS = {holdUp:{n:'Breakout held', dir:1}, reclaim:{n:'Support reclaimed', dir:1}, hlTurn:{n:'Higher low turned up', dir:1}, reject:{n:'Support broke and was rejected', dir:-1}};
+function backtest(raw, cost){
+  const c1 = raw.filter(c => c.closed).map(c => Object.assign({}, c, {closed:true})), n = c1.length, seen = new Set(), res = [], start = 130, HOR = 48;
+  if (n < start + 20) return {res, n, from:null, to:null};
+  for (let i = start; i < n - 1; i++){
+    const sl = c1.slice(Math.max(0, i-479), i+1), st = structure(agg4(sl), sl, P); if (st.none) continue;
+    for (const s of st.sig){ const T = TESTS[s.key]; if (!T || !s.t) continue; const id = s.key + s.t; if (seen.has(id)) continue; seen.add(id);
+      if (s.t < c1[i].t - (s.key === 'hlTurn' ? 5 : 2)*H1) continue;
+      const e = c1[i+1].o, win = c1.slice(Math.max(0, i-7), i+1), dir = T.dir;
+      const stop = dir > 0 ? Math.min(...win.map(c => c.l))*0.999 : Math.max(...win.map(c => c.h))*1.001, d = (e - stop)*dir;
+      if (!(d > 0) || d/e < 0.002) continue;
+      const tgt = e + 2*d*dir, costR = 2*cost*e/d; let r = null, how = null;
+      for (let j = i+1; j <= Math.min(n-1, i+HOR); j++){ const b = c1[j];
+        const hitS = dir > 0 ? b.l <= stop : b.h >= stop, hitT = dir > 0 ? b.h >= tgt : b.l <= tgt;
+        if (hitS){ r = -1; how = 'stop'; break; } if (hitT){ r = 2; how = 'target'; break; } }
+      if (r == null){ if (i + HOR > n - 1) continue; const b = c1[i+HOR]; r = (b.c - e)*dir/d; how = 'timeout'; }
+      res.push({key:s.key, t:c1[i+1].t, r: r - costR, how});
+    }
+  }
+  return {res, n, from:c1[start].t, to:c1[n-1].t};
+}
+function histTable(bt, label){
+  const cut = bt.from + 0.6*(bt.to - bt.from);
+  const rows = Object.keys(TESTS).map(k => { const all = bt.res.filter(x => x.key === k), te = all.filter(x => x.t >= cut), nT = te.length;
+    const w = te.filter(x => x.how === 'target'), l = te.filter(x => x.how === 'stop'), avg = a => a.length ? a.reduce((s,x) => s + x.r, 0)/a.length : null;
+    const risk = +$('p_risk').value || 8, enough = nT >= 30;
+    return `<tr><td data-l="Setup"><b>${esc(TESTS[k].n)}</b><br><span class="small mut">${all.length - nT} earlier examples (reference)</span></td><td data-l="Examples" class="r num">${nT}</td>
+      <td data-l="Target first" class="r">${enough ? (w.length/nT*100).toFixed(0) + '% (' + w.length + ' of ' + nT + ')' : '<span class="am">Insufficient history</span>'}</td>
+      <td data-l="Avg gain" class="r num">${w.length ? money(avg(w)*risk) : '—'}</td><td data-l="Avg loss" class="r num">${l.length ? money(avg(l)*risk) : '—'}</td>
+      <td data-l="Expectancy" class="r num">${nT ? (avg(te) >= 0 ? '+' : '−') + Math.abs(avg(te)).toFixed(2) + 'R' + (enough ? '' : '*') : '—'}</td>
+      <td data-l="Window" class="small">${esc(label)}<br>${esc(fmtD.format(cut))} – ${esc(fmtD.format(bt.to))} (test)</td></tr>`; });
+  return rows.join('') + `<tr><td colspan="7" class="small mut">${bt.res.length} examples in the full window. Gains and losses are net of fees and slippage at $${+$('p_risk').value || 8} risk per trade; funding left out. * Too few examples to trust; shown for reference only.</td></tr>`;
+}
+async function runHist(list){
+  $('hGo').disabled = $('hPool').disabled = true; const cost = ((+$('p_fee').value || 0.06) + (+$('p_slip').value || 0.02))/100;
+  const all = {res:[], from:Infinity, to:0}; let done = 0, nb = 0; const q = list.slice(), errs = [];
+  const w = async () => { while (q.length){ const s = q.shift(); try { const {cs} = await candles(s, '1h', 2000); const b = backtest(cs, cost); if (b.from){ b.res.forEach(x => all.res.push(Object.assign(x, {coin:s}))); all.from = Math.min(all.from, b.from); all.to = Math.max(all.to, b.to); nb++; } } catch(e){ errs.push(BASE(s) + ': ' + errMsg(e)); } $('hStat').textContent = `Tested ${++done} of ${list.length}`; } };
+  await Promise.all([w(), w()]);
+  if (!nb){ $('hTab').innerHTML = '<tr><td colspan="7" class="mut">Insufficient history: fewer than 150 closed 1h candles came back.</td></tr>'; }
+  else $('hTab').innerHTML = histTable(all, list.length > 1 ? `${nb} coins pooled, 1h candles` : `${BASE(list[0])}, 1h candles`);
+  $('hStat').textContent = 'Done ' + fmtT.format(Date.now()) + ' PT' + (errs.length ? ' · skipped ' + errs.join('; ') : ''); $('hGo').disabled = $('hPool').disabled = false;
+}
+$('hGo').addEventListener('click', () => runHist([cur]));
+$('hPool').addEventListener('click', () => runHist(coins.slice()));
+
+/* ---------- boot ---------- */
+chips(); renderAlerts(); syncForm();
+(async () => {
+  ctxs('').then(m => { $('coinlist').innerHTML = Object.keys(m).sort().map(n => `<option value="${esc(n)}">`).join(''); }).catch(() => {});
+  events();
+  await load(cur);
+  setInterval(() => { if (!document.hidden) load(cur); }, 120000);
+  setInterval(() => { if (!document.hidden) checkAlerts(); }, 180000);
+  setTimeout(checkAlerts, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && A && Date.now() - A.stored > 60000) load(cur); });
+})();
+}
+</script>
+</body>
+</html>
