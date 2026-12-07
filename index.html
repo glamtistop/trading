@@ -868,7 +868,7 @@ function renderQuick(){
       <div><span class="lab">Stop loss</span><span class="big dn">${fd(x.stop)}</span></div>
       <div><span class="lab">Take profit 1 (close half)</span><span class="big up">${fd(x.tp1)}</span></div>
       <div><span class="lab">Take profit 2 (rest)</span><span class="big up">${fd(x.tp2)}</span></div>
-      <div><span class="lab">With your $${fp(+$('p_risk').value || 8)} risk</span><span class="wrapv">${x.qty < 1 ? x.qty.toPrecision(3) : x.qty.toFixed(2)} ${esc(sym)} · lose ${money(x.loss)} at stop · make ${money(x.both)} if both targets hit</span></div></div>
+      </div>
       ${x.block != null ? `<div class="flag"><b>Level in the way at ${fd(x.block)}</b> before take profit 2. Take profit there, or skip this one.</div>` : ''}
       <div class="row" style="margin-top:6px"><button type="button" class="sm" data-qk="${x.side}">Use in calculator</button></div></div>`; };
   box.innerHTML = `<div class="head"><h3>Quick trade (5-minute)</h3>${badge}</div>
@@ -921,9 +921,9 @@ function ideas(a, side){
   const trend = withT ? [`WITH THE 4H ${st.trend === 'down' ? 'DOWN' : 'UP'}TREND`, 'up', `The 4h trend is ${st.trend}, so ${nm.toLowerCase()} trade with the big picture.`]
     : against ? [`AGAINST THE 4H ${st.trend === 'down' ? 'DOWN' : 'UP'}TREND`, 'dn', `The 4h trend is ${st.trend}. ${nm} here fight the big picture: use smaller size and take profit early.`]
     : ['4H TREND MIXED', 'am', `The 4h trend is mixed. Only take the cleanest ${side}.`];
-  const paid = side === 'short' ? f > 0 : f < 0, cost = Math.abs(A_.perDay);
-  const fund = f === 0 ? 'Funding is flat.' : paid ? `Funding: ${nm.toLowerCase()} <b class="up">get paid</b> about ${money(cost)}/day at this size.`
-    : `Funding: ${nm.toLowerCase()} <b class="dn">pay</b> about ${money(cost)}/day at this size${side === 'short' ? ', and it can mean too many traders are already short, which raises the chance of a squeeze up' : ', and it can mean too many traders are already long'}.`;
+  const paid = side === 'short' ? f > 0 : f < 0, yr = Math.abs(f*100*24*365).toFixed(1) + '%/yr';
+  const fund = f === 0 ? 'Funding is flat.' : paid ? `Funding: ${nm.toLowerCase()} <b class="up">get paid</b> (${yr}).`
+    : `Funding: ${nm.toLowerCase()} <b class="dn">pay</b> (${yr})${side === 'short' ? ', and it can mean too many traders are already short, which raises the chance of a squeeze up' : ', and it can mean too many traders are already long'}.`;
   return {A:A_, B:B_, trend, fund};
 }
 function renderPlan(side){
@@ -938,8 +938,7 @@ function renderPlan(side){
     <div><span class="lab">Take profit 1 (close half)</span><span class="big up">${x.t1 != null ? fd(x.t1) : '—'}</span></div>
     <div><span class="lab">Take profit 2 (rest)</span><span class="big up">${x.t2 != null ? fd(x.t2) : '—'}</span></div>
     <div><span class="lab">Reward to risk</span><span class="wrapv">${x.rr1 != null ? x.rr1.toFixed(1) + ':1 at TP1' : '—'}${x.rr2 != null ? ' · ' + x.rr2.toFixed(1) + ':1 at TP2' : ''}</span></div>
-    <div><span class="lab">With your $${fp(risk)} risk</span><span class="wrapv">${x.qty < 1 ? x.qty.toPrecision(3) : x.qty.toFixed(2)} ${esc(sym)} · lose ${money(risk + x.cost)} at stop · position $${x.notional.toFixed(0)} (${x.lev.toFixed(1)}× your account)</span></div></div>
-    ${x.lev > 10 ? '<div class="flag"><b>Needs over 10× leverage.</b> The stop is very close, so the position is large. Lower your risk or skip it.</div>' : ''}
+    </div>
     ${x.rr2 != null && x.rr2 < 2 ? '<div class="flag"><b>Under 2:1 to TP2.</b> Your rule needs 2:1, so skip it or wait for a better entry.</div>' : ''}${x.block != null ? `<div class="flag"><b>Level in the way at ${fd(x.block)}</b>, before 2:1. Price may ${L ? 'stall' : 'bounce'} there, so your rule says pass unless it breaks first.</div>` : ''}
     <div class="row" style="margin-top:6px"><button type="button" class="sm" data-pk="${side}|${k}">Use in calculator</button></div></div>`;
   box.innerHTML = `<div class="head"><h3 class="${L ? 'up' : 'dn'}">${L ? 'Long plan (buy)' : 'Short plan (sell)'}</h3><span class="tag ${I.trend[1]}">${I.trend[0]}</span></div>
