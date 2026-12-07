@@ -134,6 +134,30 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .keyd dl{display:grid;grid-template-columns:1fr auto;margin:0;font-size:15px}
 .keyd dt,.keyd dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}
 .keyd dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1.5px solid var(--line);padding:4px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bnav button{display:grid;justify-items:center;gap:2px;min-height:60px;border:0;background:transparent;color:var(--mut);font-size:12px;font-weight:700;padding:6px 0}
+.bnav button svg{width:26px;height:26px}
+.bnav button[aria-current=page]{color:var(--ink)}
+.bnav button[aria-current=page] svg{filter:drop-shadow(0 0 4px #00e5ffaa)}
+.sheet{position:fixed;left:0;right:0;top:0;bottom:calc(68px + env(safe-area-inset-bottom));z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(4vw,14px);border-bottom:1.5px solid var(--line)}
+.tvhead{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;min-width:0}
+.tvhead .ico{width:28px;height:28px}
+.tvbar{display:flex;justify-content:space-between;gap:10px;padding:6px max(4vw,14px)}
+.tvbar a{color:var(--ink);font-weight:700}
+.tvbox{flex:1;min-height:0;position:relative}
+.tvbox .tradingview-widget-container,.tvbox iframe{width:100%!important;height:100%!important}
+.tvmsg{padding:20px max(4vw,14px)}
+.setbody{overflow:auto;-webkit-overflow-scrolling:touch;padding:12px max(4vw,14px) 24px}
+.setlist{display:grid}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:16px}
+.setrow select{max-width:48%}
+.sw{appearance:none;-webkit-appearance:none;width:52px;min-width:52px;height:32px;min-height:32px;padding:0;border-radius:99px;background:var(--line);border:0;position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .15s}
+.sw:checked{background:var(--grn)}
+.sw:checked::after{transform:translateX(20px)}
 .flag{padding:6px 8px;border-left:4px solid var(--amb);background:var(--card);font-size:14px}
 details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 ul.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
@@ -279,6 +303,33 @@ tbody tr[data-c]{cursor:pointer}
 </section>
 
 <footer class="band small mut">Study tool, not financial advice. Every label is a mechanical check of visible rules on completed candles; it doesn't predict price. Free data sources: prices, candles, funding and open interest from the <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noopener noreferrer">Hyperliquid public API</a> (BYDFi prices can differ slightly); open-interest history and long/short ratio from Binance USD-M futures (OKX as backup); headlines from CoinDesk, Cointelegraph and Decrypt RSS; economic events from Forex Factory.</footer>
+<nav class="bnav" id="bnav" aria-label="Main">
+  <button type="button" data-nav="watch" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Watchlist</span></button>
+  <button type="button" data-nav="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="7" width="5" height="9" rx="1" fill="currentColor"/><rect x="14.5" y="5" width="5" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Chart</span></button>
+  <button type="button" data-nav="signal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span>Signal</span></button>
+  <button type="button" data-nav="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Plan</span></button>
+  <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Settings</span></button>
+</nav>
+
+<div class="sheet" id="tvsheet" hidden role="dialog" aria-modal="true" aria-label="Chart">
+  <div class="shead"><span id="tvHead" class="tvhead"></span><button type="button" class="sm" id="tvClose" aria-label="Close chart">✕</button></div>
+  <div class="tvbar small"><span id="tvSym" class="mut"></span><a id="tvOpen" target="_blank" rel="noopener noreferrer">Open in TradingView ↗</a></div>
+  <div id="tvbox" class="tvbox"></div>
+</div>
+
+<div class="sheet" id="setsheet" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="shead"><h2 id="setTitle" style="margin:0">Settings</h2><button type="button" class="sm" id="setClose" aria-label="Close settings">✕</button></div>
+  <div class="setbody">
+    <h3>Show on the page</h3>
+    <p class="small mut">Turn sections off to keep the page simple. Your coins always show.</p>
+    <div id="setList" class="setlist"></div>
+    <h3 style="margin-top:18px">Chart tab</h3>
+    <label class="setrow"><span>Exchange for the full chart<br><span class="small mut">The chart tab uses TradingView's free chart with drawing tools.</span></span>
+      <select id="tvEx"><option value="BYDFI">BYDFi perps</option><option value="BINANCE">Binance perps</option><option value="BYBIT">Bybit perps</option><option value="COINBASE">Coinbase spot</option></select></label>
+    <div class="row" style="margin-top:18px;justify-content:space-between"><button type="button" id="setReset">Show everything</button><button type="button" class="pri" id="setDone">Done</button></div>
+  </div>
+</div>
+
 
 <script>
 {
@@ -452,7 +503,7 @@ function chips(){
   $('a_coin').innerHTML = coins.map(c => `<option>${esc(c)}</option>`).join(''); $('a_coin').value = cur;
   if (!$('picker').hidden) renderPicker();
 }
-$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c; if (c === cur){ keyOpen = !keyOpen; renderKey(); return; } cur = c; keyOpen = true; saveCoins(); chips(); $('keyd').hidden = false; $('keyd').innerHTML = '<div class="small mut">Loading key data…</div>'; load(cur); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c; if (c === cur){ keyOpen = !keyOpen; renderKey(); return; } cur = c; keyOpen = true; saveCoins(); chips(); if (!$('tvsheet').hidden) mountTv(); $('keyd').hidden = false; $('keyd').innerHTML = '<div class="small mut">Loading key data…</div>'; load(cur); });
 function addCoin(sym){
   sym = normSym(sym); if (!sym || sym.length > 20) return;
   if (!coins.includes(sym)){
@@ -916,6 +967,63 @@ setInterval(() => { if (!document.hidden && A) loadFlow(cur); }, 10000);
 function renderMini(){ if (!A) return; const ov = overall(A), ch = +A.q.change24h, F = typeof FLOW !== 'undefined' ? FLOW : null;
   $('mini').innerHTML = `<b>${esc(BASE(A.sym))} ${fp(A.sc ? A.sc.px : +A.q.markPrice)}</b><span class="${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%' : ''}</span><b class="${ov.cls}">${ov.label}</b>${F ? `<span><span class="up">B ${F.book.toFixed(0)}%</span> / <span class="dn">${(100 - F.book).toFixed(0)}% S</span></span>` : ''}`; }
 new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)), {threshold:0}).observe($('price'));
+
+
+/* ---------- bottom bar, full chart, settings ---------- */
+const SECTIONS = [['sec-chart','Chart with levels'],['sec-setup','Buy / Wait / Sell'],['sec-flow','Buyers vs sellers'],['sec-plan','Trade plan'],['quick','Quick trade (5-minute)'],['sec-pos','Positioning & strength vs BTC'],['sec-news','News & events'],['sec-calc','Profit and loss calculator'],['sec-scan','Coin scanner'],['sec-alerts','Alerts']];
+let HIDE = store.get('sdl_hide', []), TVX = store.get('sdl_tvx', 'BYDFI'), tvFor = null;
+function applyHidden(){
+  SECTIONS.forEach(([id]) => { const el = $(id); if (el) el.hidden = HIDE.includes(id); const a = document.querySelector(`#menu a[href="#${id}"]`); if (a) a.hidden = HIDE.includes(id); });
+  if (!HIDE.includes('sec-chart')) draw();
+}
+function renderSettings(){
+  $('setList').innerHTML = SECTIONS.map(([id, nm]) => `<label class="setrow"><span>${esc(nm)}</span><input type="checkbox" class="sw" data-sec="${id}" ${HIDE.includes(id) ? '' : 'checked'} aria-label="Show ${esc(nm)}"></label>`).join('');
+  $('tvEx').value = TVX;
+}
+$('setList').addEventListener('change', e => { const id = e.target.dataset.sec; if (!id) return; HIDE = e.target.checked ? HIDE.filter(x => x !== id) : HIDE.concat(id); store.set('sdl_hide', HIDE); applyHidden(); });
+$('tvEx').addEventListener('change', () => { TVX = $('tvEx').value; store.set('sdl_tvx', TVX); tvFor = null; });
+$('setReset').addEventListener('click', () => { HIDE = []; store.set('sdl_hide', HIDE); applyHidden(); renderSettings(); });
+function tvSymbol(sym){
+  if (sym.includes(':')) return sym.split(':')[1];
+  const b = sym.replace(/^k(?=[A-Z])/, '');
+  return TVX === 'COINBASE' ? `COINBASE:${b}USD` : `${TVX}:${b}USDT.P`;
+}
+function tvInterval(){ return {'4h':'240','1h':'60','15m':'15','5m':'5'}[typeof tfv !== 'undefined' ? tfv : '1h'] || '60'; }
+function mountTv(){
+  const sym = tvSymbol(cur), key = sym + '|' + tvInterval();
+  const q = QUOTES[cur];
+  $('tvHead').innerHTML = `${iconHtml(cur)}<span>${esc(cur)}</span>${q ? `<span class="num" style="font-weight:700">${fp(q.px)}</span><span class="small">${chgHtml(q)}</span>` : ''}`;
+  $('tvSym').textContent = sym + ' · TradingView chart';
+  $('tvOpen').href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
+  if (tvFor === key) return; tvFor = key;
+  const box = $('tvbox'); box.innerHTML = '';
+  const wrap = document.createElement('div'); wrap.className = 'tradingview-widget-container'; wrap.style.height = '100%';
+  const inner = document.createElement('div'); inner.className = 'tradingview-widget-container__widget'; inner.style.height = '100%';
+  wrap.appendChild(inner);
+  const sc = document.createElement('script'); sc.type = 'text/javascript'; sc.async = true;
+  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.textContent = JSON.stringify({autosize:true, symbol:sym, interval:tvInterval(), timezone:'America/Los_Angeles',
+    theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', style:'1', locale:'en',
+    allow_symbol_change:true, hide_side_toolbar:false, hide_top_toolbar:false, withdateranges:true, save_image:true, details:false, calendar:false, support_host:'https://www.tradingview.com'});
+  const fail = () => { if (!box.querySelector('iframe')) box.innerHTML = `<div class="tvmsg"><p><b>The TradingView chart couldn't load here.</b></p><p class="small">Check your connection and tap Chart again, or open it straight in TradingView:</p><p><a class="sm" style="font-weight:700" href="${esc($('tvOpen').href)}" target="_blank" rel="noopener noreferrer">Open ${esc(sym)} in TradingView ↗</a></p><p class="small mut">If the symbol isn't listed on this exchange, pick another exchange under Settings.</p></div>`; };
+  sc.onerror = fail; setTimeout(fail, 12000);
+  wrap.appendChild(sc); box.appendChild(wrap);
+}
+function setNav(k){ [...$('bnav').children].forEach(b => b.dataset.nav === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
+function closeSheets(){ $('tvsheet').hidden = true; $('setsheet').hidden = true; document.body.style.overflow = ''; }
+function openSheet(id){ closeSheets(); $(id).hidden = false; document.body.style.overflow = 'hidden'; }
+function goTo(id){ closeSheets(); const el = $(id); if (el && !el.hidden) el.scrollIntoView({behavior:'smooth', block:'start'}); else if (el && el.hidden){ toast('That section is turned off. Turn it back on in Settings.'); } }
+$('bnav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; const k = b.dataset.nav; setNav(k);
+  if (k === 'watch'){ closeSheets(); window.scrollTo({top:0, behavior:'smooth'}); }
+  else if (k === 'chart'){ openSheet('tvsheet'); mountTv(); }
+  else if (k === 'signal') goTo('sec-setup');
+  else if (k === 'plan') goTo('sec-plan');
+  else if (k === 'settings'){ renderSettings(); openSheet('setsheet'); } });
+$('tvClose').addEventListener('click', () => { closeSheets(); setNav('watch'); });
+$('setClose').addEventListener('click', () => { closeSheets(); setNav('watch'); });
+$('setDone').addEventListener('click', () => { closeSheets(); setNav('watch'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (!$('tvsheet').hidden || !$('setsheet').hidden)){ closeSheets(); setNav('watch'); } });
+applyHidden();
 
 /* ---------- calculator ---------- */
 const pin = ['p_side','p_entry','p_stop','p_tgt','p_acct','p_risk','p_lev','p_fee','p_slip','p_hrs'];
