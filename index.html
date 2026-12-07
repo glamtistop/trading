@@ -70,8 +70,8 @@ ul.chk li{display:grid;grid-template-columns:1.4em 1fr;gap:4px}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.r,th.r{text-align:right}
 .fig{position:relative;min-height:340px;border:1.5px solid var(--ink);border-radius:6px}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:6px}
-.legend i{display:inline-block;width:18px;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;font-size:15px;font-weight:600;margin-top:10px}
+.legend i{display:inline-block;width:30px;border-top:3px solid;vertical-align:middle;margin-right:8px}
 .seg button{min-height:36px;padding:4px 12px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .stat{border-top:2px solid var(--ink);padding-top:6px}.stat .v.wrap{white-space:normal;font-size:15px;font-weight:500}.stat .k{font-size:13px;color:var(--mut)}.stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -121,7 +121,13 @@ tbody tr[data-c]{cursor:pointer}
     <div>
       <div class="row seg" id="tfsel" role="group" aria-label="Chart timeframe"><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="15m" aria-pressed="false">15m</button><button type="button" data-tf="5m" aria-pressed="false">5m</button></div>
       <div class="fig" style="margin-top:8px"><canvas id="cv" role="img" aria-label="Candles with confirmation, target and setup-fails levels"></canvas></div>
-      <div class="legend"><span><i style="border-color:var(--grn)"></i>support</span><span><i style="border-color:var(--red)"></i>resistance (last lower high)</span><span><i style="border-color:var(--grn);border-top-style:dashed"></i>bullish target</span><span><i style="border-color:var(--red);border-top-style:dashed"></i>bearish target</span><span><i style="border-color:var(--red);border-top-style:dotted"></i>setup fails</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>planner entry</span></div>
+      <div class="legend">
+        <span><i style="border-color:var(--grn)"></i>Support</span>
+        <span><i style="border-color:var(--red)"></i>Resistance</span>
+        <span><i style="border-color:var(--grn);border-top-style:dashed"></i>Target ↑ (bullish)</span>
+        <span><i style="border-color:var(--red);border-top-style:dashed"></i>Target ↓ (bearish)</span>
+        <span><i style="border-color:var(--red);border-top-style:dotted"></i>Fails ↑ / Fails ↓ (setup fails)</span>
+        <span><i style="border-color:var(--ink);border-top-style:dashed"></i>Entry (calculator)</span></div>
     </div>
   </div>
 </section>
@@ -664,25 +670,25 @@ function draw(){
   const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
   const ink = col('--ink'), mut = col('--mut'), grn = col('--grn'), red = '#e4002b', amb = col('--amb'), line = col('--line');
   const src = tfv === '4h' ? A.c4 : tfv === '15m' ? A.c15 : tfv === '5m' ? A.c5 : A.c1, ms = TFMS[tfv];
-  const n = W < 520 ? 48 : 72, bars = src.slice(-n), padR = W < 520 ? 92 : 104, pw = W - padR - 4, ph = H - 32;
+  const n = W < 520 ? 48 : 72, bars = src.slice(-n), padR = W < 520 ? 118 : 140, pw = W - padR - 4, ph = H - 32;
   const lv = [];
   if (A.sc){ const {bull, bear} = A.sc;
-    lv.push({p:A.st.S, c:grn, w:1.5, tag:'Supp'}, {p:A.st.R, c:red, w:1.5, tag:'Resist'},
-      {p:bull.tgt, c:grn, w:1, d:[6,4], tag:'Tgt↑'}, {p:bear.tgt, c:red, w:1, d:[6,4], tag:'Tgt↓'},
-      {p:bull.inv, c:red, w:1, d:[2,3], tag:'Fail↑'}, {p:bear.inv, c:red, w:1, d:[2,3], tag:'Fail↓'}); }
-  if (A.plan) lv.push({p:A.plan.e, c:ink, w:1, d:[4,4], tag:'Entry'});
+    lv.push({p:A.st.S, c:grn, w:2, tag:'Support'}, {p:A.st.R, c:red, w:2, tag:'Resist'},
+      {p:bull.tgt, c:grn, w:2, d:[7,4], tag:'Target ↑'}, {p:bear.tgt, c:red, w:2, d:[7,4], tag:'Target ↓'},
+      {p:bull.inv, c:red, w:2, d:[2,3], tag:'Fails ↑'}, {p:bear.inv, c:red, w:2, d:[2,3], tag:'Fails ↓'}); }
+  if (A.plan) lv.push({p:A.plan.e, c:ink, w:2, d:[4,4], tag:'Entry'});
   let lo = Math.min(...bars.map(b => b.l)), hi = Math.max(...bars.map(b => b.h)); const span0 = hi - lo;
   lv.forEach(x => { if (x.p > lo - span0*0.6 && x.p < hi + span0*0.6){ lo = Math.min(lo, x.p); hi = Math.max(hi, x.p); } });
   const pad = (hi - lo)*0.06 || 1; lo -= pad; hi += pad;
   const y = p => 8 + (hi - p)/(hi - lo)*ph, bw = pw/n;
-  g.font = '11px Archivo, sans-serif'; g.textBaseline = 'middle'; g.strokeStyle = line; g.lineWidth = 1;
+  g.font = '12px Archivo, sans-serif'; g.textBaseline = 'middle'; g.strokeStyle = line; g.lineWidth = 1;
   for (let i = 0; i < 5; i++){ const yy = Math.round(y(lo + (hi-lo)*i/4)) + .5; g.beginPath(); g.moveTo(0,yy); g.lineTo(pw,yy); g.stroke(); }
   bars.forEach((b, i) => { const x = i*bw + bw/2, up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? grn : red; g.globalAlpha = b.closed ? 1 : .45;
     g.beginPath(); g.moveTo(x, y(b.h)); g.lineTo(x, y(b.l)); g.stroke(); g.fillRect(x - bw*.35, y(Math.max(b.o,b.c)), bw*.7, Math.max(1, Math.abs(y(b.o) - y(b.c))));
     g.globalAlpha = 1; if (i % 12 === 6 && x > 26 && x < pw - 26){ g.fillStyle = mut; g.textAlign = 'center'; g.fillText(fmtT.format(b.t), x, H - 11); } });
   g.textAlign = 'left'; const used = [];
   lv.sort((a,b) => b.p - a.p).forEach(x => { const yy = y(x.p); if (yy < 2 || yy > H - 26) return; g.strokeStyle = x.c; g.lineWidth = x.w; g.setLineDash(x.d || []); g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke(); g.setLineDash([]);
-    let ty = yy; while (used.some(u => Math.abs(u - ty) < 12)) ty += 12; used.push(ty); g.fillStyle = x.c; g.fillText(x.tag + ' ' + fp(x.p), pw + 4, ty); });
+    let ty = yy; while (used.some(u => Math.abs(u - ty) < 30)) ty += 30; used.push(ty); if (Math.abs(ty - 7 - yy) > 6){ g.strokeStyle = x.c; g.lineWidth = 1; g.beginPath(); g.moveTo(pw, yy); g.lineTo(pw + 4, ty - 7); g.stroke(); } g.fillStyle = x.c; g.font = '700 13px Archivo, sans-serif'; g.fillText(x.tag, pw + 6, ty - 7); g.font = '13px Archivo, sans-serif'; g.fillText(fp(x.p), pw + 6, ty + 8); g.font = '12px Archivo, sans-serif'; });
 }
 new ResizeObserver(draw).observe(cv);
 
