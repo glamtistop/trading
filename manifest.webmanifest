@@ -2,7 +2,6 @@
   "name": "NAZ RADAR",
   "short_name": "NAZ RADAR",
   "description": "Crypto futures setup study tool with live Hyperliquid data.",
-  "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111111",
