@@ -86,7 +86,7 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .menu a{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:700}
 .menu a:active{background:var(--ink);color:var(--bg)}
 .coins{padding:10px 0 4px}
-.coinctl{display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(4vw,14px) 6px}
+.coinctl{display:flex;justify-content:flex-end;align-items:flex-end;padding:0 max(4vw,14px) 6px}
 .ctl{display:flex;gap:8px}
 .ic{width:46px;min-height:44px;padding:0;font-size:24px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .picker{margin:4px max(4vw,14px) 8px;padding:10px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card)}
@@ -113,6 +113,27 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .sidesel button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sidesel span{flex-basis:100%}
 #sec-plan .card{margin-bottom:12px}
+.topbar{color-scheme:dark;background:#07070c;color:#eee;border-bottom:1px solid #222}
+.tbrow h1{color:#fff;letter-spacing:.04em;text-shadow:0 0 4px #fff,0 0 10px #00e5ff,0 0 22px #00e5ff,0 0 42px #ff2bd6,0 0 70px #ff2bd6}
+@media (prefers-reduced-motion:no-preference){.tbrow h1{animation:neon 4s ease-in-out infinite}}
+@keyframes neon{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.75}94%{opacity:1}96%{opacity:.85}97%{opacity:1}}
+.topbar #menuBtn{background:transparent;color:#fff;border-color:#00e5ff;box-shadow:0 0 8px #00e5ff66}
+.topbar .menu a{border-color:#333}
+.chips .cc{display:grid;gap:2px;text-align:left;min-width:136px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:400}
+.chips .cc[aria-pressed=true]{background:var(--card);color:var(--ink);border:2px solid var(--ink);box-shadow:0 0 0 2px #00e5ff55}
+.cc .t{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:800}
+.ico{width:26px;height:26px;border-radius:50%;flex:none;object-fit:cover;background:#ddd}
+.ico.fb{display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800}
+.cc .p{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.cc .ch{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.keyd{margin:6px max(4vw,14px) 4px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:12px}
+.keyd[hidden]{display:none}
+.keyd .kh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.keyd .kh .ico{width:38px;height:38px}
+.keyd .kh .nm{flex:1;line-height:1.2}
+.keyd dl{display:grid;grid-template-columns:1fr auto;margin:0;font-size:15px}
+.keyd dt,.keyd dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}
+.keyd dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .flag{padding:6px 8px;border-left:4px solid var(--amb);background:var(--card);font-size:14px}
 details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 ul.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
@@ -149,8 +170,9 @@ tbody tr[data-c]{cursor:pointer}
   <div id="mini" aria-hidden="true"></div>
 </div>
 <section class="coins" id="top" aria-label="Your coins">
-  <div class="coinctl"><span class="small mut" id="coinCount"></span><span class="ctl"><button type="button" class="ic" id="srchBtn" aria-label="Search coins" aria-expanded="false" aria-controls="picker"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="ic" id="addb" aria-label="Add a coin">+</button><button type="button" class="ic" id="delb" aria-label="Remove the selected coin">−</button></span></div>
+  <div class="coinctl"><span id="coinCount" hidden></span><span class="ctl"><button type="button" class="ic" id="srchBtn" aria-label="Search coins" aria-expanded="false" aria-controls="picker"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="ic" id="addb" aria-label="Add a coin">+</button><button type="button" class="ic" id="delb" aria-label="Remove the selected coin">−</button></span></div>
   <nav class="chips" id="chips" aria-label="Coins on the page"></nav>
+  <div class="keyd" id="keyd" hidden aria-live="polite"></div>
   <div class="picker" id="picker" hidden>
     <input id="pq" type="search" placeholder="Search coins, e.g. DOGE, LINK, xyz:GOLD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search coins">
     <div class="small mut" id="pmsg"></div>
@@ -421,17 +443,16 @@ const MAXC = 10, TOP5 = ['BTC','ETH','SOL','HYPE','XRP'];
 if (!store.get('sdl_v3', false)){ const old = store.get('sdl_coins', []); store.set('sdl_removed', old.filter(c => !TOP5.includes(c))); store.set('sdl_coins', TOP5); store.set('sdl_cur', 'BTC'); store.set('sdl_side', 'both'); store.set('sdl_v3', true); }
 let coins = store.get('sdl_coins', TOP5), cur = store.get('sdl_cur', 'BTC'), removed = store.get('sdl_removed', []), MARKETS = [];
 if (!coins.length) coins = TOP5.slice(); if (!coins.includes(cur)) cur = coins[0];
-const normSym = v => { v = String(v || '').trim().replace(/\s+/g, ''); return /^[a-z]+:/i.test(v) ? v.replace(/^[a-z]+/i, m => m.toLowerCase()) : v.toUpperCase(); };
+const normSym = v => { v = String(v || '').trim().replace(/\s+/g, ''); const hit = MARKETS.find(m => m.toUpperCase() === v.toUpperCase()); if (hit) return hit; return /^[a-z]+:/i.test(v) ? v.replace(/^[a-z]+/i, m => m.toLowerCase()) : v.toUpperCase(); };
 function saveCoins(){ store.set('sdl_coins', coins); store.set('sdl_cur', cur); store.set('sdl_removed', removed); }
 function chips(){
-  $('chips').innerHTML = coins.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c === cur}">${esc(c)}</button>`).join('');
+  paintChips();
   $('coinCount').textContent = `${coins.length} of ${MAXC} coins`;
   $('delb').disabled = coins.length <= 1;
   $('a_coin').innerHTML = coins.map(c => `<option>${esc(c)}</option>`).join(''); $('a_coin').value = cur;
   if (!$('picker').hidden) renderPicker();
-  const on = $('chips').querySelector('[aria-pressed=true]'); if (on) on.scrollIntoView({block:'nearest', inline:'nearest'});
 }
-$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b){ cur = b.dataset.c; saveCoins(); chips(); load(cur); } });
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c; if (c === cur){ keyOpen = !keyOpen; renderKey(); return; } cur = c; keyOpen = true; saveCoins(); chips(); $('keyd').hidden = false; $('keyd').innerHTML = '<div class="small mut">Loading key data…</div>'; load(cur); });
 function addCoin(sym){
   sym = normSym(sym); if (!sym || sym.length > 20) return;
   if (!coins.includes(sym)){
@@ -471,6 +492,68 @@ $('plist').addEventListener('click', e => { const b = e.target.closest('[data-ad
 $('menuBtn').addEventListener('click', () => { const m = $('menu'); m.hidden = !m.hidden; $('menuBtn').setAttribute('aria-expanded', String(!m.hidden)); });
 $('menu').addEventListener('click', e => { if (e.target.closest('a')){ $('menu').hidden = true; $('menuBtn').setAttribute('aria-expanded', 'false'); } });
 document.addEventListener('click', e => { if (!e.target.closest('#topbar') && !$('menu').hidden){ $('menu').hidden = true; $('menuBtn').setAttribute('aria-expanded', 'false'); } });
+
+
+/* ---------- coin cards, icons, key data points ---------- */
+const QUOTES = {}; let STATS = store.get('sdl_stats', {}), keyOpen = false;
+const cgKey = c => String(c).replace(/^[a-z]+:/, '').replace(/^k(?=[A-Z])/, '').toUpperCase();
+function iconHtml(c, cls){ const st = STATS[cgKey(c)], b = BASE(c), hue = [...b].reduce((a, ch) => a + ch.charCodeAt(0)*37, 0) % 360;
+  const fb = `<span class="ico fb ${cls || ''}" style="background:hsl(${hue} 55% 42%)" aria-hidden="true">${esc(b.replace(/^k(?=[A-Z])/, '').slice(0, 1))}</span>`;
+  return st && /^https:\/\//.test(st.image || '') ? `<img class="ico ${cls || ''}" src="${esc(st.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.dataset.fb" data-fb="${esc(fb)}">` : fb; }
+const chgHtml = (q, short) => { if (!q || !q.prev) return '<span class="mut">—</span>'; const d = q.px - q.prev, p = d/q.prev*100, cls = d >= 0 ? 'up' : 'dn', sg = d >= 0 ? '+' : '−';
+  return `<span class="${cls}">${sg}${fp(Math.abs(d))} ${sg}${Math.abs(p).toFixed(2)}%</span>`; };
+function paintChips(){
+  $('chips').innerHTML = coins.map(c => { const q = QUOTES[c];
+    return `<button type="button" class="cc" data-c="${esc(c)}" aria-pressed="${c === cur}"><span class="t">${iconHtml(c)}${esc(c)}</span><span class="p">${q ? fp(q.px) : '—'}</span><span class="ch">${chgHtml(q)}</span></button>`; }).join('');
+  const on = $('chips').querySelector('[aria-pressed=true]'); if (on) on.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+async function refreshQuotes(){
+  try { const dexes = [...new Set(coins.filter(c => c.includes(':')).map(c => c.split(':')[0]))];
+    const maps = await Promise.all([ctxs('')].concat(dexes.map(d => ctxs(d).catch(() => ({})))));
+    const all = Object.assign({}, ...maps);
+    coins.forEach(c => { const x = all[c]; if (x){ const px = +x.markPx, prev = +x.prevDayPx; QUOTES[c] = {px, prev: prev > 0 ? prev : null, vol: +x.dayNtlVlm, oi: +x.openInterest*px, f: +x.funding}; } });
+    paintChips();
+  } catch(e){}
+}
+async function fetchStats(list){
+  const q = '?syms=' + encodeURIComponent(list.join(','));
+  try { const j = await getJSON('/api/stats' + q); return j.coins || {}; }
+  catch(e){ const syms = list.map(c => c.replace(/^[a-z]+:/, '').replace(/^k(?=[A-Z])/, '').toLowerCase());
+    const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&include_tokens=top&per_page=250&symbols=' + syms.join(','));
+    const rows = await r.json(), out = {};
+    (rows || []).forEach(x => { const k = String(x.symbol).toUpperCase(); if (!out[k] || (out[k].mcap || 0) < (x.market_cap || 0)) out[k] = {name:x.name, image:x.image, rank:x.market_cap_rank, mcap:x.market_cap, fdv:x.fully_diluted_valuation, circ:x.circulating_supply, total:x.total_supply, max:x.max_supply, ath:x.ath, athDate:x.ath_date, vol:x.total_volume}; });
+    return out; }
+}
+const STAT_SRC = 'Price, volume, open interest and funding: Hyperliquid. Market cap, supply and all-time high: CoinGecko.';
+
+let statsBusy = false;
+async function refreshStats(){
+  const t = store.get('sdl_stats_t', 0), need = coins.filter(c => !STATS[cgKey(c)]);
+  if (statsBusy || (!need.length && Date.now() - t < 600000)) return; statsBusy = true;
+  try { const got = await fetchStats(coins); Object.assign(STATS, got); store.set('sdl_stats', STATS); store.set('sdl_stats_t', Date.now()); paintChips(); if (keyOpen) renderKey(); }
+  catch(e){} finally { statsBusy = false; }
+}
+const big = v => v == null || !isFinite(v) ? '—' : v >= 1e12 ? (v/1e12).toFixed(2) + 'T' : v >= 1e9 ? (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? (v/1e3).toFixed(2) + 'K' : v.toFixed(2);
+function renderKey(){
+  const box = $('keyd'); box.hidden = !keyOpen; if (!keyOpen || !A || A.sym !== cur) return;
+  const c = cur, q = QUOTES[c] || {}, st = STATS[cgKey(c)] || {}, cs = A.c1;
+  const day = cs.filter(x => x.t >= Date.now() - 24*H1), hi = day.length ? Math.max(...day.map(x => x.h)) : null, lo = day.length ? Math.min(...day.map(x => x.l)) : null;
+  const d0 = Math.floor(Date.now()/864e5)*864e5, open = (cs.find(x => x.t >= d0) || {}).o;
+  const px = A.sc ? A.sc.px : q.px, f = q.f != null ? q.f : +A.q.fundingRate, oi = q.oi != null ? q.oi : +A.q.openInterest*px;
+  const rows = [
+    ['Price', fd(px)], ['24h change', chgHtml(q.px ? q : {px, prev: q.prev})], ['Previous close', q.prev ? fd(q.prev) : '—'],
+    ['Open (00:00 UTC)', open ? fd(open) : '—'], ["Day's range (24h)", lo != null ? `${fd(lo)} — ${fd(hi)}` : '—'],
+    q.vol ? ['Perp volume 24h', '$' + big(q.vol)] : null, st.vol ? ['Volume 24h, all exchanges', '$' + big(st.vol)] : null,
+    isFinite(oi) ? ['Open interest', '$' + big(oi)] : null, isFinite(f) ? ['Funding rate', `${(f*100).toFixed(4)}%/h · ${(f*100*24*365).toFixed(1)}%/yr`] : null,
+    st.mcap ? ['Market capitalization', '$' + big(st.mcap) + (st.rank ? ` · rank #${st.rank}` : '')] : null, st.fdv ? ['Fully diluted market cap', '$' + big(st.fdv)] : null,
+    st.ath ? ['All-time high', fd(st.ath) + (px ? ` <span class="dn small">${((px/st.ath - 1)*100).toFixed(1)}%</span>` : '')] : null,
+    st.circ ? ['Circulating supply', big(st.circ)] : null, st.max ? ['Max supply', big(st.max)] : null, st.total ? ['Total supply', big(st.total)] : null
+  ].filter(Boolean);
+  box.innerHTML = `<div class="kh">${iconHtml(c)}<div class="nm"><b style="font-size:18px">${esc(c)}</b><br><span class="small mut">${esc(st.name || BASE(c))} · Key data points</span></div><button type="button" class="sm" id="keyClose">Hide</button></div>
+    <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <div class="small mut" style="margin-top:6px">${esc(STAT_SRC)}${Object.keys(st).length ? '' : ' Market cap and supply aren\'t available for this coin.'}</div>`;
+}
+$('keyd').addEventListener('click', e => { if (e.target.id === 'keyClose'){ keyOpen = false; renderKey(); } });
 
 /* ---------- read, scenarios ---------- */
 const P = {k:2, volX:1.5, tol:0.3};
@@ -550,7 +633,7 @@ async function load(sym, fresh){
   FLOW = null; $('flow').innerHTML = ''; $('read').textContent = 'Loading ' + sym + '…'; $('read').className = 'stat-big mut';
   try {
     const a = await core(sym); if (sym !== cur) return;
-    $('status').style.display = 'none'; A = a; render(); plan(true); extras(sym, fresh); loadFlow(sym);
+    $('status').style.display = 'none'; A = a; render(); plan(true); extras(sym, fresh); loadFlow(sym); refreshQuotes(); refreshStats(); renderKey();
   } catch(e){ if (sym === cur){ showErr(e); $('read').textContent = 'NO DATA FOR ' + sym; $('read').className = 'stat-big mut'; $('readTxt').textContent = 'The figures below are from the last coin that loaded.'; } }
 }
 function render(){

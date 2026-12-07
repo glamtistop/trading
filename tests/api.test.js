@@ -92,3 +92,17 @@ test('events: keeps upcoming high-impact USD events only, sorted', () => {
   ];
   assert.deepEqual(pick(rows, now).map((r) => r.title), ['FOMC Statement', 'CPI m/m']);
 });
+
+import stats, { cgSymbol, pickTop } from '../api/stats.js';
+test('stats: maps Hyperliquid symbols and keeps the largest coin per symbol', async () => {
+  assert.equal(cgSymbol('kPEPE'), 'PEPE');
+  assert.equal(cgSymbol('xyz:GOLD'), 'GOLD');
+  assert.equal(cgSymbol('BTC'), 'BTC');
+  const t = pickTop([{ symbol: 'sol', name: 'Fake', market_cap: 5 }, { symbol: 'sol', name: 'Solana', market_cap: 9e10, image: 'https://x/sol.png' }]);
+  assert.equal(t.SOL.name, 'Solana');
+  await withFetch(async () => {
+    const res = mockRes(); await stats({ query: { syms: 'BTC,kPEPE' } }, res);
+    const j = JSON.parse(res.body);
+    assert.equal(res.statusCode, 200); assert.equal(j.coins.BTC.mcap, 1); assert.match(res.headers['cache-control'], /s-maxage=600/);
+  }, async (url) => { assert.match(String(url), /symbols=btc,pepe/); return new Response(JSON.stringify([{ symbol: 'btc', name: 'Bitcoin', market_cap: 1 }])); });
+});
