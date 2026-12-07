@@ -147,8 +147,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .tvhead .ico{width:28px;height:28px}
 .tvbar{display:flex;justify-content:space-between;gap:10px;padding:6px max(4vw,14px)}
 .tvbar a{color:var(--ink);font-weight:700}
-.tvbox{flex:1;min-height:0;position:relative}
-.tvbox .tradingview-widget-container,.tvbox iframe{width:100%!important;height:100%!important}
+.tvbox{flex:1;min-height:0;position:relative;overflow:hidden;width:100%}
+.tvbox .tradingview-widget-container{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+.tvbox .tradingview-widget-container__widget,.tvbox iframe{display:block;width:100%!important;height:100%!important;border:0}
 .tvmsg{padding:20px max(4vw,14px)}
 .setbody{overflow:auto;-webkit-overflow-scrolling:touch;padding:12px max(4vw,14px) 24px}
 .setlist{display:grid}
@@ -166,7 +167,7 @@ ul.chk li{display:grid;grid-template-columns:1.4em 1fr;gap:4px}
 .top{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 @media(min-width:960px){.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.r,th.r{text-align:right}
-.fig{position:relative;min-height:340px;border:1.5px solid var(--ink);border-radius:6px}
+.fig{position:relative;min-height:340px;width:100%;max-width:100%;margin:0 auto;overflow:hidden;border:1.5px solid var(--ink);border-radius:6px}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;font-size:15px;font-weight:600;margin-top:10px}
 .legend i{display:inline-block;width:30px;border-top:3px solid;vertical-align:middle;margin-right:8px}
@@ -326,6 +327,7 @@ tbody tr[data-c]{cursor:pointer}
     <h3 style="margin-top:18px">Chart tab</h3>
     <label class="setrow"><span>Exchange for the full chart<br><span class="small mut">The chart tab uses TradingView's free chart with drawing tools.</span></span>
       <select id="tvEx"><option value="BYDFI">BYDFi perps</option><option value="BINANCE">Binance perps</option><option value="BYBIT">Bybit perps</option><option value="COINBASE">Coinbase spot</option></select></label>
+    <p class="small mut" style="margin-top:14px;line-height:1.45">Your coins stay saved on this phone until you add or remove them. On iPhone, Safari and the home-screen app keep separate copies — pick your coins first, then tap Share → Add to Home Screen so the icon opens with them.</p>
     <div class="row" style="margin-top:18px;justify-content:space-between"><button type="button" id="setReset">Show everything</button><button type="button" class="pri" id="setDone">Done</button></div>
   </div>
 </div>
@@ -492,10 +494,16 @@ function showErr(e){ const s = $('status'); s.style.display = 'block'; s.innerHT
 /* ---------- coins ---------- */
 const MAXC = 10, TOP5 = ['BTC','ETH','SOL','HYPE','XRP'];
 if (!store.get('sdl_v3', false)){ const old = store.get('sdl_coins', []); store.set('sdl_removed', old.filter(c => !TOP5.includes(c))); store.set('sdl_coins', TOP5); store.set('sdl_cur', 'BTC'); store.set('sdl_side', 'both'); store.set('sdl_v3', true); }
+(function(){ try { const u = new URLSearchParams(location.search), uc = (u.get('coins') || '').split(',').map(x => x.trim()).filter(x => /^[A-Za-z0-9:]{1,20}$/.test(x)).slice(0, 10);
+  if (uc.length && !store.get('sdl_user_set', false)){ store.set('sdl_coins', uc); const c = u.get('coin'); store.set('sdl_cur', uc.includes(c) ? c : uc[0]); store.set('sdl_user_set', true); } } catch(e){} })();
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
 let coins = store.get('sdl_coins', TOP5), cur = store.get('sdl_cur', 'BTC'), removed = store.get('sdl_removed', []), MARKETS = [];
+if (!coins.includes(cur)) cur = coins[0];
 if (!coins.length) coins = TOP5.slice(); if (!coins.includes(cur)) cur = coins[0];
 const normSym = v => { v = String(v || '').trim().replace(/\s+/g, ''); const hit = MARKETS.find(m => m.toUpperCase() === v.toUpperCase()); if (hit) return hit; return /^[a-z]+:/i.test(v) ? v.replace(/^[a-z]+/i, m => m.toLowerCase()) : v.toUpperCase(); };
-function saveCoins(){ store.set('sdl_coins', coins); store.set('sdl_cur', cur); store.set('sdl_removed', removed); }
+function saveCoins(){ store.set('sdl_coins', coins); store.set('sdl_cur', cur); store.set('sdl_removed', removed); syncUrl(); }
+function syncUrl(){ try { const u = new URL(location.href); u.searchParams.set('coins', coins.join(',')); u.searchParams.set('coin', cur); history.replaceState(null, '', u); } catch(e){} }
+syncUrl();
 function chips(){
   paintChips();
   $('coinCount').textContent = `${coins.length} of ${MAXC} coins`;
@@ -508,13 +516,13 @@ function addCoin(sym){
   sym = normSym(sym); if (!sym || sym.length > 20) return;
   if (!coins.includes(sym)){
     if (coins.length >= MAXC){ toast(`You have ${MAXC} coins on the page. Tap − to remove one first.`); renderPicker(); return; }
-    coins.push(sym); removed = removed.filter(x => x !== sym);
+    coins.push(sym); removed = removed.filter(x => x !== sym); store.set('sdl_user_set', true);
   }
   cur = sym; saveCoins(); closePicker(); chips(); load(cur);
 }
 function removeCur(){
   if (coins.length <= 1) return; const r = cur, i = coins.indexOf(r);
-  coins = coins.filter(x => x !== r); removed = [r].concat(removed.filter(x => x !== r)).slice(0, 30);
+  store.set('sdl_user_set', true); coins = coins.filter(x => x !== r); removed = [r].concat(removed.filter(x => x !== r)).slice(0, 30);
   cur = coins[Math.min(i, coins.length - 1)]; saveCoins(); chips(); load(cur);
   toast(`${r} removed. Tap the search icon to add it back.`);
 }
@@ -1081,11 +1089,12 @@ const cv = $('cv'), probe = document.body.appendChild(Object.assign(document.cre
 const col = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
 function draw(){
   if (!A) return;
-  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1; cv.width = W*dpr; cv.height = H*dpr;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1; if (!W || !H) return; cv.width = W*dpr; cv.height = H*dpr;
   const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
-  const ink = col('--ink'), mut = col('--mut'), grn = col('--grn'), red = '#e4002b', amb = col('--amb'), line = col('--line');
-  const src = tfv === '4h' ? A.c4 : tfv === '15m' ? A.c15 : tfv === '5m' ? A.c5 : A.c1, ms = TFMS[tfv];
-  const n = W < 520 ? 48 : 72, bars = src.slice(-n), padR = W < 520 ? 118 : 140, pw = W - padR - 4, ph = H - 32;
+  const ink = col('--ink'), mut = col('--mut'), grn = col('--grn'), red = '#e4002b', amb = col('--amb'), line = col('--line'), bg = col('--bg') || '#fff';
+  const src = tfv === '4h' ? A.c4 : tfv === '15m' ? A.c15 : tfv === '5m' ? A.c5 : A.c1;
+  const small = W < 520, n = small ? 44 : 70, bars = src.slice(-n);
+  g.font = (small ? '11px' : '12px') + ' Archivo, sans-serif';
   const lv = [];
   if (A.sc){ const {bull, bear} = A.sc;
     lv.push({p:A.st.S, c:grn, w:2, tag:'Support'}, {p:A.st.R, c:red, w:2, tag:'Resist'},
@@ -1094,16 +1103,27 @@ function draw(){
   if (A.plan) lv.push({p:A.plan.e, c:ink, w:2, d:[4,4], tag:'Entry'});
   let lo = Math.min(...bars.map(b => b.l)), hi = Math.max(...bars.map(b => b.h)); const span0 = hi - lo;
   lv.forEach(x => { if (x.p > lo - span0*0.6 && x.p < hi + span0*0.6){ lo = Math.min(lo, x.p); hi = Math.max(hi, x.p); } });
-  const pad = (hi - lo)*0.06 || 1; lo -= pad; hi += pad;
-  const y = p => 8 + (hi - p)/(hi - lo)*ph, bw = pw/n;
-  g.font = '12px Archivo, sans-serif'; g.textBaseline = 'middle'; g.strokeStyle = line; g.lineWidth = 1;
-  for (let i = 0; i < 5; i++){ const yy = Math.round(y(lo + (hi-lo)*i/4)) + .5; g.beginPath(); g.moveTo(0,yy); g.lineTo(pw,yy); g.stroke(); }
-  bars.forEach((b, i) => { const x = i*bw + bw/2, up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? grn : red; g.globalAlpha = b.closed ? 1 : .45;
+  const pad = (hi - lo)*0.07 || 1; lo -= pad; hi += pad;
+  const axisW = (g.font = "700 " + (small ? "11px" : "12px") + " Archivo, sans-serif", Math.ceil(Math.max(g.measureText(fp(hi)).width, g.measureText(fp(lo)).width)) + 12);
+  const top = 10, ph = H - 34, pw = W - axisW, bw = pw/n, x0 = (pw - bars.length*bw)/2;
+  const y = p => top + (hi - p)/(hi - lo)*ph;
+  g.textBaseline = 'middle'; g.strokeStyle = line; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(pw + .5, 0); g.lineTo(pw + .5, H - 22); g.stroke();
+  for (let i = 0; i <= 4; i++){ const p = lo + (hi-lo)*(i+.5)/5, yy = Math.round(y(p)) + .5; g.strokeStyle = line; g.beginPath(); g.moveTo(0,yy); g.lineTo(pw,yy); g.stroke(); g.fillStyle = mut; g.textAlign = 'left'; g.fillText(fp(p), pw + 6, yy); }
+  bars.forEach((b, i) => { const x = x0 + i*bw + bw/2, up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? grn : red; g.globalAlpha = b.closed ? 1 : .45;
     g.beginPath(); g.moveTo(x, y(b.h)); g.lineTo(x, y(b.l)); g.stroke(); g.fillRect(x - bw*.35, y(Math.max(b.o,b.c)), bw*.7, Math.max(1, Math.abs(y(b.o) - y(b.c))));
-    g.globalAlpha = 1; if (i % 12 === 6 && x > 26 && x < pw - 26){ g.fillStyle = mut; g.textAlign = 'center'; g.fillText(fmtT.format(b.t), x, H - 11); } });
-  g.textAlign = 'left'; const used = [];
-  lv.sort((a,b) => b.p - a.p).forEach(x => { const yy = y(x.p); if (yy < 2 || yy > H - 26) return; g.strokeStyle = x.c; g.lineWidth = x.w; g.setLineDash(x.d || []); g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke(); g.setLineDash([]);
-    let ty = yy; while (used.some(u => Math.abs(u - ty) < 30)) ty += 30; used.push(ty); if (Math.abs(ty - 7 - yy) > 6){ g.strokeStyle = x.c; g.lineWidth = 1; g.beginPath(); g.moveTo(pw, yy); g.lineTo(pw + 4, ty - 7); g.stroke(); } g.fillStyle = x.c; g.font = '700 13px Archivo, sans-serif'; g.fillText(x.tag, pw + 6, ty - 7); g.font = '13px Archivo, sans-serif'; g.fillText(fp(x.p), pw + 6, ty + 8); g.font = '12px Archivo, sans-serif'; });
+    g.globalAlpha = 1; if (i % 11 === 5 && x > 30 && x < pw - 30){ g.fillStyle = mut; g.textAlign = 'center'; g.fillText(fmtT.format(b.t), x, H - 10); } });
+  const used = [], ph2 = 19, fB = '700 ' + (small ? '11px' : '12px') + ' Archivo, sans-serif', fN = (small ? '11px' : '12px') + ' Archivo, sans-serif';
+  const lvm = []; lv.filter(x => { const yy = y(x.p); return yy >= 2 && yy <= H - 24; }).sort((a,b) => b.p - a.p).forEach(x => { const m = lvm.find(o => fp(o.p) === fp(x.p)); if (m){ m.tag += ' · ' + x.tag; if (x.tag === 'Entry'){ m.c = x.c; m.d = x.d; } } else lvm.push({...x}); });
+  const usedN = [];
+  lvm.forEach(x => { const yy = y(x.p);
+    g.strokeStyle = x.c; g.lineWidth = x.w; g.setLineDash(x.d || []); g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke(); g.setLineDash([]);
+    let ty = Math.max(yy, top); while (used.some(u => Math.abs(u - ty) < ph2)) ty += ph2; used.push(ty);
+    if (Math.abs(ty - yy) > 2){ g.strokeStyle = x.c; g.lineWidth = 1.5; g.beginPath(); g.moveTo(pw - 6, yy); g.lineTo(pw + 1, ty); g.stroke(); }
+    g.font = fB; g.fillStyle = x.c; g.fillRect(pw + 1, ty - ph2/2 + 1, axisW - 1, ph2 - 2); g.fillStyle = x.c === ink ? bg : '#fff'; g.textAlign = 'left'; g.fillText(fp(x.p), pw + 5, ty);
+    const tw = g.measureText(x.tag).width + 10, tx = 4; let ny = yy - ph2/2; if (ny < ph2/2) ny = yy + ph2/2; while (usedN.some(u => Math.abs(u - ny) < ph2 - 2)) ny += ph2 - 2; usedN.push(ny);
+    g.fillStyle = bg; g.globalAlpha = .9; g.fillRect(tx, ny - ph2/2 + 2, tw, ph2 - 4); g.globalAlpha = 1;
+    g.fillStyle = x.c; g.fillText(x.tag, tx + 5, ny); g.font = fN; });
 }
 new ResizeObserver(draw).observe(cv);
 
