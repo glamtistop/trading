@@ -136,7 +136,7 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .keyd dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1.5px solid var(--line);padding:4px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-top:1.5px solid var(--line);padding:4px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .bnav button{display:grid;justify-items:center;gap:2px;min-height:60px;border:0;background:transparent;color:var(--mut);font-size:12px;font-weight:700;padding:6px 0}
 .bnav button svg{width:26px;height:26px}
 .bnav button[aria-current=page]{color:var(--ink)}
@@ -159,6 +159,46 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .15s}
 .sw:checked{background:var(--grn)}
 .sw:checked::after{transform:translateX(20px)}
+/* pages */
+.page[hidden]{display:none!important}
+.hl{color:inherit;text-decoration:none}
+.pghead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px max(4vw,14px) 6px}
+.pghead h2{margin:0}
+.pgcoin{font-size:17px}
+/* coin bar on the chart (same look as the sticky status line) */
+.coinbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 calc(-1*max(4vw,14px)) 4px;padding:10px max(4vw,14px);background:#07070c;color:#eee;color-scheme:dark;font-variant-numeric:tabular-nums}
+.coinbar .ico{width:30px;height:30px}
+.coinbar .cbsym{display:inline-flex;align-items:center;gap:8px;font-size:clamp(20px,5.6vw,26px);font-weight:800;font-stretch:112%;color:#fff}
+.coinbar .cbpx{font-size:clamp(20px,5.6vw,26px);font-weight:800;color:#fff}
+.coinbar .up{color:#2fbf86}.coinbar .dn{color:#ff4d6a}
+.coinbar a{text-decoration:none;font-weight:800}
+.coinbar .cbst{font-size:clamp(18px,5vw,24px);letter-spacing:.02em;background:transparent}
+.coinbar .cbst.am{color:#ffd23f}.coinbar .cbst.up{color:#2fbf86}.coinbar .cbst.dn{color:#ff4d6a}.coinbar .cbst.mut{color:#9c9c9c}
+.coinbar .cbflow{font-size:clamp(16px,4.4vw,20px);font-weight:600;color:#eee}
+.coinbar .cbname{flex-basis:100%;font-size:13px;color:#9c9c9c;margin-top:-4px}
+.cbwrap{padding-bottom:0}#sec-chart{padding-top:0}#sec-chart .tfs{margin-top:12px}
+#sec-key .keyd{margin:0}
+/* watchlist page (TradingView-style) */
+.wl{padding:0 max(4vw,14px)}
+.wlh,.wlr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.85fr) 40px;align-items:center;gap:8px}
+.wlh{font-size:12px;color:var(--mut);font-weight:700;padding:6px 0;border-bottom:1.5px solid var(--line)}
+.wlh .r,.wlr .r{text-align:right}
+.wlr{border-bottom:1px solid var(--line)}
+.wlr .sy{border:0;background:transparent;padding:0;border-radius:0;text-align:left;font-weight:400;color:var(--ink)}
+.wlr .cell{display:flex;align-items:center;gap:8px;min-height:58px;font-variant-numeric:tabular-nums;font-size:15px;cursor:pointer;overflow:hidden}
+@media(max-width:420px){.wlr .cell.r{font-size:14px}}
+.wlr .cell.r{justify-content:flex-end;font-weight:700}
+.wlr .nm{display:grid;line-height:1.15}
+.wlr .nm b{font-size:16px}
+.wlr .nm small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlr.on{background:var(--card)}
+.wlr .rm{min-height:36px;width:36px;padding:0;border-color:var(--line);color:var(--mut);font-size:16px}
+.wlnote{padding:6px max(4vw,14px) 0;margin:0}
+.wlchart{margin-top:18px;padding:16px max(4vw,14px) 8px;border-top:3px solid var(--ink)}
+.wlc{display:grid;gap:8px;margin-top:8px}
+.wlc .cr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.wlc .cr .t{display:flex;align-items:center;gap:8px;font-weight:800}
+.wlc .cr .tag{margin-left:6px}
 .flag{padding:6px 8px;border-left:4px solid var(--amb);background:var(--card);font-size:14px}
 details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 ul.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
@@ -190,24 +230,21 @@ tbody tr[data-c]{cursor:pointer}
 <body>
 <div id="toast" role="alert"></div>
 <div class="topbar" id="topbar">
-  <div class="tbrow"><h1>NAZ RADAR</h1><span class="small mut" id="fresh">Loading live data…</span><button type="button" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Menu</button></div>
-  <nav id="menu" class="menu" hidden aria-label="Sections"><a href="#top">Coins</a><a href="#sec-chart">Chart</a><a href="#sec-setup">Buy / Wait / Sell</a><a href="#sec-flow">Buyers vs sellers</a><a href="#sec-plan">Trade plan</a><a href="#sec-pos">Positioning</a><a href="#sec-news">News</a><a href="#sec-calc">Calculator</a><a href="#sec-scan">Scanner</a><a href="#sec-alerts">Alerts</a></nav>
+  <div class="tbrow"><h1><a href="#/" id="homeLink" class="hl">NAZ RADAR</a></h1><span class="small mut" id="fresh">Loading live data…</span><button type="button" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Menu</button></div>
+  <nav id="menu" class="menu" hidden aria-label="Pages"><a href="#/watchlist" data-pg="watch">Watchlist</a><a href="#/chart" data-pg="chart" id="menuChart" hidden>Chart</a><a href="#/plan" data-pg="plan">Trade plan</a><a href="#/scanner" data-pg="scan">Scanner</a><a href="#/news" data-pg="news">News</a></nav>
   <div id="mini" aria-hidden="true"></div>
 </div>
+
+<main class="page" id="pg-home" aria-label="Selected coin">
 <section class="coins" id="top" aria-label="Your coins">
-  <div class="coinctl"><span id="coinCount" hidden></span><span class="ctl"><button type="button" class="ic" id="srchBtn" aria-label="Search coins" aria-expanded="false" aria-controls="picker"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="ic" id="addb" aria-label="Add a coin">+</button><button type="button" class="ic" id="delb" aria-label="Remove the selected coin">−</button></span></div>
-  <nav class="chips" id="chips" aria-label="Coins on the page"></nav>
-  <div class="keyd" id="keyd" hidden aria-live="polite"></div>
-  <div class="picker" id="picker" hidden>
-    <input id="pq" type="search" placeholder="Search coins, e.g. DOGE, LINK, xyz:GOLD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search coins">
-    <div class="small mut" id="pmsg"></div>
-    <ul id="plist"></ul>
-  </div>
+  <nav class="chips" id="chips" aria-label="Coins in your watchlist"></nav>
 </section>
 <div id="status" role="status"></div>
 
+<div class="sec cbwrap" id="cbwrap">
+  <div class="coinbar" id="coinbar" aria-live="polite"><span class="cbsym" id="symName">—</span><span class="cbpx num" id="price">—</span><span class="num" id="chg"></span><a href="#sec-setup" class="cbst am" id="cbStat" data-jump="sec-setup">…</a><a href="#sec-flow" class="cbflow" id="cbFlow" data-jump="sec-flow"></a></div>
+</div>
 <section class="sec" id="sec-chart" aria-label="Chart">
-  <div class="px"><span class="sym" id="symName">—</span><span class="big num" id="price">—</span><span class="num" id="chg"></span></div>
   <div class="tfs" id="tfsel" role="group" aria-label="Chart timeframe"><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="15m" aria-pressed="false">15m</button><button type="button" data-tf="5m" aria-pressed="false">5m</button></div>
   <div class="fig"><canvas id="cv" role="img" aria-label="Candles with support, resistance, targets and setup-fails levels"></canvas></div>
   <div class="legend">
@@ -221,6 +258,10 @@ tbody tr[data-c]{cursor:pointer}
   <div id="tfNow" class="tfnow"></div>
 </section>
 
+<section class="sec" id="sec-key" aria-label="Key data points">
+  <div class="keyd" id="keyd" aria-live="polite"><div class="small mut">Loading key data…</div></div>
+</section>
+
 <section class="sec" id="sec-setup" aria-label="Buy, wait or sell">
   <div class="stat-big am" id="read">Loading…</div>
   <p id="readTxt" style="margin:6px 0 0;font-size:17px"></p>
@@ -231,32 +272,37 @@ tbody tr[data-c]{cursor:pointer}
 <section class="sec" id="sec-flow" aria-label="Buyers versus sellers">
   <div class="flow" id="flow" aria-live="off"></div>
 </section>
+</main>
 
-<section class="sec" id="sec-plan" aria-label="Trade plan">
+<main class="page" id="pg-watch" hidden aria-labelledby="h-watch">
+  <div class="pghead"><h2 id="h-watch">Watchlist</h2><button type="button" class="sm" id="addb" aria-expanded="false" aria-controls="picker">+ Add symbol</button></div>
+  <div class="picker" id="picker" hidden>
+    <input id="pq" type="search" placeholder="Search coins, e.g. DOGE, LINK, xyz:GOLD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search coins">
+    <div class="small mut" id="pmsg"></div>
+    <ul id="plist"></ul>
+  </div>
+  <div class="wl" role="table" aria-label="Your coins">
+    <div class="wlh" role="row"><span role="columnheader">Symbol</span><span role="columnheader" class="r">Last</span><span role="columnheader" class="r">Chg</span><span role="columnheader" class="r">Chg%</span><span aria-hidden="true"></span></div>
+    <div id="wlRows"></div>
+  </div>
+  <p class="small mut wlnote" id="coinCount"></p>
+  <section class="wlchart" aria-labelledby="h-wlchart">
+    <h2 id="h-wlchart">Chart</h2>
+    <p class="small mut">Pick a coin to open its full TradingView chart. Once you chart one, Chart shows up in the menu.</p>
+    <div id="wlChart" class="wlc"></div>
+  </section>
+</main>
+
+<main class="page" id="pg-plan" hidden aria-labelledby="h-plan-pg">
+  <div class="pghead"><h2 id="h-plan-pg">Trade plan <span class="mut pgcoin" data-coin></span></h2></div>
+  <section class="sec" id="sec-plan" style="padding-top:0" aria-label="Trade plan">
   <div class="seg sidesel" id="sidesel" role="group" aria-label="Which side you trade"><span class="small mut">I mostly trade:</span><button type="button" data-side="both" aria-pressed="false">Both sides</button><button type="button" data-side="short" aria-pressed="false">Short</button><button type="button" data-side="long" aria-pressed="false">Long</button></div>
   <div class="card" id="shortplan" aria-live="polite"><h3>Short plan</h3><p class="small mut">Loading…</p></div>
   <div class="card" id="longplan" aria-live="polite"><h3>Long plan</h3><p class="small mut">Loading…</p></div>
   <div class="card" id="quick" aria-live="polite"></div>
 </section>
 
-<section class="band" id="sec-pos" aria-labelledby="h-pos">
-  <h2 id="h-pos">Futures positioning &amp; strength vs Bitcoin</h2>
-  <div class="grid2">
-    <div id="posBox" class="small">Loading…</div>
-    <div id="btcBox" class="small">Loading…</div>
-  </div>
-</section>
-
-<section class="band" id="sec-news" aria-labelledby="h-news">
-  <h2 id="h-news">News &amp; catalysts</h2>
-  <p class="small mut">Headlines from CoinDesk, Cointelegraph and Decrypt, newest first.</p>
-  <ul class="news" id="newsList"><li class="mut small">Loading…</li></ul>
-  <h3 style="margin-top:18px">Economic events that move crypto <span class="small mut" id="evStat"></span></h3>
-  <ul class="news" id="evList" style="margin-top:8px"><li class="mut small">Loading…</li></ul>
-  <p class="small mut" style="margin-top:10px">Not covered by free feeds: token unlock schedules (check <a href="https://tokenomist.ai" target="_blank" rel="noopener noreferrer">Tokenomist</a>) and exchange listing notices (check each exchange's announcements page).</p>
-</section>
-
-<section class="band" id="sec-calc" aria-labelledby="h-plan">
+  <section class="band" id="sec-calc" aria-labelledby="h-plan">
   <h2 id="h-plan">Profit and loss calculator <span class="tag mut">paper trade</span></h2>
   <p class="small mut">Filled in from the setup above as an example entry at the trigger level. Change any number. Nothing here places an order. Fees are an assumption: check your own BYDFi rate.</p>
   <div class="plan">
@@ -278,42 +324,42 @@ tbody tr[data-c]{cursor:pointer}
   <p class="small mut" id="p_px" style="margin-top:12px"></p>
   <p class="small mut">Mark price vs last price: a stop order on BYDFi can trigger on either one. Check the "trigger by" setting in the BYDFi order ticket so your stop fires when you expect.</p>
 </section>
+</main>
 
-<section class="band" id="sec-scan" aria-labelledby="h-scan">
+<main class="page" id="pg-scan" hidden aria-label="Scanner">
+  <section class="sec" id="sec-scan" aria-labelledby="h-scan">
   <h2 id="h-scan">Coin scanner</h2>
-  <p class="small mut">Runs the same rules on every coin in your watchlist. Add coins with + at the top. Prices come from one shared Hyperliquid call, so scanning is quick.</p>
+  <p class="small mut">Runs the same rules on every coin in your watchlist. Add coins on the Watchlist page. Prices come from one shared Hyperliquid call, so scanning is quick.</p>
   <div class="row"><button class="pri" id="scanGo" type="button">Scan watchlist</button><span class="small mut" id="scanStat"></span></div>
   <div class="row seg" id="flt" role="group" aria-label="Filter" style="margin-top:8px">
     <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="reclaim" aria-pressed="false">Support reclaimed</button><button type="button" data-f="held" aria-pressed="false">Breakout held</button><button type="button" data-f="broke" aria-pressed="false">Support broke</button><button type="button" data-f="squeeze" aria-pressed="false">Possible squeeze</button><button type="button" data-f="hl" aria-pressed="false">Higher low turned</button>
   </div>
   <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Coin</th><th>Status</th><th>Signal</th><th>4h trend</th><th class="r">Price</th><th class="r">24h</th><th class="r">Funding/yr</th></tr></thead><tbody id="scanTab"><tr><td colspan="7" class="mut">Not scanned yet.</td></tr></tbody></table></div>
 </section>
+</main>
 
-<section class="band" id="sec-alerts" aria-labelledby="h-al">
-  <h2 id="h-al">Alerts</h2>
-  <p class="small mut"><b>Alerts only fire while this page is open</b> (checked every 3 minutes, and on candle closes it sees). A web page can't push to a closed phone. Keep the page open (on iPhone, add it to your Home Screen first so it can show notifications).</p>
-  <div class="form">
-    <label>Coin<select id="a_coin"></select></label>
-    <label>Alert when<select id="a_type"><option value="1h|above">1h candle closes above</option><option value="1h|below">1h candle closes below</option><option value="15m|above">15m candle closes above</option><option value="15m|below">15m candle closes below</option><option value="4h|above">4h candle closes above</option><option value="4h|below">4h candle closes below</option><option value="bull|status">Bullish retest confirmed</option><option value="bear|status">Bearish retest confirmed</option></select></label>
-    <label id="a_lvl_w">Level<input id="a_lvl" type="number" step="any" inputmode="decimal"></label>
-    <button class="pri" id="a_add" type="button">Add alert</button>
-  </div>
-  <div class="row" style="margin-top:8px"><button class="sm" id="a_notif" type="button">Allow notifications</button><span class="small mut" id="a_stat"></span></div>
-  <h3 style="margin-top:16px">Active</h3><ul class="log" id="a_list"></ul>
-  <h3 style="margin-top:16px">What changed</h3><ul class="log" id="a_log"></ul>
+<main class="page" id="pg-news" hidden aria-label="News">
+  <section class="sec" id="sec-news" aria-labelledby="h-news">
+  <h2 id="h-news">News &amp; catalysts <span class="mut pgcoin" data-coin></span></h2>
+  <p class="small mut">Headlines from CoinDesk, Cointelegraph and Decrypt, newest first.</p>
+  <ul class="news" id="newsList"><li class="mut small">Loading…</li></ul>
+  <h3 style="margin-top:18px">Economic events that move crypto <span class="small mut" id="evStat"></span></h3>
+  <ul class="news" id="evList" style="margin-top:8px"><li class="mut small">Loading…</li></ul>
+  <p class="small mut" style="margin-top:10px">Not covered by free feeds: token unlock schedules (check <a href="https://tokenomist.ai" target="_blank" rel="noopener noreferrer">Tokenomist</a>) and exchange listing notices (check each exchange's announcements page).</p>
 </section>
+</main>
 
-<footer class="band small mut">Study tool, not financial advice. Every label is a mechanical check of visible rules on completed candles; it doesn't predict price. Free data sources: prices, candles, funding and open interest from the <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noopener noreferrer">Hyperliquid public API</a> (BYDFi prices can differ slightly); open-interest history and long/short ratio from Binance USD-M futures (OKX as backup); headlines from CoinDesk, Cointelegraph and Decrypt RSS; economic events from Forex Factory.</footer>
+<footer class="band small mut">Study tool, not financial advice. Every label is a mechanical check of visible rules on completed candles; it doesn't predict price. Free data sources: prices, candles, funding and open interest from the <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noopener noreferrer">Hyperliquid public API</a> (BYDFi prices can differ slightly); open-interest history for the scanner from Binance USD-M futures (OKX as backup); headlines from CoinDesk, Cointelegraph and Decrypt RSS; economic events from Forex Factory.</footer>
 <nav class="bnav" id="bnav" aria-label="Main">
-  <button type="button" data-nav="watch" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Watchlist</span></button>
-  <button type="button" data-nav="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="7" width="5" height="9" rx="1" fill="currentColor"/><rect x="14.5" y="5" width="5" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Chart</span></button>
-  <button type="button" data-nav="signal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span>Signal</span></button>
+  <button type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span>Radar</span></button>
+  <button type="button" data-nav="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Watchlist</span></button>
+  <button type="button" data-nav="chart" id="navChart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="7" width="5" height="9" rx="1" fill="currentColor"/><rect x="14.5" y="5" width="5" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Chart</span></button>
   <button type="button" data-nav="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Plan</span></button>
   <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Settings</span></button>
 </nav>
 
-<div class="sheet" id="tvsheet" hidden role="dialog" aria-modal="true" aria-label="Chart">
-  <div class="shead"><span id="tvHead" class="tvhead"></span><button type="button" class="sm" id="tvClose" aria-label="Close chart">✕</button></div>
+<div class="sheet" id="tvsheet" hidden role="region" aria-label="Chart">
+  <div class="shead"><span id="tvHead" class="tvhead"></span><button type="button" class="sm" id="tvClose" aria-label="Back to watchlist">Watchlist</button></div>
   <div class="tvbar small"><span id="tvSym" class="mut"></span><a id="tvOpen" target="_blank" rel="noopener noreferrer">Open in TradingView ↗</a></div>
   <div id="tvbox" class="tvbox"></div>
 </div>
@@ -321,8 +367,8 @@ tbody tr[data-c]{cursor:pointer}
 <div class="sheet" id="setsheet" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="shead"><h2 id="setTitle" style="margin:0">Settings</h2><button type="button" class="sm" id="setClose" aria-label="Close settings">✕</button></div>
   <div class="setbody">
-    <h3>Show on the page</h3>
-    <p class="small mut">Turn sections off to keep the page simple. Your coins always show.</p>
+    <h3>Show on the pages</h3>
+    <p class="small mut">Turn sections off to keep things simple. Your coins always show.</p>
     <div id="setList" class="setlist"></div>
     <h3 style="margin-top:18px">Chart tab</h3>
     <label class="setrow"><span>Exchange for the full chart<br><span class="small mut">The chart tab uses TradingView's free chart with drawing tools.</span></span>
@@ -506,45 +552,42 @@ function syncUrl(){ try { const u = new URL(location.href); u.searchParams.set('
 syncUrl();
 function chips(){
   paintChips();
-  $('coinCount').textContent = `${coins.length} of ${MAXC} coins`;
-  $('delb').disabled = coins.length <= 1;
-  $('a_coin').innerHTML = coins.map(c => `<option>${esc(c)}</option>`).join(''); $('a_coin').value = cur;
   if (!$('picker').hidden) renderPicker();
 }
-$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c; if (c === cur){ keyOpen = !keyOpen; renderKey(); return; } cur = c; keyOpen = true; saveCoins(); chips(); if (!$('tvsheet').hidden) mountTv(); $('keyd').hidden = false; $('keyd').innerHTML = '<div class="small mut">Loading key data…</div>'; load(cur); });
+function pickCoin(c){ if (c !== cur){ cur = c; saveCoins(); chips(); load(cur); } }
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) pickCoin(b.dataset.c); });
 function addCoin(sym){
   sym = normSym(sym); if (!sym || sym.length > 20) return;
   if (!coins.includes(sym)){
-    if (coins.length >= MAXC){ toast(`You have ${MAXC} coins on the page. Tap − to remove one first.`); renderPicker(); return; }
+    if (coins.length >= MAXC){ toast(`You have ${MAXC} coins in your watchlist. Remove one (✕) first.`); renderPicker(); return; }
     coins.push(sym); removed = removed.filter(x => x !== sym); store.set('sdl_user_set', true);
   }
   cur = sym; saveCoins(); closePicker(); chips(); load(cur);
 }
-function removeCur(){
-  if (coins.length <= 1) return; const r = cur, i = coins.indexOf(r);
+function removeCoin(r){
+  if (coins.length <= 1 || !coins.includes(r)) return; const i = coins.indexOf(r);
   store.set('sdl_user_set', true); coins = coins.filter(x => x !== r); removed = [r].concat(removed.filter(x => x !== r)).slice(0, 30);
-  cur = coins[Math.min(i, coins.length - 1)]; saveCoins(); chips(); load(cur);
-  toast(`${r} removed. Tap the search icon to add it back.`);
+  if (CHARTED === r) setCharted(null);
+  if (cur === r){ cur = coins[Math.min(i, coins.length - 1)]; saveCoins(); chips(); load(cur); } else { saveCoins(); chips(); }
+  toast(`${r} removed. Tap + Add symbol to add it back.`);
 }
 function renderPicker(){
   const q = normSym($('pq').value), full = coins.length >= MAXC, has = x => !q || x.includes(q);
-  $('pmsg').textContent = full ? `All ${MAXC} spots are used. Tap − to remove a coin before adding another.` : `${MAXC - coins.length} of ${MAXC} spots left.`;
+  $('pmsg').textContent = full ? `All ${MAXC} spots are used. Remove a coin (✕) before adding another.` : `${MAXC - coins.length} of ${MAXC} spots left.`;
   const rem = removed.filter(x => has(x) && !coins.includes(x));
   const mk = MARKETS.filter(x => has(x) && !coins.includes(x) && !rem.includes(x)).slice(0, 60);
   const typed = q && !coins.includes(q) && !rem.includes(q) && !mk.length ? q : null;
   const item = (x, note) => `<li><span><b>${esc(x)}</b>${note ? ` <span class="small mut">${note}</span>` : ''}</span><button type="button" class="sm" data-addc="${esc(x)}"${full ? ' disabled' : ''}>Add</button></li>`;
-  const onPage = q && coins.includes(q) ? `<li><span><b>${esc(q)}</b> <span class="small mut">already on the page</span></span><button type="button" class="sm" data-addc="${esc(q)}">Show</button></li>` : '';
+  const onPage = q && coins.includes(q) ? `<li><span><b>${esc(q)}</b> <span class="small mut">already in your watchlist</span></span><button type="button" class="sm" data-addc="${esc(q)}">Select</button></li>` : '';
   $('plist').innerHTML = onPage
     + (rem.length ? '<li class="ph">Recently removed</li>' + rem.map(x => item(x)).join('') : '')
     + (typed ? item(typed, MARKETS.length ? 'not in the market list, try anyway' : 'add by symbol') : '')
     + (mk.length ? `<li class="ph">${q ? 'Matching markets' : 'All markets'}</li>` + mk.map(x => item(x)).join('') : '')
     + (!onPage && !rem.length && !typed && !mk.length ? '<li class="mut small">Type a coin symbol, like DOGE.</li>' : '');
 }
-function openPicker(){ $('picker').hidden = false; $('srchBtn').setAttribute('aria-expanded', 'true'); renderPicker(); $('pq').focus(); }
-function closePicker(){ $('picker').hidden = true; $('srchBtn').setAttribute('aria-expanded', 'false'); $('pq').value = ''; }
-$('srchBtn').addEventListener('click', () => $('picker').hidden ? openPicker() : closePicker());
-$('addb').addEventListener('click', () => { if (coins.length >= MAXC) toast(`You have ${MAXC} coins on the page. Tap − to remove one first.`); openPicker(); });
-$('delb').addEventListener('click', removeCur);
+function openPicker(){ $('picker').hidden = false; $('addb').setAttribute('aria-expanded', 'true'); renderPicker(); $('pq').focus(); }
+function closePicker(){ $('picker').hidden = true; $('addb').setAttribute('aria-expanded', 'false'); $('pq').value = ''; }
+$('addb').addEventListener('click', () => { if (!$('picker').hidden) return closePicker(); if (coins.length >= MAXC) toast(`You have ${MAXC} coins in your watchlist. Remove one (✕) first.`); openPicker(); });
 $('pq').addEventListener('input', renderPicker);
 $('pq').addEventListener('keydown', e => { if (e.key === 'Enter'){ const q = normSym($('pq').value); if (q) addCoin(q); } if (e.key === 'Escape') closePicker(); });
 $('plist').addEventListener('click', e => { const b = e.target.closest('[data-addc]'); if (b) addCoin(b.dataset.addc); });
@@ -554,7 +597,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topbar') && !$
 
 
 /* ---------- coin cards, icons, key data points ---------- */
-const QUOTES = {}; let STATS = store.get('sdl_stats', {}), keyOpen = false;
+const QUOTES = {}; let STATS = store.get('sdl_stats', {});
 const cgKey = c => String(c).replace(/^[a-z]+:/, '').replace(/^k(?=[A-Z])/, '').toUpperCase();
 function iconHtml(c, cls){ const st = STATS[cgKey(c)], b = BASE(c), hue = [...b].reduce((a, ch) => a + ch.charCodeAt(0)*37, 0) % 360;
   const fb = `<span class="ico fb ${cls || ''}" style="background:hsl(${hue} 55% 42%)" aria-hidden="true">${esc(b.replace(/^k(?=[A-Z])/, '').slice(0, 1))}</span>`;
@@ -564,8 +607,23 @@ const chgHtml = (q, short) => { if (!q || !q.prev) return '<span class="mut">—
 function paintChips(){
   $('chips').innerHTML = coins.map(c => { const q = QUOTES[c];
     return `<button type="button" class="cc" data-c="${esc(c)}" aria-pressed="${c === cur}"><span class="t">${iconHtml(c)}${esc(c)}</span><span class="p">${q ? fp(q.px) : '—'}</span><span class="ch">${chgHtml(q)}</span></button>`; }).join('');
-  const on = $('chips').querySelector('[aria-pressed=true]'); if (on) on.scrollIntoView({block:'nearest', inline:'nearest'});
+  const on = $('chips').querySelector('[aria-pressed=true]'); if (on && !$('pg-home').hidden) on.scrollIntoView({block:'nearest', inline:'nearest'});
+  renderWatch();
 }
+function chgAmt(px, d){ const dec = (fp(px).split('.')[1] || '').length, a = Math.abs(d), mx = dec || (a >= 100 ? 0 : 2);
+  return a.toLocaleString('en-US', {minimumFractionDigits: Math.min(dec, mx), maximumFractionDigits: mx}); }
+function renderWatch(){
+  $('wlRows').innerHTML = coins.map(c => { const q = QUOTES[c], st = STATS[cgKey(c)] || {};
+    const d = q && q.prev ? q.px - q.prev : null, p = d != null ? d/q.prev*100 : null, cls = d == null ? 'mut' : d >= 0 ? 'up' : 'dn', sg = d == null ? '' : d >= 0 ? '+' : '−';
+    return `<div class="wlr${c === cur ? ' on' : ''}" role="row" data-c="${esc(c)}"><button type="button" class="cell sy" role="cell" aria-label="Show ${esc(c)}">${iconHtml(c)}<span class="nm"><b>${esc(c)}</b><small>${esc(st.name || BASE(c))}</small></span></button>`
+      + `<span class="cell r num" role="cell">${q ? fp(q.px) : '—'}</span><span class="cell r num ${cls}" role="cell">${d != null ? sg + chgAmt(q.px, d) : '—'}</span><span class="cell r num ${cls}" role="cell">${p != null ? sg + Math.abs(p).toFixed(2) + '%' : '—'}</span>`
+      + `<button type="button" class="rm" data-rm="${esc(c)}" aria-label="Remove ${esc(c)} from watchlist"${coins.length <= 1 ? ' disabled' : ''}>✕</button></div>`; }).join('');
+  $('coinCount').textContent = `${coins.length} of ${MAXC} coins. Tap a coin to see its chart, levels and key data.`;
+  $('wlChart').innerHTML = coins.map(c => `<div class="cr"><span class="t">${iconHtml(c)}${esc(c)}${c === CHARTED ? '<span class="tag up">CHARTED</span>' : ''}</span><button type="button" class="sm${c === CHARTED ? ' pri' : ''}" data-chart="${esc(c)}" aria-label="Chart ${esc(c)}">Chart</button></div>`).join('');
+}
+$('wlRows').addEventListener('click', e => { const rm = e.target.closest('[data-rm]'); if (rm){ removeCoin(rm.dataset.rm); return; }
+  const r = e.target.closest('[data-c]'); if (r){ pickCoin(r.dataset.c); go('home'); } });
+$('wlChart').addEventListener('click', e => { const b = e.target.closest('[data-chart]'); if (b){ setCharted(b.dataset.chart); go('chart'); } });
 async function refreshQuotes(){
   try { const dexes = [...new Set(coins.filter(c => c.includes(':')).map(c => c.split(':')[0]))];
     const maps = await Promise.all([ctxs('')].concat(dexes.map(d => ctxs(d).catch(() => ({})))));
@@ -589,12 +647,12 @@ let statsBusy = false;
 async function refreshStats(){
   const t = store.get('sdl_stats_t', 0), need = coins.filter(c => !STATS[cgKey(c)]);
   if (statsBusy || (!need.length && Date.now() - t < 600000)) return; statsBusy = true;
-  try { const got = await fetchStats(coins); Object.assign(STATS, got); store.set('sdl_stats', STATS); store.set('sdl_stats_t', Date.now()); paintChips(); if (keyOpen) renderKey(); }
+  try { const got = await fetchStats(coins); Object.assign(STATS, got); store.set('sdl_stats', STATS); store.set('sdl_stats_t', Date.now()); paintChips(); renderKey(); renderBar(); }
   catch(e){} finally { statsBusy = false; }
 }
 const big = v => v == null || !isFinite(v) ? '—' : v >= 1e12 ? (v/1e12).toFixed(2) + 'T' : v >= 1e9 ? (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? (v/1e3).toFixed(2) + 'K' : v.toFixed(2);
 function renderKey(){
-  const box = $('keyd'); box.hidden = !keyOpen; if (!keyOpen || !A || A.sym !== cur) return;
+  const box = $('keyd'); if (!A || A.sym !== cur) return;
   const c = cur, q = QUOTES[c] || {}, st = STATS[cgKey(c)] || {}, cs = A.c1;
   const day = cs.filter(x => x.t >= Date.now() - 24*H1), hi = day.length ? Math.max(...day.map(x => x.h)) : null, lo = day.length ? Math.min(...day.map(x => x.l)) : null;
   const d0 = Math.floor(Date.now()/864e5)*864e5, open = (cs.find(x => x.t >= d0) || {}).o;
@@ -608,11 +666,10 @@ function renderKey(){
     st.ath ? ['All-time high', fd(st.ath) + (px ? ` <span class="dn small">${((px/st.ath - 1)*100).toFixed(1)}%</span>` : '')] : null,
     st.circ ? ['Circulating supply', big(st.circ)] : null, st.max ? ['Max supply', big(st.max)] : null, st.total ? ['Total supply', big(st.total)] : null
   ].filter(Boolean);
-  box.innerHTML = `<div class="kh">${iconHtml(c)}<div class="nm"><b style="font-size:18px">${esc(c)}</b><br><span class="small mut">${esc(st.name || BASE(c))} · Key data points</span></div><button type="button" class="sm" id="keyClose">Hide</button></div>
+  box.innerHTML = `<div class="kh">${iconHtml(c)}<div class="nm"><b style="font-size:18px">${esc(c)}</b><br><span class="small mut">${esc(st.name || BASE(c))} · Key data points</span></div></div>
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <div class="small mut" style="margin-top:6px">${esc(STAT_SRC)}${Object.keys(st).length ? '' : ' Market cap and supply aren\'t available for this coin.'}</div>`;
 }
-$('keyd').addEventListener('click', e => { if (e.target.id === 'keyClose'){ keyOpen = false; renderKey(); } });
 
 /* ---------- read, scenarios ---------- */
 const P = {k:2, volX:1.5, tol:0.3};
@@ -679,16 +736,15 @@ function overall(a){
 }
 
 let A = null, EX = {};
-const LAST = {};
 async function core(sym){
   const [q, k4, k1, k15, k5] = await Promise.all([quote(sym), candles(sym,'4h',120), candles(sym,'1h',168), candles(sym,'15m',200), candles(sym,'5m',150)]);
   const st = structure(k4.cs, k1.cs, P);
   const a = {sym, q, c4:k4.cs, c1:k1.cs, c15:k15.cs, c5:k5.cs, st, stored: Math.min(k4.stored, k1.stored, k15.stored, k5.stored)};
   a.sc = scenarios(a); a.t1 = trendOf(k1.cs, 2, H1); a.t15 = trendOf(k15.cs, 2, M15); a.t5 = trendOf(k5.cs, 2, M5);
-  if (a.sc){ LAST[sym] = {lv: levelsOf(a), px: a.sc.px, S: st.S, R: st.R}; noteState(sym, a.sc); }
   return a;
 }
 async function load(sym, fresh){
+  if (!A || A.sym !== sym){ $('keyd').innerHTML = '<div class="small mut">Loading key data…</div>'; $('cbFlow').innerHTML = ''; }
   FLOW = null; $('flow').innerHTML = ''; $('read').textContent = 'Loading ' + sym + '…'; $('read').className = 'stat-big mut';
   try {
     const a = await core(sym); if (sym !== cur) return;
@@ -700,14 +756,12 @@ function render(){
   const px = +(q.markPrice ?? last.c), ch = +q.change24h, f = +q.fundingRate, ov = overall(A);
   const lastClose = A.c1.filter(c => c.closed).slice(-1)[0], age = (Date.now() - (lastClose.t + H1))/60000, stale = age > 75;
   $('inst').innerHTML = `<b>Hyperliquid</b> (public API) · ${esc(BASE(sym))}-USD perpetual contract · updated ${fmtT.format(A.stored)} PT · <span class="${stale ? 'dn' : 'up'}"><b>${stale ? 'STALE (last 1h close ' + Math.round(age) + ' min ago)' : 'LIVE'}</b></span> · BYDFi pair for comparison: ${esc(BASE(sym))}USDT.P`;
-  $('price').textContent = fp(px);
-  $('chg').innerHTML = isFinite(ch) ? `<span class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}% 24h</span>` : '';
   $('fresh').textContent = 'Updated ' + fmtT.format(A.stored) + ' PT · refreshes every 2 min';
   $('read').textContent = ov.label; $('read').className = 'stat-big ' + ov.cls; $('readTxt').textContent = ov.txt;
-  $('symName').textContent = BASE(sym);
+  document.querySelectorAll('[data-coin]').forEach(el => el.textContent = '· ' + BASE(sym));
   const sk = !A.st.none && A.st.sig[0] ? A.st.sig[0].key : 'none';
   $('sig1h').innerHTML = `<b>1h signal: <span class="${READ[sk][1]}">${esc(READ[sk][0])}</span></b> <span class="mut">${esc(READ[sk][3])}</span>`;
-  tfTable(); renderQuick(); renderPlans(); renderMini(); draw();
+  tfTable(); renderQuick(); renderPlans(); renderMini(); renderBar(); draw();
 }
 const BADGE = {Watching:'am', Confirmed:'up', Failed:'dn'};
 function card(s, title, cls){
@@ -725,7 +779,7 @@ function card(s, title, cls){
   <div><span class="lab">If entered at the trigger</span><span>$${dollar(s.reward)} up vs $${dollar(s.risk)} down per ${esc(sym)} = <b>${s.rr.toFixed(1)}:1</b></span></div></div>
   ${flag}
   <details><summary>Why these levels, and what's still pending</summary><p class="small" style="margin:6px 0">${esc(s.why)}</p><ul class="chk">${s.chk.map(c => `<li><b class="${c.ok === true ? 'up' : c.ok === false ? 'dn' : 'mut'}">${ok[c.ok]}</b><span>${esc(c.t)}</span></li>`).join('')}</ul></details>
-  <div class="row"><button type="button" class="sm" data-al="${bull ? 'above' : 'below'}" data-lv="${s.trig}">Alert: 1h close ${bull ? 'above' : 'below'} ${fp(s.trig)}</button></div></article>`;
+</article>`;
 }
 
 function tfTable(){
@@ -755,53 +809,18 @@ function tfTable(){
     + `<div class="small tally">${tally}${bounce ? ' <span class="tag am">BOUNCE IN DOWNTREND</span> The 1h is rising inside a falling 4h; these bounces often stall at resistance.' : ''}</div>`;
 }
 
-/* ---------- extras: positioning, vs BTC, news, events ---------- */
+/* ---------- extras: news, events ---------- */
 const NAMES = {BTC:'Bitcoin', ETH:'Ethereum,Ether', SOL:'Solana', HYPE:'Hyperliquid', XRP:'XRP,Ripple', DOGE:'Dogecoin', BNB:'BNB', ADA:'Cardano', AVAX:'Avalanche', LINK:'Chainlink', SUI:'Sui', TON:'Toncoin', LTC:'Litecoin', BCH:'Bitcoin Cash', DOT:'Polkadot', NEAR:'NEAR', APT:'Aptos', ARB:'Arbitrum', OP:'Optimism', AAVE:'Aave', UNI:'Uniswap', PEPE:'Pepe', TRX:'Tron', ENA:'Ethena', TAO:'Bittensor', WIF:'dogwifhat', SEI:'Sei', TIA:'Celestia', INJ:'Injective', XLM:'Stellar', HBAR:'Hedera'};
 const isCrypto = sym => !sym.includes(':');
 async function extras(sym, fresh){
   if (!fresh && EX[sym] && Date.now() - EX[sym] < 600000) return;
   EX[sym] = Date.now();
-  $('posBox').textContent = 'Loading…'; $('btcBox').textContent = 'Loading…'; $('newsList').innerHTML = '<li class="mut small">Loading…</li>';
+  $('newsList').innerHTML = '<li class="mut small">Loading…</li>';
   const mine = () => sym === cur;
-  positioning(sym).then(h => mine() && ($('posBox').innerHTML = h)).catch(e => mine() && ($('posBox').textContent = 'Positioning unavailable: ' + errMsg(e)));
-  vsBtc(sym).then(h => mine() && ($('btcBox').innerHTML = h)).catch(e => mine() && ($('btcBox').textContent = 'Comparison unavailable: ' + errMsg(e)));
   news(sym).then(h => mine() && ($('newsList').innerHTML = h)).catch(e => mine() && ($('newsList').innerHTML = `<li class="mut small">Headlines unavailable: ${esc(errMsg(e))}</li>`));
 }
 const OI = {};
 async function oiHist(sym){ const k = BASE(sym); if (OI[k] && Date.now() - OI[k].t < 300000) return OI[k].v; const v = await getJSON('/api/oi?coin=' + encodeURIComponent(k)); OI[k] = {t:Date.now(), v}; return v; }
-async function positioning(sym){
-  const q = A.q, f = q.fundingRate, out = [], px = q.markPrice;
-  out.push(`<h3 style="margin-bottom:6px">Positioning</h3>`);
-  out.push(`<div>Funding <b>${isFinite(f) ? (f*100).toFixed(4) + '%/h' : '—'}</b>${isFinite(f) ? ` (${(f*100*24*365).toFixed(0)}%/yr, ${f > 0 ? 'longs pay shorts' : f < 0 ? 'shorts pay longs' : 'flat'})` : ''} <span class="mut">· Hyperliquid</span></div>`);
-  out.push(`<div>Open interest now <b>$${fp(q.openInterest*px/1e6)}M</b> <span class="mut">· Hyperliquid</span></div>`);
-  let oiChg = null, pxChg = null, src = null, ls = null;
-  if (isCrypto(sym)){
-    try { const o = await oiHist(sym), h = o.history, a = h[0], b = h[h.length-1]; oiChg = (b.oiUsd/a.oiUsd - 1)*100; src = o; ls = o.longShort;
-      const c1 = A.c1.filter(c => c.closed), i0 = c1.findIndex(c => c.t >= a.t); if (i0 >= 0) pxChg = (c1[c1.length-1].c/c1[i0].c - 1)*100;
-      out.push(`<div>Open interest <b class="${oiChg >= 0 ? 'up' : 'dn'}">${pct(oiChg)}</b> over ${Math.round((b.t - a.t)/H1)}h${pxChg != null ? ` while price moved <b>${pct(pxChg)}</b>` : ''} <span class="mut">· <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.source)}</a></span></div>`);
-      if (ls) out.push(`<div><b>${ls.longPct.toFixed(0)}%</b> of ${esc(o.source.split(' ')[0])} accounts are long, ${(100 - ls.longPct).toFixed(0)}% short</div>`);
-    } catch(e){ out.push(`<div class="mut">Open-interest history: ${esc(errMsg(e))}</div>`); }
-  } else out.push('<div class="mut">Open-interest history isn\'t available for builder markets.</div>');
-  const oiUp = oiChg != null && oiChg >= 2, oiDn = oiChg != null && oiChg <= -2;
-  let say = '';
-  if (oiChg == null) say = isFinite(f) && f !== 0 ? (f > 0 ? 'Funding is positive, so longs are paying to hold. Without open-interest history I can\'t tell if the crowd is growing.' : 'Funding is negative, so shorts are paying to hold. Without open-interest history I can\'t tell if the crowd is growing.') : '';
-  else if (oiUp && f > 0) say = 'Positive funding and rising open interest suggest a crowded long trade. A support break could accelerate the drop.';
-  else if (oiUp && f < 0) say = 'Negative funding and rising open interest suggest a crowded short trade. A push through resistance could force shorts to buy back (a squeeze).';
-  else if (oiDn && pxChg > 0) say = 'Price is rising while open interest falls. That looks like shorts closing, not new buyers.';
-  else if (oiDn && pxChg != null && pxChg <= 0) say = 'Price and open interest are both falling. Traders are closing positions rather than opening new shorts.';
-  else say = 'Open interest is roughly flat, so there\'s no clear crowding signal.';
-  if (say) out.push(`<p style="margin:8px 0">${esc(say)}</p>`);
-  return out.join('');
-}
-async function vsBtc(sym){
-  if (sym === 'BTC') return '<h3 style="margin-bottom:6px">Strength vs Bitcoin</h3><p>This is Bitcoin, the benchmark. Pick another coin to compare.</p>';
-  const b = (await candles('BTC','1h',168)).cs.filter(c => c.closed), c = A.c1.filter(x => x.closed);
-  const ret = (cs, n) => { const L = cs.length - 1, i = Math.max(0, L - n); return (cs[L].c/cs[i].c - 1)*100; };
-  const n2 = Math.min(c.length, b.length) - 1;
-  const rows = [[24, '24 hours'], [n2, `${Math.round(n2/24*10)/10} days`]].map(([n, lab]) => { const rc = ret(c, n), rb = ret(b, n); return {lab, rc, rb, d: rc - rb}; });
-  const w = rows[0], verdict = w.d > 1 ? ['Outperforming Bitcoin', 'up'] : w.d < -1 ? ['Underperforming Bitcoin', 'dn'] : w.rc > 0 && w.rb > 0 ? ['Rising with the market, not leading it', 'am'] : w.rc < 0 && w.rb < 0 ? ['Falling with the market', 'am'] : ['In line with Bitcoin', 'am'];
-  return `<h3 style="margin-bottom:6px">Strength vs Bitcoin</h3><div><b class="${verdict[1]}" style="font-size:18px">${verdict[0]}</b> over 24 hours</div><table style="margin-top:6px"><thead><tr><th>Window</th><th class="r">${esc(BASE(sym))}</th><th class="r">BTC</th><th class="r">Difference</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.lab}</td><td class="r num">${pct(r.rc)}</td><td class="r num">${pct(r.rb)}</td><td class="r num ${r.d >= 0 ? 'up' : 'dn'}">${r.d >= 0 ? '+' : '−'}${Math.abs(r.d).toFixed(1)} pts</td></tr>`).join('')}</tbody></table><div class="mut">Same window, closed 1h candles from Hyperliquid.</div>`;
-}
 async function news(sym){
   const b = BASE(sym), terms = [b].concat((NAMES[b] || '').split(',').filter(Boolean));
   const j = await getJSON('/api/news?terms=' + encodeURIComponent(terms.join(',')));
@@ -857,7 +876,7 @@ function renderQuick(){
     <div class="qgrid">${SIDE === 'short' ? col(Q.short) : SIDE === 'long' ? col(Q.long) : col(Q.short) + col(Q.long)}</div>
     <details><summary>How these prices are set</summary><p class="small" style="margin:6px 0">Stop loss: just past the lowest low (long) or highest high (short) of the last 12 five-minute candles, and never closer than one average 5m candle range (${fd(Q.at)}), so normal wiggles don't stop you out. Take profit 1 is the same distance as the stop (1:1): close half there and move your stop to entry. Take profit 2 is twice the stop distance (2:1). If neither is hit within about 12 candles (1 hour), close it: quick trades that stall usually fail. Practice numbers from your rules, not advice.</p></details>`;
 }
-$('quick').addEventListener('click', e => { const b = e.target.closest('[data-qk]'); if (!b || !A) return; const Q = quick(A), x = Q[b.dataset.qk]; setPlan({side:x.side, entry:Q.px, stop:x.stop, tgt:x.tp2}); plan(false); location.hash = 'sec-calc'; });
+$('quick').addEventListener('click', e => { const b = e.target.closest('[data-qk]'); if (!b || !A) return; const Q = quick(A), x = Q[b.dataset.qk]; setPlan({side:x.side, entry:Q.px, stop:x.stop, tgt:x.tp2}); plan(false); jump('sec-calc'); });
 
 
 /* ---------- trade plans (short and long) ---------- */
@@ -922,7 +941,7 @@ function renderPlan(side){
     <div><span class="lab">With your $${fp(risk)} risk</span><span class="wrapv">${x.qty < 1 ? x.qty.toPrecision(3) : x.qty.toFixed(2)} ${esc(sym)} · lose ${money(risk + x.cost)} at stop · position $${x.notional.toFixed(0)} (${x.lev.toFixed(1)}× your account)</span></div></div>
     ${x.lev > 10 ? '<div class="flag"><b>Needs over 10× leverage.</b> The stop is very close, so the position is large. Lower your risk or skip it.</div>' : ''}
     ${x.rr2 != null && x.rr2 < 2 ? '<div class="flag"><b>Under 2:1 to TP2.</b> Your rule needs 2:1, so skip it or wait for a better entry.</div>' : ''}${x.block != null ? `<div class="flag"><b>Level in the way at ${fd(x.block)}</b>, before 2:1. Price may ${L ? 'stall' : 'bounce'} there, so your rule says pass unless it breaks first.</div>` : ''}
-    <div class="row" style="margin-top:6px"><button type="button" class="sm" data-pk="${side}|${k}">Use in calculator</button><button type="button" class="sm" data-pal="${side}|${x.entry}">Alert: 1h close ${L ? 'above' : 'below'} ${fp(x.entry)}</button></div></div>`;
+    <div class="row" style="margin-top:6px"><button type="button" class="sm" data-pk="${side}|${k}">Use in calculator</button></div></div>`;
   box.innerHTML = `<div class="head"><h3 class="${L ? 'up' : 'dn'}">${L ? 'Long plan (buy)' : 'Short plan (sell)'}</h3><span class="tag ${I.trend[1]}">${I.trend[0]}</span></div>
     <p class="small" style="margin:0">${esc(I.trend[2])} ${I.fund}</p>
     <div class="qgrid">${idea(I.A, 'A')}${idea(I.B, 'B')}</div>
@@ -930,8 +949,7 @@ function renderPlan(side){
 }
 function renderPlans(){ syncSide(); if (!A) return; if (SIDE !== 'long') renderPlan('short'); if (SIDE !== 'short') renderPlan('long'); }
 ['shortplan','longplan'].forEach(id => $(id).addEventListener('click', e => {
-  const b = e.target.closest('[data-pk]'); if (b && A){ const [side, k] = b.dataset.pk.split('|'), x = ideas(A, side)[k]; setPlan({side, entry:x.entry, stop:x.stop, tgt:x.t2 ?? x.t1}); plan(false); location.hash = 'sec-calc'; return; }
-  const al = e.target.closest('[data-pal]'); if (al){ const [side, lv] = al.dataset.pal.split('|'); addAlert({coin:cur, type:'close', tf:'1h', dir: side === 'long' ? 'above' : 'below', level:+lv}); location.hash = 'sec-alerts'; }
+  const b = e.target.closest('[data-pk]'); if (b && A){ const [side, k] = b.dataset.pk.split('|'), x = ideas(A, side)[k]; setPlan({side, entry:x.entry, stop:x.stop, tgt:x.t2 ?? x.t1}); plan(false); jump('sec-calc'); }
 }));
 
 /* ---------- buyers vs sellers ---------- */
@@ -948,7 +966,7 @@ async function loadFlow(sym){
     const b = bk.bids.reduce((s,x) => s + x.px*x.sz, 0), a = bk.asks.reduce((s,x) => s + x.px*x.sz, 0);
     let t = null; if (tr && tr.length){ const by = tr.filter(x => x.buy).reduce((s,x) => s + x.usd, 0), tot = tr.reduce((s,x) => s + x.usd, 0), t0 = Math.min(...tr.map(x => x.t));
       t = {buy: tot ? by/tot*100 : 50, n: tr.length, mins: Math.max(1, Math.round((Date.now() - t0)/60000)), tot}; }
-    FLOW = {book: b + a ? b/(b + a)*100 : 50, bUsd:b, aUsd:a, levels: bk.bids.length, t, at: Date.now()}; renderFlow(); renderMini();
+    FLOW = {book: b + a ? b/(b + a)*100 : 50, bUsd:b, aUsd:a, levels: bk.bids.length, t, at: Date.now()}; renderFlow(); renderMini(); renderBar();
   } catch(e){ if (sym === cur) $('flow').innerHTML = `<div class="small mut">Buy/sell bar unavailable: ${esc(errMsg(e))}</div>`; }
 }
 const kUsd = v => v >= 1e6 ? '$' + (v/1e6).toFixed(1) + 'M' : '$' + (v/1e3).toFixed(0) + 'K';
@@ -968,20 +986,30 @@ function renderFlow(){
     + (F.t ? bar(`Last ${F.t.mins} min trades`, F.t.buy, `Who actually traded, by dollars: last ${F.t.n} trades (${kUsd(F.t.tot)}).`) : '')
     + `<div class="small"><b>${esc(read)}</b> <span class="mut">It changes every few seconds and big orders can be pulled, so use it to time an entry at your levels, not as a signal on its own. ${esc(FLOW_SRC)}, updated ${fmtT.format(F.at)} PT.</span></div>`;
 }
-setInterval(() => { if (!document.hidden && A) loadFlow(cur); }, 10000);
+setInterval(() => { if (!document.hidden && A && !$('pg-home').hidden) loadFlow(cur); }, 10000);
 
 
 /* ---------- sticky mini status (phones) ---------- */
 function renderMini(){ if (!A) return; const ov = overall(A), ch = +A.q.change24h, F = typeof FLOW !== 'undefined' ? FLOW : null;
   $('mini').innerHTML = `<b>${esc(BASE(A.sym))} ${fp(A.sc ? A.sc.px : +A.q.markPrice)}</b><span class="${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%' : ''}</span><b class="${ov.cls}">${ov.label}</b>${F ? `<span><span class="up">B ${F.book.toFixed(0)}%</span> / <span class="dn">${(100 - F.book).toFixed(0)}% S</span></span>` : ''}`; }
+/* coin bar at the top of the chart: same facts as the sticky line, for whichever coin is selected */
+function renderBar(){ if (!A || A.sym !== cur) return; const ov = overall(A), ch = +A.q.change24h, F = FLOW;
+  $('symName').innerHTML = iconHtml(A.sym) + esc(BASE(A.sym));
+  $('price').textContent = fp(A.sc ? A.sc.px : +A.q.markPrice);
+  $('chg').innerHTML = isFinite(ch) ? `<span class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%</span>` : '';
+  const s = $('cbStat'); s.textContent = ov.label; s.className = 'cbst ' + ov.cls; s.setAttribute('aria-label', `${ov.label}: see why`);
+  $('cbFlow').innerHTML = F ? `<span class="up">B ${F.book.toFixed(0)}%</span> / <span class="dn">${(100 - F.book).toFixed(0)}% S</span>` : '';
+  $('cbFlow').setAttribute('aria-label', F ? `Buyers ${F.book.toFixed(0)} percent, sellers ${(100 - F.book).toFixed(0)} percent: see the order book` : 'Buyers versus sellers'); }
+function jump(id){ const el = $(id); if (el && !el.hidden) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+$('coinbar').addEventListener('click', e => { const a = e.target.closest('[data-jump]'); if (a){ e.preventDefault(); jump(a.dataset.jump); } });
 new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)), {threshold:0}).observe($('price'));
 
 
 /* ---------- bottom bar, full chart, settings ---------- */
-const SECTIONS = [['sec-chart','Chart with levels'],['sec-setup','Buy / Wait / Sell'],['sec-flow','Buyers vs sellers'],['sec-plan','Trade plan'],['quick','Quick trade (5-minute)'],['sec-pos','Positioning & strength vs BTC'],['sec-news','News & events'],['sec-calc','Profit and loss calculator'],['sec-scan','Coin scanner'],['sec-alerts','Alerts']];
+const SECTIONS = [['sec-chart','Chart with levels'],['sec-key','Key data points'],['sec-setup','Buy / Wait / Sell'],['sec-flow','Buyers vs sellers'],['quick','Quick trade (5-minute), on Trade plan'],['sec-calc','Profit and loss calculator, on Trade plan']];
 let HIDE = store.get('sdl_hide', []), TVX = store.get('sdl_tvx', 'BYDFI'), tvFor = null;
 function applyHidden(){
-  SECTIONS.forEach(([id]) => { const el = $(id); if (el) el.hidden = HIDE.includes(id); const a = document.querySelector(`#menu a[href="#${id}"]`); if (a) a.hidden = HIDE.includes(id); });
+  SECTIONS.forEach(([id]) => { const el = $(id); if (el) el.hidden = HIDE.includes(id); });
   if (!HIDE.includes('sec-chart')) draw();
 }
 function renderSettings(){
@@ -998,9 +1026,9 @@ function tvSymbol(sym){
 }
 function tvInterval(){ return {'4h':'240','1h':'60','15m':'15','5m':'5'}[typeof tfv !== 'undefined' ? tfv : '1h'] || '60'; }
 function mountTv(){
-  const sym = tvSymbol(cur), key = sym + '|' + tvInterval();
-  const q = QUOTES[cur];
-  $('tvHead').innerHTML = `${iconHtml(cur)}<span>${esc(cur)}</span>${q ? `<span class="num" style="font-weight:700">${fp(q.px)}</span><span class="small">${chgHtml(q)}</span>` : ''}`;
+  const c = CHARTED || cur, sym = tvSymbol(c), key = sym + '|' + tvInterval();
+  const q = QUOTES[c];
+  $('tvHead').innerHTML = `${iconHtml(c)}<span>${esc(c)}</span>${q ? `<span class="num" style="font-weight:700">${fp(q.px)}</span><span class="small">${chgHtml(q)}</span>` : ''}`;
   $('tvSym').textContent = sym + ' · TradingView chart';
   $('tvOpen').href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
   if (tvFor === key) return; tvFor = key;
@@ -1020,17 +1048,36 @@ function mountTv(){
 function setNav(k){ [...$('bnav').children].forEach(b => b.dataset.nav === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
 function closeSheets(){ $('tvsheet').hidden = true; $('setsheet').hidden = true; document.body.style.overflow = ''; }
 function openSheet(id){ closeSheets(); $(id).hidden = false; document.body.style.overflow = 'hidden'; }
-function goTo(id){ closeSheets(); const el = $(id); if (el && !el.hidden) el.scrollIntoView({behavior:'smooth', block:'start'}); else if (el && el.hidden){ toast('That section is turned off. Turn it back on in Settings.'); } }
-$('bnav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; const k = b.dataset.nav; setNav(k);
-  if (k === 'watch'){ closeSheets(); window.scrollTo({top:0, behavior:'smooth'}); }
-  else if (k === 'chart'){ openSheet('tvsheet'); mountTv(); }
-  else if (k === 'signal') goTo('sec-setup');
-  else if (k === 'plan') goTo('sec-plan');
-  else if (k === 'settings'){ renderSettings(); openSheet('setsheet'); } });
-$('tvClose').addEventListener('click', () => { closeSheets(); setNav('watch'); });
-$('setClose').addEventListener('click', () => { closeSheets(); setNav('watch'); });
-$('setDone').addEventListener('click', () => { closeSheets(); setNav('watch'); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && (!$('tvsheet').hidden || !$('setsheet').hidden)){ closeSheets(); setNav('watch'); } });
+
+/* ---------- pages: each menu item is its own page (#/watchlist, #/chart, #/plan, #/scanner, #/news) ---------- */
+let CHARTED = store.get('sdl_charted', null); if (CHARTED && !coins.includes(CHARTED)) CHARTED = null;
+function setCharted(c){ CHARTED = c; store.set('sdl_charted', c); $('menuChart').hidden = !c; $('navChart').hidden = !c; tvFor = null; renderWatch(); }
+const HASH = {home:'#/', watch:'#/watchlist', chart:'#/chart', plan:'#/plan', scan:'#/scanner', news:'#/news'};
+const PAGE_OF = {'':'home', watchlist:'watch', chart:'chart', plan:'plan', scanner:'scan', news:'news'};
+let PG = 'home';
+function route(){
+  let k = PAGE_OF[location.hash.replace(/^#\/?/, '')] || 'home';
+  if (k === 'chart' && !CHARTED){ history.replaceState(null, '', HASH.watch); k = 'watch'; }
+  const moved = k !== PG; PG = k;
+  ['home','watch','plan','scan','news'].forEach(p => $('pg-' + p).hidden = p !== k);
+  $('menu').querySelectorAll('a').forEach(a => a.dataset.pg === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  setNav(['home','watch','chart','plan'].includes(k) ? k : '');
+  if (k === 'chart'){ openSheet('tvsheet'); mountTv(); return; }
+  closeSheets(); if (moved) window.scrollTo(0, 0);
+  if (k === 'home'){ draw(); paintChips(); if (A && A.sym === cur) loadFlow(cur); }
+  if (k === 'watch'){ renderWatch(); refreshQuotes(); }
+  if (k === 'plan' && A) plan(false);
+}
+function go(k){ if (location.hash !== HASH[k] && !(k === 'home' && !location.hash)) location.hash = HASH[k]; else route(); }
+window.addEventListener('hashchange', route);
+$('bnav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; const k = b.dataset.nav;
+  if (k === 'settings'){ setNav('settings'); renderSettings(); openSheet('setsheet'); } else go(k); });
+const closeSet = () => { $('setsheet').hidden = true; document.body.style.overflow = ''; route(); };
+$('tvClose').addEventListener('click', () => go('watch'));
+$('setClose').addEventListener('click', closeSet);
+$('setDone').addEventListener('click', closeSet);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('setsheet').hidden) closeSet(); else if (!$('tvsheet').hidden) go('watch'); });
+$('menuChart').hidden = !CHARTED; $('navChart').hidden = !CHARTED;
 applyHidden();
 
 /* ---------- calculator ---------- */
@@ -1127,70 +1174,16 @@ function draw(){
 }
 new ResizeObserver(draw).observe(cv);
 
-/* ---------- state changes, alerts ---------- */
-let alerts = store.get('sdl_alerts', []), log = store.get('sdl_log', []), SWREG = null;
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').then(r => SWREG = r).catch(() => {});
+/* ---------- toast, home-screen app ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 15000); }
-function notify(msg){
-  log.unshift({t:Date.now(), msg}); log = log.slice(0, 30); store.set('sdl_log', log); renderAlerts(); toast(msg);
-  try { navigator.vibrate && navigator.vibrate([120,60,120]); } catch(e){}
-  try { if (window.Notification && Notification.permission === 'granted'){ if (SWREG) SWREG.showNotification('NAZ RADAR', {body: msg, icon:'/icon-192.png'}); else new Notification('NAZ RADAR', {body: msg}); } } catch(e){}
-}
-function nextText(sc, side){ const s = side === 'bull' ? sc.bull : sc.bear; return `Watch next: ${side === 'bull' ? 'a retest of' : 'a failed reclaim of'} ${fd(s.trig)}, target ${fd(s.tgt)}, setup fails at ${fd(s.inv)}.`; }
-function noteState(sym, sc){
-  const all = store.get('sdl_state', {}), prev = all[sym], now = {bull:sc.bull.status, bear:sc.bear.status};
-  all[sym] = now; store.set('sdl_state', all); if (!prev) return;
-  [['bull','bullish'],['bear','bearish']].forEach(([k, nm]) => { if (prev[k] !== now[k] && now[k] !== 'Watching') notify(`${BASE(sym)} ${nm} setup: ${prev[k]} → ${now[k]}. ${now[k] === 'Confirmed' ? nextText(sc, k) : `It no longer holds. Levels to watch: ${fd(sc.bear.trig)} below, ${fd(sc.bull.trig)} above.`}`); });
-}
-function addAlert(a){
-  if (alerts.filter(x => !x.fired).length >= 8){ toast('Limit is 8 active alerts. Remove one first.'); return; }
-  a.id = Date.now() + Math.random(); a.created = Date.now(); if (a.type === 'status'){ a.base = null; }
-  alerts.push(a); store.set('sdl_alerts', alerts); renderAlerts(); toast('Alert added. It only fires while this page is open.');
-}
-function describeAlert(a){ return a.type === 'status' ? `${a.coin}: ${a.side === 'bull' ? 'bullish' : 'bearish'} retest confirmed` : `${a.coin}: ${a.tf} candle closes ${a.dir} ${fp(a.level)}`; }
-function renderAlerts(){
-  const act = alerts.filter(x => !x.fired);
-  $('a_list').innerHTML = act.length ? act.map(a => `<li><span>${esc(describeAlert(a))}</span> <button class="sm" type="button" data-rm="${a.id}">Remove</button></li>`).join('') : '<li class="mut">No active alerts.</li>';
-  $('a_log').innerHTML = log.length ? log.map(l => `<li>${esc(l.msg)}<div class="small mut">${esc(pt(l.t))}</div></li>`).join('') : '<li class="mut">Nothing yet.</li>';
-}
-$('a_list').addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.rm; if (id){ alerts = alerts.filter(x => String(x.id) !== id); store.set('sdl_alerts', alerts); renderAlerts(); } });
-function syncForm(){ const t = $('a_type').value; $('a_lvl_w').style.display = t.endsWith('|status') ? 'none' : ''; if (!t.endsWith('|status') && A && A.sc && $('a_coin').value === A.sym && !$('a_lvl').dataset.touched){ $('a_lvl').value = +(t.endsWith('above') ? A.sc.bull.trig : A.sc.bear.trig).toPrecision(6); } }
-$('a_type').addEventListener('change', () => { $('a_lvl').dataset.touched = ''; syncForm(); }); $('a_coin').addEventListener('change', () => { $('a_lvl').dataset.touched = ''; syncForm(); });
-$('a_lvl').addEventListener('input', () => $('a_lvl').dataset.touched = '1');
-$('a_add').addEventListener('click', () => { const coin = $('a_coin').value, [x, y] = $('a_type').value.split('|');
-  if (y === 'status') return addAlert({coin, type:'status', side:x});
-  const level = +$('a_lvl').value; if (!(level > 0)){ toast('Enter a level first.'); return; } addAlert({coin, type:'close', tf:x, dir:y, level}); });
-$('a_notif').addEventListener('click', async () => { try { const r = await Notification.requestPermission(); $('a_stat').textContent = r === 'granted' ? 'Notifications on (only while the page is open).' : 'Notifications ' + r + '.'; } catch(e){ $('a_stat').textContent = 'This view can\'t show notifications. In-page alerts still work.'; } });
-let checking = false;
-async function checkAlerts(){
-  if (checking) return; const act = alerts.filter(x => !x.fired); if (!act.length) return; checking = true;
-  try {
-    for (const a of act){
-      try {
-        if (a.type === 'close'){
-          const {cs} = await candles(a.coin, a.tf, 12), b = cs.filter(c => c.closed).pop(); if (!b) continue; const closeAt = b.t + TFMS[a.tf];
-          if (closeAt > a.created && (a.dir === 'above' ? b.c > a.level : b.c < a.level)){
-            a.fired = {t:closeAt, c:b.c}; let nx = '';
-            const L = LAST[a.coin]; if (L){ const lvs = L.lv.filter(p => a.dir === 'above' ? p > a.level*1.003 : p < a.level*0.997).sort((x,y) => a.dir === 'above' ? x-y : y-x); nx = ` Watch next: ${a.dir === 'above' ? 'a retest of' : 'a failed reclaim of'} ${fd(a.level)}${lvs.length ? ', then ' + fd(lvs[0]) : ''}.`; }
-            else nx = ` Watch next: ${a.dir === 'above' ? 'a retest of' : 'a failed reclaim of'} ${fd(a.level)}.`;
-            notify(`${a.coin} ${a.tf} candle closed ${a.dir} ${fd(a.level)} (close ${fd(b.c)}, ${pt(closeAt)}).${nx}`);
-          }
-        } else {
-          const full = a.coin === (A && A.sym) ? A : await core(a.coin); if (!full.sc) continue; const s = full.sc[a.side].status;
-          if (s === 'Confirmed' && a.base !== 'Confirmed'){ a.fired = {t:Date.now()}; notify(`${BASE(a.coin)} ${a.side === 'bull' ? 'bullish' : 'bearish'} retest confirmed. ${nextText(full.sc, a.side)}`); }
-          else a.base = s;
-        }
-      } catch(e){}
-    }
-  } finally { store.set('sdl_alerts', alerts); renderAlerts(); checking = false; }
-}
 
 /* ---------- scanner ---------- */
 let SCAN = [], FLT = 'all';
 const SQ = 0.00003;
 async function scanOne(s){
   const [q, k4, k1] = await Promise.all([quote(s), candles(s,'4h',120), candles(s,'1h',168)]);
-  const a = {sym:s, q, c4:k4.cs, c1:k1.cs, st: structure(k4.cs, k1.cs, P)}; a.sc = scenarios(a); if (a.sc){ LAST[s] = {lv: levelsOf(a), px: a.sc.px, S: a.st.S, R: a.st.R}; noteState(s, a.sc); }
+  const a = {sym:s, q, c4:k4.cs, c1:k1.cs, st: structure(k4.cs, k1.cs, P)}; a.sc = scenarios(a);
   let squeeze = null; const f = +q.fundingRate, ch = +q.change24h;
   if ((f <= -SQ && ch > 0) || (f >= SQ && ch < 0)){
     if (isCrypto(s)) try { const o = await oiHist(s), h = o.history, oc = (h[h.length-1].oiUsd/h[0].oiUsd - 1)*100; if (oc >= 2) squeeze = f < 0 ? 'Possible short squeeze' : 'Possible long squeeze'; } catch(e){}
@@ -1217,17 +1210,15 @@ $('scanGo').addEventListener('click', async () => {
   $('scanTab').innerHTML = scanRows(); $('scanStat').textContent = 'Scanned ' + fmtT.format(Date.now()) + ' PT'; $('scanGo').disabled = false;
 });
 $('flt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; FLT = b.dataset.f; [...$('flt').children].forEach(x => x.setAttribute('aria-pressed', x === b)); if (SCAN.length) $('scanTab').innerHTML = scanRows(); });
-$('scanTab').addEventListener('click', e => { const tr = e.target.closest('tr'); const c = tr && tr.dataset.c; if (c){ cur = c; store.set('sdl_cur', cur); chips(); load(cur); window.scrollTo({top:0, behavior:'smooth'}); } });
+$('scanTab').addEventListener('click', e => { const tr = e.target.closest('tr'); const c = tr && tr.dataset.c; if (c){ pickCoin(c); go('home'); } });
 
 /* ---------- boot ---------- */
-chips(); renderAlerts(); syncForm();
+chips(); route();
 (async () => {
   ctxs('').then(m => { MARKETS = Object.keys(m).sort(); if (!$('picker').hidden) renderPicker(); }).catch(() => {});
   events();
   await load(cur);
   setInterval(() => { if (!document.hidden) load(cur); }, 120000);
-  setInterval(() => { if (!document.hidden) checkAlerts(); }, 180000);
-  setTimeout(checkAlerts, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && A && Date.now() - A.stored > 60000) load(cur); });
 })();
 }

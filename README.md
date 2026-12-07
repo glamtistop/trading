@@ -5,20 +5,24 @@ A phone-first crypto futures study app. Pick a coin and it shows, in plain Engli
 **Study tool only. Not financial advice. It never places orders.**
 
 ## What it shows
-- **Status:** BULLISH SETUP / BEARISH SETUP / WAIT, with one sentence explaining why.
-- **Bullish and bearish cards:** confirm price, next target, invalidation, room to target ($ and %), reward-to-risk, and a "target too close" flag. Each card is labeled Watching / Confirmed / Invalidated and has a checklist of close, volume and retest.
-- **Three timeframes:** 4h trend, 1h setup, 15m timing, and a chart with the levels drawn on it.
-- **Positioning:** funding, open-interest change, the long/short ratio, and a plain-English reading.
-- **Strength vs Bitcoin**, **news** and **US economic events**.
-- **P&L calculator:** size, margin, estimated liquidation, and net gain or loss after fees, slippage and funding.
-- **Historical results:** about 83 days of 1h candles, scored on a held-out window. It says "Insufficient history" under 30 examples.
-- **Scanner** with filters, and **alerts** (candle close or confirmed retest) that fire while the page is open.
+**Radar (home page)** for the coin you pick:
+- **Coin bar on the chart:** logo, symbol, price, 24h change, BUY / WAIT / SELL and the buyers-vs-sellers split (tap WAIT or B/S to jump to the detail).
+- **Chart** with support, resistance, targets and setup-fails levels, plus the 4h / 1h / 15m / 5m trends.
+- **Key data points:** price, previous close, day's range, volume, open interest, funding, market cap, supply, all-time high.
+- **Buy / Wait / Sell** with one sentence explaining why, and **buyers vs sellers** from the live order book and recent trades.
+
+**Menu pages** (each is its own page):
+- **Watchlist:** your coins in a TradingView-style list (last, change, change %). Tap a coin to open it on the Radar. Add with + Add symbol, remove with ✕. The **Chart** list at the bottom opens any coin's full TradingView chart.
+- **Chart:** appears in the menu once you've charted a coin.
+- **Trade plan:** long and short plans, the 5-minute quick trade and the paper-trade P&L calculator.
+- **Scanner:** runs the rules on every coin in your watchlist, with filters.
+- **News:** headlines for the selected coin and US economic events.
 
 ## Free data sources (no API keys)
 | Data | Source |
 | --- | --- |
 | Prices, candles, funding, open interest | Hyperliquid public info API |
-| 24h open-interest history, long/short ratio | Binance USD-M futures (OKX as backup) |
+| 24h open-interest history (scanner squeeze check) | Binance USD-M futures (OKX as backup) |
 | Headlines | CoinDesk, Cointelegraph, Decrypt RSS |
 | Economic events | Forex Factory weekly calendar feed |
 
@@ -35,7 +39,7 @@ Not available from free sources, so the app doesn't guess: liquidation heatmaps 
 - `index.html`: the whole app (rules engine, UI, chart).
 - `api/hl.js`: cached proxy for Hyperliquid. If it's unreachable, the page calls Hyperliquid directly.
 - `api/oi.js`, `api/news.js`, `api/events.js`: the other free sources.
-- `sw.js`, `manifest.webmanifest`, icons: home-screen app and notifications.
+- `sw.js`, `manifest.webmanifest`, icons: home-screen app.
 
 ## Checks
 ```
