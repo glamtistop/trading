@@ -199,6 +199,22 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .wlc .cr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .wlc .cr .t{display:flex;align-items:center;gap:8px;font-weight:800}
 .wlc .cr .tag{margin-left:6px}
+/* coin tools: search bar, add, remove */
+.ctools{padding:0 max(4vw,14px) 8px}
+.crow{display:flex;gap:8px;align-items:center}
+.crow input{flex:1;min-width:0;text-transform:uppercase}
+.ctools .picker{margin:8px 0 0}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.planq{padding:0 max(4vw,14px) 6px;display:grid;gap:4px}
+#pg-plan .homeonly{display:none}
+#homePlanSlot #sec-plan{border-top:3px solid var(--ink);margin-top:12px;padding-top:16px}
+#homePlanSlot .homeonly{margin-bottom:10px}
+/* desktop: keep everything in one centred column */
+.tbrow,.menu,#mini,.page,footer.band,.setbody{width:100%;max-width:880px;margin-left:auto;margin-right:auto}
+.chips>:first-child{margin-left:auto}.chips>:last-child{margin-right:auto}
+.bnav{justify-content:center;grid-auto-columns:minmax(0,150px)}
+@media(min-width:700px){.menu{grid-template-columns:repeat(5,1fr)}.sheet .shead,.sheet .tvbar{max-width:none}}
+#toast{text-align:center}
 .flag{padding:6px 8px;border-left:4px solid var(--amb);background:var(--card);font-size:14px}
 details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 ul.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
@@ -237,6 +253,17 @@ tbody tr[data-c]{cursor:pointer}
 
 <main class="page" id="pg-home" aria-label="Selected coin">
 <section class="coins" id="top" aria-label="Your coins">
+  <div id="homeTools"><div class="ctools" id="coinTools">
+  <div class="crow">
+    <input id="pq" type="search" placeholder="Search coins, e.g. DOGE, LINK, xyz:GOLD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search coins to add" aria-controls="picker">
+    <button type="button" class="ic" id="addb" aria-label="Add the coin you typed">+</button>
+    <button type="button" class="ic" id="delb" aria-label="Remove the selected coin">−</button>
+  </div>
+  <div class="picker" id="picker" hidden>
+    <div class="phead"><span class="small mut" id="pmsg"></span><button type="button" class="sm" id="pclose">Close</button></div>
+    <ul id="plist"></ul>
+  </div>
+</div></div>
   <nav class="chips" id="chips" aria-label="Coins in your watchlist"></nav>
 </section>
 <div id="status" role="status"></div>
@@ -272,30 +299,9 @@ tbody tr[data-c]{cursor:pointer}
 <section class="sec" id="sec-flow" aria-label="Buyers versus sellers">
   <div class="flow" id="flow" aria-live="off"></div>
 </section>
-</main>
-
-<main class="page" id="pg-watch" hidden aria-labelledby="h-watch">
-  <div class="pghead"><h2 id="h-watch">Watchlist</h2><button type="button" class="sm" id="addb" aria-expanded="false" aria-controls="picker">+ Add symbol</button></div>
-  <div class="picker" id="picker" hidden>
-    <input id="pq" type="search" placeholder="Search coins, e.g. DOGE, LINK, xyz:GOLD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search coins">
-    <div class="small mut" id="pmsg"></div>
-    <ul id="plist"></ul>
-  </div>
-  <div class="wl" role="table" aria-label="Your coins">
-    <div class="wlh" role="row"><span role="columnheader">Symbol</span><span role="columnheader" class="r">Last</span><span role="columnheader" class="r">Chg</span><span role="columnheader" class="r">Chg%</span><span aria-hidden="true"></span></div>
-    <div id="wlRows"></div>
-  </div>
-  <p class="small mut wlnote" id="coinCount"></p>
-  <section class="wlchart" aria-labelledby="h-wlchart">
-    <h2 id="h-wlchart">Chart</h2>
-    <p class="small mut">Pick a coin to open its full TradingView chart. Once you chart one, Chart shows up in the menu.</p>
-    <div id="wlChart" class="wlc"></div>
-  </section>
-</main>
-
-<main class="page" id="pg-plan" hidden aria-labelledby="h-plan-pg">
-  <div class="pghead"><h2 id="h-plan-pg">Trade plan <span class="mut pgcoin" data-coin></span></h2></div>
-  <section class="sec" id="sec-plan" style="padding-top:0" aria-label="Trade plan">
+<div id="homePlanSlot"><div id="planBlock">
+  <section class="sec" id="sec-plan" aria-label="Trade plan">
+  <h2 class="homeonly">Trade plan <span class="mut pgcoin" data-coin></span></h2>
   <div class="seg sidesel" id="sidesel" role="group" aria-label="Which side you trade"><span class="small mut">I mostly trade:</span><button type="button" data-side="both" aria-pressed="false">Both sides</button><button type="button" data-side="short" aria-pressed="false">Short</button><button type="button" data-side="long" aria-pressed="false">Long</button></div>
   <div class="card" id="shortplan" aria-live="polite"><h3>Short plan</h3><p class="small mut">Loading…</p></div>
   <div class="card" id="longplan" aria-live="polite"><h3>Long plan</h3><p class="small mut">Loading…</p></div>
@@ -324,6 +330,33 @@ tbody tr[data-c]{cursor:pointer}
   <p class="small mut" id="p_px" style="margin-top:12px"></p>
   <p class="small mut">Mark price vs last price: a stop order on BYDFi can trigger on either one. Check the "trigger by" setting in the BYDFi order ticket so your stop fires when you expect.</p>
 </section>
+</div></div>
+</main>
+
+<main class="page" id="pg-watch" hidden aria-labelledby="h-watch">
+  <div class="pghead"><h2 id="h-watch">Watchlist</h2></div>
+  <div id="watchTools"></div>
+  <div class="wl" role="table" aria-label="Your coins">
+    <div class="wlh" role="row"><span role="columnheader">Symbol</span><span role="columnheader" class="r">Last</span><span role="columnheader" class="r">Chg</span><span role="columnheader" class="r">Chg%</span><span aria-hidden="true"></span></div>
+    <div id="wlRows"></div>
+  </div>
+  <p class="small mut wlnote" id="coinCount"></p>
+  <section class="wlchart" aria-labelledby="h-wlchart">
+    <h2 id="h-wlchart">Chart</h2>
+    <p class="small mut">Pick a coin to open its full TradingView chart. Once you chart one, Chart shows up in the menu.</p>
+    <div id="wlChart" class="wlc"></div>
+  </section>
+</main>
+
+<main class="page" id="pg-plan" hidden aria-labelledby="h-plan-pg">
+  <div class="pghead"><h2 id="h-plan-pg">Trade plan <span class="mut pgcoin" data-coin></span></h2></div>
+  <form class="planq" id="planForm" autocomplete="off">
+    <label for="planq" class="small mut">Coin</label>
+    <div class="crow"><input id="planq" type="search" list="mkts" placeholder="Type a coin, e.g. SOL" autocapitalize="characters" spellcheck="false"><button type="submit" class="pri">Show plan</button></div>
+    <datalist id="mkts"></datalist>
+    <div class="small" id="planMsg" aria-live="polite"></div>
+  </form>
+  <div id="pgPlanSlot"></div>
 </main>
 
 <main class="page" id="pg-scan" hidden aria-label="Scanner">
@@ -559,7 +592,7 @@ $('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]
 function addCoin(sym){
   sym = normSym(sym); if (!sym || sym.length > 20) return;
   if (!coins.includes(sym)){
-    if (coins.length >= MAXC){ toast(`You have ${MAXC} coins in your watchlist. Remove one (✕) first.`); renderPicker(); return; }
+    if (coins.length >= MAXC){ toast(`You have ${MAXC} coins in your watchlist. Remove one first.`); renderPicker(); return; }
     coins.push(sym); removed = removed.filter(x => x !== sym); store.set('sdl_user_set', true);
   }
   cur = sym; saveCoins(); closePicker(); chips(); load(cur);
@@ -569,11 +602,11 @@ function removeCoin(r){
   store.set('sdl_user_set', true); coins = coins.filter(x => x !== r); removed = [r].concat(removed.filter(x => x !== r)).slice(0, 30);
   if (CHARTED === r) setCharted(null);
   if (cur === r){ cur = coins[Math.min(i, coins.length - 1)]; saveCoins(); chips(); load(cur); } else { saveCoins(); chips(); }
-  toast(`${r} removed. Tap + Add symbol to add it back.`);
+  toast(`${r} removed. Search for it to add it back.`);
 }
 function renderPicker(){
   const q = normSym($('pq').value), full = coins.length >= MAXC, has = x => !q || x.includes(q);
-  $('pmsg').textContent = full ? `All ${MAXC} spots are used. Remove a coin (✕) before adding another.` : `${MAXC - coins.length} of ${MAXC} spots left.`;
+  $('pmsg').textContent = full ? `All ${MAXC} spots are used. Remove a coin (−) before adding another.` : `${MAXC - coins.length} of ${MAXC} spots left.`;
   const rem = removed.filter(x => has(x) && !coins.includes(x));
   const mk = MARKETS.filter(x => has(x) && !coins.includes(x) && !rem.includes(x)).slice(0, 60);
   const typed = q && !coins.includes(q) && !rem.includes(q) && !mk.length ? q : null;
@@ -585,10 +618,14 @@ function renderPicker(){
     + (mk.length ? `<li class="ph">${q ? 'Matching markets' : 'All markets'}</li>` + mk.map(x => item(x)).join('') : '')
     + (!onPage && !rem.length && !typed && !mk.length ? '<li class="mut small">Type a coin symbol, like DOGE.</li>' : '');
 }
-function openPicker(){ $('picker').hidden = false; $('addb').setAttribute('aria-expanded', 'true'); renderPicker(); $('pq').focus(); }
-function closePicker(){ $('picker').hidden = true; $('addb').setAttribute('aria-expanded', 'false'); $('pq').value = ''; }
-$('addb').addEventListener('click', () => { if (!$('picker').hidden) return closePicker(); if (coins.length >= MAXC) toast(`You have ${MAXC} coins in your watchlist. Remove one (✕) first.`); openPicker(); });
-$('pq').addEventListener('input', renderPicker);
+function openPicker(){ $('picker').hidden = false; renderPicker(); }
+function closePicker(){ $('picker').hidden = true; $('pq').value = ''; $('pq').blur(); }
+$('addb').addEventListener('click', () => { const q = normSym($('pq').value); if (q) return addCoin(q); if (coins.length >= MAXC) toast(`You have ${MAXC} coins in your watchlist. Remove one first.`); openPicker(); $('pq').focus(); });
+$('delb').addEventListener('click', () => removeCoin(cur));
+$('pclose').addEventListener('click', closePicker);
+$('pq').addEventListener('focus', openPicker);
+$('pq').addEventListener('input', openPicker);
+document.addEventListener('click', e => { if (!$('picker').hidden && !e.target.closest('#coinTools')) closePicker(); });
 $('pq').addEventListener('keydown', e => { if (e.key === 'Enter'){ const q = normSym($('pq').value); if (q) addCoin(q); } if (e.key === 'Escape') closePicker(); });
 $('plist').addEventListener('click', e => { const b = e.target.closest('[data-addc]'); if (b) addCoin(b.dataset.addc); });
 $('menuBtn').addEventListener('click', () => { const m = $('menu'); m.hidden = !m.hidden; $('menuBtn').setAttribute('aria-expanded', String(!m.hidden)); });
@@ -618,7 +655,7 @@ function renderWatch(){
     return `<div class="wlr${c === cur ? ' on' : ''}" role="row" data-c="${esc(c)}"><button type="button" class="cell sy" role="cell" aria-label="Show ${esc(c)}">${iconHtml(c)}<span class="nm"><b>${esc(c)}</b><small>${esc(st.name || BASE(c))}</small></span></button>`
       + `<span class="cell r num" role="cell">${q ? fp(q.px) : '—'}</span><span class="cell r num ${cls}" role="cell">${d != null ? sg + chgAmt(q.px, d) : '—'}</span><span class="cell r num ${cls}" role="cell">${p != null ? sg + Math.abs(p).toFixed(2) + '%' : '—'}</span>`
       + `<button type="button" class="rm" data-rm="${esc(c)}" aria-label="Remove ${esc(c)} from watchlist"${coins.length <= 1 ? ' disabled' : ''}>✕</button></div>`; }).join('');
-  $('coinCount').textContent = `${coins.length} of ${MAXC} coins. Tap a coin to see its chart, levels and key data.`;
+  $('coinCount').textContent = `${coins.length} of ${MAXC} coins. Tap a coin to see its chart, levels and key data.`; $('delb').disabled = coins.length <= 1;
   $('wlChart').innerHTML = coins.map(c => `<div class="cr"><span class="t">${iconHtml(c)}${esc(c)}${c === CHARTED ? '<span class="tag up">CHARTED</span>' : ''}</span><button type="button" class="sm${c === CHARTED ? ' pri' : ''}" data-chart="${esc(c)}" aria-label="Chart ${esc(c)}">Chart</button></div>`).join('');
 }
 $('wlRows').addEventListener('click', e => { const rm = e.target.closest('[data-rm]'); if (rm){ removeCoin(rm.dataset.rm); return; }
@@ -1063,10 +1100,22 @@ function route(){
   setNav(['home','watch','chart','plan'].includes(k) ? k : '');
   if (k === 'chart'){ openSheet('tvsheet'); mountTv(); return; }
   closeSheets(); if (moved) window.scrollTo(0, 0);
+  if (k === 'home' || k === 'watch'){ const t = $(k === 'home' ? 'homeTools' : 'watchTools'); if (!t.contains($('coinTools'))){ closePicker(); t.appendChild($('coinTools')); } }
+  if (k === 'home' || k === 'plan'){ const t = $(k === 'home' ? 'homePlanSlot' : 'pgPlanSlot'); if (!t.contains($('planBlock'))) t.appendChild($('planBlock')); }
+  if (k === 'plan'){ $('planq').placeholder = 'Type a coin, e.g. ' + BASE(cur); }
   if (k === 'home'){ draw(); paintChips(); if (A && A.sym === cur) loadFlow(cur); }
   if (k === 'watch'){ renderWatch(); refreshQuotes(); }
-  if (k === 'plan' && A) plan(false);
+  if ((k === 'plan' || k === 'home') && A) plan(false);
 }
+/* trade plan for any coin: type it in, the plan (and the Radar) switch to it */
+$('planForm').addEventListener('submit', async e => { e.preventDefault();
+  const sym = normSym($('planq').value), msg = $('planMsg'); if (!sym) return;
+  msg.className = 'small mut'; msg.textContent = 'Loading ' + sym + '…';
+  try { await quote(sym); } catch(err){ msg.className = 'small dn'; msg.textContent = errMsg(err); return; }
+  cur = sym; saveCoins(); chips(); await load(sym); $('planq').value = '';
+  msg.className = 'small'; msg.innerHTML = coins.includes(sym) ? `Showing the plan for <b>${esc(sym)}</b>.` : `Showing the plan for <b>${esc(sym)}</b>. It isn't in your watchlist. <button type="button" class="sm" id="planAdd">Add to watchlist</button>`;
+});
+$('planMsg').addEventListener('click', e => { if (e.target.id === 'planAdd'){ addCoin(cur); $('planMsg').textContent = `${cur} added to your watchlist.`; } });
 function go(k){ if (location.hash !== HASH[k] && !(k === 'home' && !location.hash)) location.hash = HASH[k]; else route(); }
 window.addEventListener('hashchange', route);
 $('bnav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; const k = b.dataset.nav;
@@ -1214,7 +1263,7 @@ $('scanTab').addEventListener('click', e => { const tr = e.target.closest('tr');
 /* ---------- boot ---------- */
 chips(); route();
 (async () => {
-  ctxs('').then(m => { MARKETS = Object.keys(m).sort(); if (!$('picker').hidden) renderPicker(); }).catch(() => {});
+  ctxs('').then(m => { MARKETS = Object.keys(m).sort(); $('mkts').innerHTML = MARKETS.map(x => `<option value="${esc(x)}">`).join(''); if (!$('picker').hidden) renderPicker(); }).catch(() => {});
   events();
   await load(cur);
   setInterval(() => { if (!document.hidden) load(cur); }, 120000);
