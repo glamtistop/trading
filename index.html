@@ -107,12 +107,14 @@ tbody tr[data-c]{cursor:pointer}
     <div class="stat-big am" id="read" style="margin-top:10px">Loading…</div>
     <p id="readTxt" style="margin:6px 0 0;font-size:17px"></p>
   </div>
+  <div class="row seg" id="sidesel" role="group" aria-label="Which side you trade"><span class="small mut">I mostly trade:</span><button type="button" data-side="short" aria-pressed="false">Shorts first</button><button type="button" data-side="both" aria-pressed="false">Both sides</button></div>
+  <div class="card" id="shortplan" aria-live="polite"><h3>Short plan</h3><p class="small mut">Loading…</p></div>
   <div class="cards" id="cards"></div>
   <div class="card" id="quick" aria-live="polite"></div>
 </section>
 
 <section class="band" id="sec-chart" aria-labelledby="h-tf">
-  <h2 id="h-tf">Three timeframes</h2>
+  <h2 id="h-tf">Four timeframes</h2>
   <div class="top">
     <div>
       <table id="tfTab"><tbody></tbody></table>
@@ -468,8 +470,8 @@ function render(){
   $('chg').innerHTML = isFinite(ch) ? `<span class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}% 24h</span>` : '';
   $('fresh').textContent = 'Updated ' + fmtT.format(A.stored) + ' PT · refreshes every 2 min';
   $('read').textContent = ov.label; $('read').className = 'stat-big ' + ov.cls; $('readTxt').textContent = ov.txt;
-  $('cards').innerHTML = sc ? card(sc.bull, 'Bullish scenario', 'up') + card(sc.bear, 'Bearish scenario', 'dn') : '';
-  tfTable(); renderQuick(); draw();
+  $('cards').innerHTML = sc ? (SIDE === 'short' ? card(sc.bear, 'Bearish scenario', 'dn') + card(sc.bull, 'Bullish scenario', 'up') : card(sc.bull, 'Bullish scenario', 'up') + card(sc.bear, 'Bearish scenario', 'dn')) : '';
+  tfTable(); renderQuick(); renderShort(); draw();
 }
 const BADGE = {Watching:'am', Confirmed:'up', Failed:'dn'};
 function card(s, title, cls){
@@ -492,20 +494,27 @@ function card(s, title, cls){
 $('cards').addEventListener('click', e => { const b = e.target.closest('[data-al]'); if (!b) return; addAlert({coin:cur, tf:'1h', dir:b.dataset.al, level:+b.dataset.lv}); location.hash = 'sec-alerts'; });
 
 function tfTable(){
-  const st = A.st, sc = A.sc, tr = {up:'Uptrend: higher highs and higher lows', down:'Downtrend: lower highs and lower lows', mixed:'Mixed: swings don\'t line up'};
+  const st = A.st, sc = A.sc, t1 = A.t1;
+  const NAME = {up:'Uptrend', down:'Downtrend', mixed:'Sideways / mixed'};
+  const MEAN = {up:'higher highs and higher lows', down:'lower highs and lower lows', mixed:'the swings don\'t line up'};
+  const SHORT = {up:['Against shorts', 'dn', 'buyers are in control on this timeframe, so shorts fight the move'], down:['Favors shorts', 'up', 'sellers are in control on this timeframe'], mixed:['Neutral for shorts', 'am', 'no clear control, so wait for a side to win']};
+  const row = (dir, hs, ls, extra) => { if (!dir) return '<span class="mut">Not enough swings yet.</span>';
+    const sh = SHORT[dir];
+    return `<b class="${dir === 'up' ? 'up' : dir === 'down' ? 'dn' : 'am'}">${NAME[dir]}</b> <span class="tag ${sh[1]}">${sh[0].toUpperCase()}</span><br><span class="small">${MEAN[dir]}: highs ${fp(hs[0])} → ${fp(hs[1])}, lows ${fp(ls[0])} → ${fp(ls[1])}. For shorts: ${sh[2]}.</span>${extra ? '<br><span class="small mut">' + extra + '</span>' : ''}`; };
+  const last = (all, ms, lab) => { const cs = all.filter(c => c.closed), l = cs[cs.length-1]; if (!l || !sc) return '';
+    const rv = rvol(all, 20), r = rv[all.indexOf(l)], up = l.c >= l.o;
+    const pos = l.c > sc.bull.trig ? `closed above resistance ${fd(sc.bull.trig)}` : l.c < sc.bear.trig ? `closed below support ${fd(sc.bear.trig)}` : `closed between support ${fd(sc.bear.trig)} and resistance ${fd(sc.bull.trig)}`;
+    return `Last ${lab} candle (${pt(l.t + ms)}) was ${up ? 'green' : 'red'} and ${pos}${r != null ? `, on ${r.toFixed(2)}× normal volume${r >= 1.5 ? ' (strong)' : r < 0.7 ? ' (weak)' : ''}` : ''}.`; };
   const rows = [];
-  rows.push(['4H TREND', st.none ? esc(st.none) : `<b class="${st.trend === 'up' ? 'up' : st.trend === 'down' ? 'dn' : 'am'}">${esc(tr[st.trend])}</b><br><span class="small mut">highs ${fp(st.hs[0])} → ${fp(st.hs[1])}, lows ${fp(st.ls[0])} → ${fp(st.ls[1])}</span>`]);
-  const key = !st.none && st.sig[0] ? st.sig[0].key : 'none', t1 = A.t1;
-  rows.push(['1H SETUP', `<b class="${READ[key][1]}">${esc(READ[key][0])}</b><br><span class="small mut">${esc(READ[key][3])}${t1 ? ' 1h swings: ' + esc(t1.dir) + '.' : ''}</span>`]);
-  const timing = (all, tr, ms, lab) => { const cs = all.filter(c => c.closed), l = cs[cs.length-1];
-    if (!l || !sc) return '—'; const rv = rvol(all, 20), r = rv[all.indexOf(l)];
-    const pos = l.c > sc.bull.trig ? `closed above ${fd(sc.bull.trig)}` : l.c < sc.bear.trig ? `closed below ${fd(sc.bear.trig)}` : `between ${fd(sc.bear.trig)} and ${fd(sc.bull.trig)}`;
-    return `Last ${lab} candle ${pos} (${pt(l.t + ms)}).<br><span class="small mut">${lab} swings: ${tr ? `<b class="${tr.dir === 'up' ? 'up' : tr.dir === 'down' ? 'dn' : 'am'}">${esc(tr.dir)}</b>` : 'n/a'}${r != null ? `; volume ${r.toFixed(2)}× average` : ''}. Timing only: it doesn't change the status above.</span>`; };
-  rows.push(['15M TIMING', timing(A.c15, A.t15, M15, '15m')]);
-  rows.push(['5M TIMING', timing(A.c5, A.t5, M5, '5m')]);
-  $('tfTab').querySelector('tbody').innerHTML = rows.map(([k,v]) => `<tr><td style="width:7.5em"><b class="small">${k}</b></td><td>${v}</td></tr>`).join('');
+  rows.push(['4H TREND', st.none ? esc(st.none) : row(st.trend, st.hs, st.ls, 'The big picture. Trade with it when you can.')]);
+  const key = !st.none && st.sig[0] ? st.sig[0].key : 'none';
+  rows.push(['1H SETUP', `<b class="${READ[key][1]}">${esc(READ[key][0])}</b><br><span class="small">${esc(READ[key][3])}</span>${t1 ? '<br>' + row(t1.dir, t1.hs, t1.ls, last(A.c1, H1, '1h')) : ''}`]);
+  rows.push(['15M TREND', row(A.t15 && A.t15.dir, A.t15 && A.t15.hs, A.t15 && A.t15.ls, last(A.c15, M15, '15m') + ' Use it to time the entry.')]);
+  rows.push(['5M TREND', row(A.t5 && A.t5.dir, A.t5 && A.t5.hs, A.t5 && A.t5.ls, last(A.c5, M5, '5m') + ' Use it for the quick-trade entry and exit.')]);
+  $('tfTab').querySelector('tbody').innerHTML = rows.map(([k,v]) => `<tr><td style="width:6.5em"><b class="small">${k}</b></td><td>${v}</td></tr>`).join('');
+  const dirs = [st.trend, t1 && t1.dir, A.t15 && A.t15.dir, A.t5 && A.t5.dir], downs = dirs.filter(d => d === 'down').length, ups = dirs.filter(d => d === 'up').length;
   const bounce = t1 && t1.dir === 'up' && !st.none && st.trend === 'down';
-  $('tfNote').innerHTML = bounce ? '<span class="tag am">BOUNCE INSIDE DOWNTREND</span> The 1h structure is rising while the 4h structure is still falling. Short-term bounces inside a larger downtrend often stall at the last lower high.' : '';
+  $('tfNote').innerHTML = `<b>${downs} of 4</b> timeframes point down, <b>${ups} of 4</b> point up. ${downs >= 3 ? '<span class="tag up">LINED UP FOR SHORTS</span>' : ups >= 3 ? '<span class="tag dn">LINED UP AGAINST SHORTS</span>' : '<span class="tag am">MIXED · BE PICKY</span>'}` + (bounce ? '<br><span class="tag am">BOUNCE INSIDE DOWNTREND</span> The 1h is rising while the 4h is still falling. Bounces like this often stall at the last lower high, which is where shorts look for a rejection.' : '');
 }
 
 /* ---------- extras: positioning, vs BTC, news, events ---------- */
@@ -596,7 +605,7 @@ function renderQuick(){
   if (!Q){ box.innerHTML = '<h3>Quick trade (5-minute)</h3><p class="small mut">Not enough 5-minute candles yet.</p>'; return; }
   const sym = BASE(A.sym), badge = Q.lean === 'long' ? '<span class="tag up">LEANS LONG</span>' : Q.lean === 'short' ? '<span class="tag dn">LEANS SHORT</span>' : '<span class="tag am">NO EDGE · WAIT</span>';
   const col = x => { const on = Q.lean === x.side, L = x.side === 'long';
-    return `<div style="border-top:2px solid ${on ? 'var(--ink)' : 'var(--line)'};padding-top:6px;${on || !Q.lean ? '' : 'opacity:.55'}">
+    return `<div style="border-top:2px solid ${on ? 'var(--ink)' : 'var(--line)'};padding-top:6px;${on || !Q.lean || (SIDE === 'short' && !L) ? '' : 'opacity:.55'}">
       <b class="${L ? 'up' : 'dn'}">${L ? 'Quick long' : 'Quick short'}</b>${on ? ' <span class="small">(matches the lean)</span>' : ''}
       <div class="kv"><div><span class="lab">Enter near</span><span class="big">${fd(Q.px)}</span></div>
       <div><span class="lab">Stop loss</span><span class="big dn">${fd(x.stop)}</span></div>
@@ -607,10 +616,64 @@ function renderQuick(){
       <div class="row" style="margin-top:6px"><button type="button" class="sm" data-qk="${x.side}">Use in calculator</button></div></div>`; };
   box.innerHTML = `<div class="head"><h3>Quick trade (5-minute)</h3>${badge}</div>
     <p class="small" style="margin:0">${esc(Q.why)}</p>
-    <div class="qgrid">${col(Q.long)}${col(Q.short)}</div>
+    <div class="qgrid">${SIDE === 'short' ? col(Q.short) + col(Q.long) : col(Q.long) + col(Q.short)}</div>
     <details><summary>How these prices are set</summary><p class="small" style="margin:6px 0">Stop loss: just past the lowest low (long) or highest high (short) of the last 12 five-minute candles, and never closer than one average 5m candle range (${fd(Q.at)}), so normal wiggles don't stop you out. Take profit 1 is the same distance as the stop (1:1): close half there and move your stop to entry. Take profit 2 is twice the stop distance (2:1). If neither is hit within about 12 candles (1 hour), close it: quick trades that stall usually fail. Practice numbers from your rules, not advice.</p></details>`;
 }
 $('quick').addEventListener('click', e => { const b = e.target.closest('[data-qk]'); if (!b || !A) return; const Q = quick(A), x = Q[b.dataset.qk]; setPlan({side:x.side, entry:Q.px, stop:x.stop, tgt:x.tp2}); plan(false); location.hash = 'sec-calc'; });
+
+
+/* ---------- short plan ---------- */
+let SIDE = store.get('sdl_side', 'short');
+function syncSide(){ [...$('sidesel').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.side === SIDE)); $('shortplan').style.display = SIDE === 'short' ? '' : 'none'; }
+syncSide();
+$('sidesel').addEventListener('click', e => { const b = e.target.closest('[data-side]'); if (!b) return; SIDE = b.dataset.side; store.set('sdl_side', SIDE); syncSide(); if (A){ render(); plan(true); } });
+function shortIdeas(a){
+  const sc = a.sc, st = a.st; if (!sc) return null;
+  const px = sc.px, a1 = atr(a.c1, 14) || px*0.01, lv = levelsOf(a), R = st.R, S = st.S;
+  const risk = +$('p_risk').value || 8, fee = (+$('p_fee').value || 0.06)/100, slip = (+$('p_slip').value || 0.02)/100, f = +a.q.fundingRate || 0;
+  const acct = +$('p_acct').value || 800, money2 = (entry, stop) => { const d = stop - entry, qty = risk/d, cost = qty*entry*(fee + slip)*2, perDay = qty*entry*f*24; return {qty, cost, perDay, notional: qty*entry, lev: qty*entry/acct}; };
+  const below = (p) => lv.filter(x => x < p*0.997).sort((x,y) => y - x);
+  // A: rejection at resistance (last lower high)
+  const wick = a.c1.filter(c => c.closed).slice(-24).map(c => c.h).filter(h => h > R && h < R*1.03), aStop = Math.max(R + a1, wick.length ? Math.max(...wick) : 0)*1.001, aT1 = S < R ? S : below(R)[0], aT2 = aT1 != null ? (below(aT1)[0] ?? aT1 - (aStop - R)) : null;
+  const aOff = px > R*1.002, aFar = !aOff && (R - px)/px > 0.03;
+  const A_ = {name:'Short the rejection at resistance', entry:R, stop:aStop, t1:aT1, t2:aT2,
+    when: `Wait for price to push up into ${fd(R)} (the last lower high) and a 1h candle to close back below it, ideally a red candle on stronger volume.`,
+    status: aOff ? ['OFF FOR NOW', 'dn', `Price is above ${fd(R)}. This idea only comes back if a 1h candle closes back below it.`] : aFar ? ['WAITING', 'am', `Price is ${((R - px)/px*100).toFixed(1)}% below the level. Let it come to you.`] : ['NEAR THE LEVEL', 'up', `Price is ${((R - px)/px*100).toFixed(1)}% under the level. Watch the next 1h close.`]};
+  // B: breakdown below support (from the bearish scenario)
+  const b = sc.bear;
+  const B_ = {name:'Short the breakdown below support', entry:b.trig, stop:b.inv, t1:b.tgt, t2: below(b.tgt)[0] ?? (b.tgt - (b.inv - b.trig)),
+    when: `Wait for a 1h candle to close below ${fd(b.trig)} on stronger volume, then short the first bounce that fails to get back above it.`,
+    status: b.status === 'Confirmed' ? ['CONFIRMED', 'up', 'The breakdown and failed retest have happened.'] : b.status === 'Failed' ? ['FAILED', 'dn', 'Price broke down and then closed back above. Stand aside.'] : ['WAITING', 'am', `Price is ${((px - b.trig)/px*100).toFixed(1)}% above the level.`]};
+  [A_, B_].forEach(x => { x.d = x.stop - x.entry; x.block = lv.filter(p => p < x.entry - 0.25*x.d && p > x.entry - 2*x.d).sort((p,q) => q - p)[0]; x.rr1 = x.t1 != null ? (x.entry - x.t1)/x.d : null; x.rr2 = x.t2 != null ? (x.entry - x.t2)/x.d : null; Object.assign(x, money2(x.entry, x.stop)); });
+  const trend = st.trend === 'down' ? ['WITH THE 4H DOWNTREND', 'up', 'The 4h trend is down, so shorts trade with the big picture.'] : st.trend === 'up' ? ['AGAINST THE 4H UPTREND', 'dn', 'The 4h trend is up. Shorts here fight the big picture: use smaller size and take profit early.'] : ['4H TREND MIXED', 'am', 'The 4h trend is mixed. Only take the cleanest short.'];
+  const fund = f > 0 ? `Funding is positive: shorts <b class="up">get paid</b> about ${money(Math.abs(A_.perDay))}/day at this size.` : f < 0 ? `Funding is negative: shorts <b class="dn">pay</b> about ${money(Math.abs(A_.perDay))}/day at this size, and it can mean too many people are already short, which raises the chance of a squeeze up.` : 'Funding is flat.';
+  return {A:A_, B:B_, trend, fund};
+}
+function renderShort(){
+  const box = $('shortplan'); syncSide(); if (!A || SIDE !== 'short') return; const I = shortIdeas(A);
+  if (!I){ box.innerHTML = '<h3>Short plan</h3><p class="small mut">Not enough data yet.</p>'; return; }
+  const sym = BASE(A.sym);
+  const idea = (x, k) => `<div style="border-top:2px solid var(--ink);padding-top:6px">
+    <div class="head"><b>${esc(x.name)}</b><span class="tag ${x.status[1]}">${x.status[0]}</span></div>
+    <p class="small" style="margin:4px 0">${esc(x.when)} <span class="mut">${esc(x.status[2])}</span></p>
+    <div class="kv"><div><span class="lab">Short at</span><span class="big">${fd(x.entry)}</span></div>
+    <div><span class="lab">Stop loss (buy back if price hits)</span><span class="big dn">${fd(x.stop)}</span></div>
+    <div><span class="lab">Take profit 1 (close half)</span><span class="big up">${x.t1 != null ? fd(x.t1) : '—'}</span></div>
+    <div><span class="lab">Take profit 2 (rest)</span><span class="big up">${x.t2 != null ? fd(x.t2) : '—'}</span></div>
+    <div><span class="lab">Reward to risk</span><span class="wrapv">${x.rr1 != null ? x.rr1.toFixed(1) + ':1 at TP1' : '—'}${x.rr2 != null ? ' · ' + x.rr2.toFixed(1) + ':1 at TP2' : ''}</span></div>
+    <div><span class="lab">With your $${fp(+$('p_risk').value || 8)} risk</span><span class="wrapv">${x.qty < 1 ? x.qty.toPrecision(3) : x.qty.toFixed(2)} ${esc(sym)} · lose ${money(+$('p_risk').value + x.cost)} at stop · position $${x.notional.toFixed(0)} (${x.lev.toFixed(1)}× your account)</span></div></div>
+    ${x.lev > 10 ? '<div class="flag"><b>Needs over 10× leverage.</b> The stop is very close, so the position is large. Lower your risk or skip it.</div>' : ''}
+    ${x.rr2 != null && x.rr2 < 2 ? '<div class="flag"><b>Under 2:1 to TP2.</b> Your rule needs 2:1, so skip it or wait for a better entry.</div>' : ''}${x.block != null ? `<div class="flag"><b>Level in the way at ${fd(x.block)}</b>, before 2:1. Price may bounce there, so your rule says pass unless it breaks first.</div>` : ''}
+    <div class="row" style="margin-top:6px"><button type="button" class="sm" data-sk="${k}">Use in calculator</button><button type="button" class="sm" data-sal="${x.entry}">Alert: 1h close ${k === 'A' ? 'back below' : 'below'} ${fp(x.entry)}</button></div></div>`;
+  box.innerHTML = `<div class="head"><h3>Short plan</h3><span class="tag ${I.trend[1]}">${I.trend[0]}</span></div>
+    <p class="small" style="margin:0">${esc(I.trend[2])} ${I.fund}</p>
+    <div class="qgrid">${idea(I.A, 'A')}${idea(I.B, 'B')}</div>
+    <details><summary>How a short works, in plain English</summary><p class="small" style="margin:6px 0">A short makes money when price falls. You sell first at the "Short at" price and buy back later. If price rises to the stop loss, you buy back for a small, planned loss. Close half at take profit 1 and move your stop down to your entry, then let the rest run to take profit 2. Practice numbers from your rules, not advice.</p></details>`;
+}
+$('shortplan').addEventListener('click', e => {
+  const b = e.target.closest('[data-sk]'); if (b && A){ const x = shortIdeas(A)[b.dataset.sk]; setPlan({side:'short', entry:x.entry, stop:x.stop, tgt:x.t2 ?? x.t1}); plan(false); location.hash = 'sec-calc'; return; }
+  const al = e.target.closest('[data-sal]'); if (al) { addAlert({coin:cur, type:'close', tf:'1h', dir:'below', level:+al.dataset.sal}); location.hash = 'sec-alerts'; }
+});
 
 /* ---------- calculator ---------- */
 const pin = ['p_side','p_entry','p_stop','p_tgt','p_acct','p_risk','p_lev','p_fee','p_slip','p_hrs'];
@@ -621,6 +684,7 @@ function autoPlan(){
   let s;
   if (bu && !be){ s = sc.bull; return {side:'long', entry:px, stop:s.inv, tgt:s.tgt}; }
   if (be && !bu){ s = sc.bear; return {side:'short', entry:px, stop:s.inv, tgt:s.tgt}; }
+  if (SIDE === 'short'){ const I = shortIdeas(A), x = (px < st.R*1.002 && (st.R - px)/px <= 0.03) ? I.A : I.B; return {side:'short', entry:x.entry, stop:x.stop, tgt:x.t2 ?? x.t1}; }
   const nearR = Math.abs(sc.bull.trig - px) <= Math.abs(sc.bear.trig - px) && st.trend !== 'down';
   s = nearR ? sc.bull : sc.bear; return {side: nearR ? 'long' : 'short', entry:s.trig, stop:s.inv, tgt:s.tgt};
 }
@@ -655,7 +719,7 @@ function plan(reset){
     + cell('Costs', `${money(fees)} fees + ${money(sl)} slip ${fund >= 0 ? '+' : '−'} ${money(Math.abs(fund))} funding`, 'wrap');
   A.plan = {e, s, t}; draw();
 }
-pin.forEach(id => $(id).addEventListener('input', () => { plan(false); if (['p_risk','p_fee','p_slip'].includes(id)) renderQuick(); }));
+pin.forEach(id => $(id).addEventListener('input', () => { plan(false); if (['p_risk','p_fee','p_slip'].includes(id)){ renderQuick(); renderShort(); } }));
 $('p_side').addEventListener('change', () => { if (!A || !A.sc) return; const side = $('p_side').value, s = side === 'long' ? A.sc.bull : A.sc.bear, e = +$('p_entry').value || s.trig; setPlan({side, entry:e, stop:s.inv, tgt:s.tgt}); plan(false); });
 $('p_reset').addEventListener('click', () => plan(true));
 
