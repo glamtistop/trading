@@ -1,6 +1,6 @@
 {
-  "name": "Setup Desk",
-  "short_name": "Setup Desk",
+  "name": "NAZ RADAR",
+  "short_name": "NAZ RADAR",
   "description": "Crypto futures setup study tool with live Hyperliquid data.",
   "start_url": "/",
   "display": "standalone",
