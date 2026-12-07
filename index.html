@@ -16,15 +16,16 @@
 <style>
 /* VOICE: a trader's rulebook - calm, exact, no hype.
    IDEA: a departure board for setups: one status, two scenarios, then the evidence and the money.
-   COLOUR and TYPE: white / black / signal red, green only for bullish and gains, amber for waiting; Archivo wide + Archivo. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#9c9c9c);--line:light-dark(#e2e2e2,#2a2a2a);--card:light-dark(#f5f5f5,#171717);--red:#e4002b;--grn:light-dark(#0b7a50,#2fbf86);--amb:light-dark(#9a5b00,#e0a040)}
+   COLOUR and TYPE: white / black / signal red, green only for bullish and gains, yellow for waiting; Archivo wide + Archivo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#9c9c9c);--line:light-dark(#e2e2e2,#2a2a2a);--card:light-dark(#f5f5f5,#171717);--red:#e4002b;--grn:light-dark(#0b7a50,#2fbf86);--amb:light-dark(#f2c200,#ffd23f)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
 h2{font-size:22px;margin-bottom:8px}h3{font-size:17px}
 .band{padding:clamp(18px,3vw,34px) max(4vw,14px);border-top:3px solid var(--ink)}
 .mut{color:var(--mut)}.small{font-size:13px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.up{color:var(--grn)}.dn{color:var(--red)}.am{color:var(--amb)}
+.up{color:var(--grn)}.dn{color:var(--red)}.am{color:light-dark(var(--ink),#ffd23f);background:light-dark(#ffe14d,transparent);padding:0 .18em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tag.am{border-color:light-dark(#d9ad00,#ffd23f)}
 button,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;min-height:44px;padding:8px 12px}
 button{font-weight:700;cursor:pointer}button.pri{background:var(--ink);color:var(--bg)}button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 button:disabled{opacity:.5}
@@ -116,8 +117,8 @@ tbody tr[data-c]{cursor:pointer}
     </div>
     <div>
       <div class="row seg" id="tfsel" role="group" aria-label="Chart timeframe"><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="15m" aria-pressed="false">15m</button></div>
-      <div class="fig" style="margin-top:8px"><canvas id="cv" role="img" aria-label="Candles with confirmation, target and invalidation levels"></canvas></div>
-      <div class="legend"><span><i style="border-color:var(--grn)"></i>support</span><span><i style="border-color:var(--red)"></i>resistance (last lower high)</span><span><i style="border-color:var(--grn);border-top-style:dashed"></i>bullish target</span><span><i style="border-color:var(--red);border-top-style:dashed"></i>bearish target</span><span><i style="border-color:var(--amb);border-top-style:dotted"></i>invalidation</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>planner entry</span></div>
+      <div class="fig" style="margin-top:8px"><canvas id="cv" role="img" aria-label="Candles with confirmation, target and setup-fails levels"></canvas></div>
+      <div class="legend"><span><i style="border-color:var(--grn)"></i>support</span><span><i style="border-color:var(--red)"></i>resistance (last lower high)</span><span><i style="border-color:var(--grn);border-top-style:dashed"></i>bullish target</span><span><i style="border-color:var(--red);border-top-style:dashed"></i>bearish target</span><span><i style="border-color:var(--red);border-top-style:dotted"></i>setup fails</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>planner entry</span></div>
     </div>
   </div>
 </section>
@@ -145,7 +146,7 @@ tbody tr[data-c]{cursor:pointer}
   <div class="plan">
     <label>Side<select id="p_side"><option value="long">Long</option><option value="short">Short</option></select></label>
     <label>Entry<input id="p_entry" type="number" step="any" inputmode="decimal"></label>
-    <label>Stop (invalidation)<input id="p_stop" type="number" step="any" inputmode="decimal"></label>
+    <label>Stop (setup fails)<input id="p_stop" type="number" step="any" inputmode="decimal"></label>
     <label>Target<input id="p_tgt" type="number" step="any" inputmode="decimal"></label>
     <label>Account ($)<input id="p_acct" type="number" step="any" inputmode="decimal" value="800"></label>
     <label>Risk budget ($)<input id="p_risk" type="number" step="any" inputmode="decimal" value="8"></label>
@@ -386,7 +387,7 @@ function levelsOf(a){ const s1 = swings(a.c1.slice(-96), 2, H1); return a.st.sw4
 function sideStatus(r, now){
   const ev = r.ev, le = ev[ev.length-1];
   if (r.st === 'held') return 'Confirmed';
-  if (le && (le.e === 'failed' || le.e === 'lost') && le.t >= now - 12*H1) return 'Invalidated';
+  if (le && (le.e === 'failed' || le.e === 'lost') && le.t >= now - 12*H1) return 'Failed';
   return 'Watching';
 }
 function checklist(r, side){
@@ -415,8 +416,8 @@ function scenarios(a){
     let status = sideStatus(r, now), via = '';
     if (bull && st.hl.state === 'turned' && st.hl.fresh && status !== 'Confirmed'){ status = 'Confirmed'; via = 'via the 4h higher-low turn'; }
     return {side, trig, tgt, inv, risk, reward, rr, placeholder, status, via, room: tgt - px, roomPct: (tgt - px)/px*100, chk: checklist(r, side),
-      why: bull ? `Confirm level ${fd(trig)} is the last 4h lower high. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level above'}. Invalidation ${fd(inv)} is just under ${iv != null ? 'the nearest swing low below the trigger' : 'support'}.`
-        : `Confirm level ${fd(trig)} is the latest 4h swing low. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level below'}. Invalidation ${fd(inv)} is just above ${iv != null ? 'the nearest swing high above the trigger' : 'resistance'}.`};
+      why: bull ? `Confirm level ${fd(trig)} is the last 4h lower high. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level above'}. The setup fails at ${fd(inv)}, just under ${iv != null ? 'the nearest swing low below the trigger' : 'support'}.`
+        : `Confirm level ${fd(trig)} is the latest 4h swing low. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level below'}. The setup fails at ${fd(inv)}, just above ${iv != null ? 'the nearest swing high above the trigger' : 'resistance'}.`};
   };
   return {bull: mk('bull'), bear: mk('bear'), px};
 }
@@ -447,7 +448,7 @@ async function load(sym, fresh){
   try {
     const a = await core(sym); if (sym !== cur) return;
     $('status').style.display = 'none'; A = a; render(); plan(true); extras(sym, fresh);
-  } catch(e){ if (sym === cur) showErr(e); }
+  } catch(e){ if (sym === cur){ showErr(e); $('read').textContent = 'NO DATA FOR ' + sym; $('read').className = 'stat-big mut'; $('readTxt').textContent = 'The figures below are from the last coin that loaded.'; } }
 }
 function render(){
   const {sym, q, c1, st, sc} = A, last = c1[c1.length-1];
@@ -461,7 +462,7 @@ function render(){
   $('cards').innerHTML = sc ? card(sc.bull, 'Bullish scenario', 'up') + card(sc.bear, 'Bearish scenario', 'dn') : '';
   tfTable(); draw();
 }
-const BADGE = {Watching:'am', Confirmed:'up', Invalidated:'dn'};
+const BADGE = {Watching:'am', Confirmed:'up', Failed:'dn'};
 function card(s, title, cls){
   const bull = s.side === 'bull', sym = BASE(A.sym), ok = {true:'✓', false:'✗', null:'○'};
   const sentence = bull ? `A 1-hour close above ${fd(s.trig)} on stronger volume, then a retest that holds. Next target ${fd(s.tgt)}.` : `A 1-hour close below ${fd(s.trig)} on stronger volume, then a failed attempt to reclaim it. Next target ${fd(s.tgt)}.`;
@@ -472,7 +473,7 @@ function card(s, title, cls){
   <div class="kv">
   <div><span class="lab">${bull ? 'Confirms above' : 'Confirms below'}</span><span class="big">${fd(s.trig)}</span></div>
   <div><span class="lab">Next target</span><span class="big">${fd(s.tgt)}${s.placeholder ? ' <span class="small mut">(2R placeholder)</span>' : ''}</span></div>
-  <div><span class="lab">Invalidated at</span><span class="big am">${fd(s.inv)}</span></div>
+  <div><span class="lab">Setup fails if price hits</span><span class="big dn">${fd(s.inv)}</span></div>
   <div><span class="lab">Room from price now</span><span class="num"><b>${s.room >= 0 ? '+' : '−'}$${dollar(Math.abs(s.room))}</b> (${pct(s.roomPct)})</span></div>
   <div><span class="lab">If entered at the trigger</span><span>$${dollar(s.reward)} up vs $${dollar(s.risk)} down per ${esc(sym)} = <b>${s.rr.toFixed(1)}:1</b></span></div></div>
   ${flag}
@@ -583,7 +584,7 @@ function plan(reset){
   const out = $('p_out'), ver = $('p_verdict'), why = $('p_why');
   const last = A.c1.filter(c => c.closed).slice(-1)[0];
   $('p_px').textContent = `Hyperliquid now: mark ${fp(A.q.markPrice)} · book mid ${fp(A.q.midPx)} · oracle (index) ${fp(A.q.oraclePx)}. BYDFi's own mark and last prices will differ a little.`;
-  if (!(d > 0) || !(rw > 0) || !(risk > 0)){ ver.textContent = 'Check the numbers'; ver.style.color = 'var(--amb)'; why.textContent = side === 'long' ? 'For a long, the stop sits below entry and the target above.' : 'For a short, the stop sits above entry and the target below.'; out.innerHTML = ''; A.plan = null; draw(); return; }
+  if (!(d > 0) || !(rw > 0) || !(risk > 0)){ ver.textContent = 'Check the numbers'; ver.style.color = 'var(--ink)'; why.textContent = side === 'long' ? 'For a long, the stop sits below entry and the target above.' : 'For a short, the stop sits above entry and the target below.'; out.innerHTML = ''; A.plan = null; draw(); return; }
   const qty = risk/d, notional = qty*e, fees = notional*fee*2, sl = notional*slip*2, fund = notional*f*hrs*dir;
   const cost = fees + sl + fund, gain = rw*qty - cost, loss = risk + cost, bad = loss + s*0.001*qty, rr = rw/d, margin = notional/lev;
   const liq = side === 'long' ? e*(1 - 1/lev + 0.005) : e*(1 + 1/lev - 0.005), stopFirst = side === 'long' ? s > liq : s < liq;
@@ -624,7 +625,7 @@ function draw(){
   if (A.sc){ const {bull, bear} = A.sc;
     lv.push({p:A.st.S, c:grn, w:1.5, tag:'Supp'}, {p:A.st.R, c:red, w:1.5, tag:'Resist'},
       {p:bull.tgt, c:grn, w:1, d:[6,4], tag:'Tgt↑'}, {p:bear.tgt, c:red, w:1, d:[6,4], tag:'Tgt↓'},
-      {p:bull.inv, c:amb, w:1, d:[2,3], tag:'Inv↑'}, {p:bear.inv, c:amb, w:1, d:[2,3], tag:'Inv↓'}); }
+      {p:bull.inv, c:red, w:1, d:[2,3], tag:'Fail↑'}, {p:bear.inv, c:red, w:1, d:[2,3], tag:'Fail↓'}); }
   if (A.plan) lv.push({p:A.plan.e, c:ink, w:1, d:[4,4], tag:'Entry'});
   let lo = Math.min(...bars.map(b => b.l)), hi = Math.max(...bars.map(b => b.h)); const span0 = hi - lo;
   lv.forEach(x => { if (x.p > lo - span0*0.6 && x.p < hi + span0*0.6){ lo = Math.min(lo, x.p); hi = Math.max(hi, x.p); } });
@@ -650,7 +651,7 @@ function notify(msg){
   try { navigator.vibrate && navigator.vibrate([120,60,120]); } catch(e){}
   try { if (window.Notification && Notification.permission === 'granted'){ if (SWREG) SWREG.showNotification('NAZ RADAR', {body: msg, icon:'/icon-192.png'}); else new Notification('NAZ RADAR', {body: msg}); } } catch(e){}
 }
-function nextText(sc, side){ const s = side === 'bull' ? sc.bull : sc.bear; return `Watch next: ${side === 'bull' ? 'a retest of' : 'a failed reclaim of'} ${fd(s.trig)}, target ${fd(s.tgt)}, invalid at ${fd(s.inv)}.`; }
+function nextText(sc, side){ const s = side === 'bull' ? sc.bull : sc.bear; return `Watch next: ${side === 'bull' ? 'a retest of' : 'a failed reclaim of'} ${fd(s.trig)}, target ${fd(s.tgt)}, setup fails at ${fd(s.inv)}.`; }
 function noteState(sym, sc){
   const all = store.get('sdl_state', {}), prev = all[sym], now = {bull:sc.bull.status, bear:sc.bear.status};
   all[sym] = now; store.set('sdl_state', all); if (!prev) return;
