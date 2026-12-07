@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <title>NAZ RADAR</title>
 <meta name="description" content="Crypto futures setup study tool: live levels, scenarios, positioning and a paper-trade calculator.">
 <meta name="theme-color" content="#111111">
@@ -19,7 +21,10 @@
    COLOUR and TYPE: white / black / signal red, green only for bullish and gains, yellow for waiting; Archivo wide + Archivo. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#9c9c9c);--line:light-dark(#e2e2e2,#2a2a2a);--card:light-dark(#f5f5f5,#171717);--red:#e4002b;--grn:light-dark(#0b7a50,#2fbf86);--amb:light-dark(#f2c200,#ffd23f)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+button,a,select,input,summary,canvas{touch-action:manipulation}
+section[id]{scroll-margin-top:96px}
 h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
 h2{font-size:22px;margin-bottom:8px}h3{font-size:17px}
 .band{padding:clamp(18px,3vw,34px) max(4vw,14px);border-top:3px solid var(--ink)}
@@ -38,8 +43,14 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .chips button{flex:none;min-width:64px;scroll-snap-align:start}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chips input{flex:none;width:110px;text-transform:uppercase}
-.jump{display:flex;gap:14px;overflow-x:auto;contain:inline-size;padding:0 max(4vw,14px) 10px;font-size:14px;font-weight:700;white-space:nowrap}
-.jump a{color:var(--ink);flex:none}
+.topbar{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1.5px solid var(--line)}
+.jump{display:flex;gap:6px;overflow-x:auto;contain:inline-size;padding:6px max(4vw,14px);white-space:nowrap;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1.5px solid var(--ink);border-radius:99px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+.jump a:active{background:var(--ink);color:var(--bg)}
+#mini{display:none;gap:4px 10px;flex-wrap:wrap;align-items:baseline;padding:0 max(4vw,14px) 6px;font-size:14px;font-variant-numeric:tabular-nums}
+#mini.on{display:flex}
+#mini b{font-size:16px}
 #status{margin:0 max(4vw,14px) 10px;padding:10px 12px;border-left:4px solid var(--amb);background:var(--card);font-size:14px;display:none}
 #toast{position:sticky;top:0;z-index:5;margin:0;padding:10px max(4vw,14px);background:var(--ink);color:var(--bg);font-size:14px;display:none}
 .inst{padding:0 max(4vw,14px);font-size:13px}
@@ -95,13 +106,13 @@ tbody tr[data-c]{cursor:pointer}
 </head>
 <body>
 <div id="toast" role="alert"></div>
-<header>
+<header id="top">
   <h1>NAZ RADAR</h1>
   <div class="small mut" id="fresh">Loading live data…</div>
 </header>
 <nav class="chips" id="chips" aria-label="Watchlist"></nav>
 <datalist id="coinlist"></datalist>
-<nav class="jump" aria-label="Sections"><a href="#sec-setup">Setup</a><a href="#sec-chart">Chart</a><a href="#sec-pos">Positioning</a><a href="#sec-news">News</a><a href="#sec-calc">Calculator</a><a href="#sec-hist">History</a><a href="#sec-scan">Scanner</a><a href="#sec-alerts">Alerts</a></nav>
+<div class="topbar" id="topbar"><nav class="jump" aria-label="Sections"><a href="#top">Coins</a><a href="#sec-setup">Setup</a><a href="#sec-chart">Chart</a><a href="#sec-pos">Positioning</a><a href="#sec-news">News</a><a href="#sec-calc">Calculator</a><a href="#sec-hist">History</a><a href="#sec-scan">Scanner</a><a href="#sec-alerts">Alerts</a></nav><div id="mini" aria-hidden="true"></div></div>
 <div id="status" role="status"></div>
 
 <div class="inst" id="inst">—</div>
@@ -477,7 +488,7 @@ function render(){
   $('fresh').textContent = 'Updated ' + fmtT.format(A.stored) + ' PT · refreshes every 2 min';
   $('read').textContent = ov.label; $('read').className = 'stat-big ' + ov.cls; $('readTxt').textContent = ov.txt;
   $('cards').innerHTML = sc ? (SIDE === 'short' ? card(sc.bear, 'Bearish scenario', 'dn') + card(sc.bull, 'Bullish scenario', 'up') : card(sc.bull, 'Bullish scenario', 'up') + card(sc.bear, 'Bearish scenario', 'dn')) : '';
-  tfTable(); renderQuick(); renderShort(); draw();
+  tfTable(); renderQuick(); renderShort(); renderMini(); draw();
 }
 const BADGE = {Watching:'am', Confirmed:'up', Failed:'dn'};
 function card(s, title, cls){
@@ -695,7 +706,7 @@ async function loadFlow(sym){
     const b = bk.bids.reduce((s,x) => s + x.px*x.sz, 0), a = bk.asks.reduce((s,x) => s + x.px*x.sz, 0);
     let t = null; if (tr && tr.length){ const by = tr.filter(x => x.buy).reduce((s,x) => s + x.usd, 0), tot = tr.reduce((s,x) => s + x.usd, 0), t0 = Math.min(...tr.map(x => x.t));
       t = {buy: tot ? by/tot*100 : 50, n: tr.length, mins: Math.max(1, Math.round((Date.now() - t0)/60000)), tot}; }
-    FLOW = {book: b + a ? b/(b + a)*100 : 50, bUsd:b, aUsd:a, levels: bk.bids.length, t, at: Date.now()}; renderFlow();
+    FLOW = {book: b + a ? b/(b + a)*100 : 50, bUsd:b, aUsd:a, levels: bk.bids.length, t, at: Date.now()}; renderFlow(); renderMini();
   } catch(e){ if (sym === cur) $('flow').innerHTML = `<div class="small mut">Buy/sell bar unavailable: ${esc(errMsg(e))}</div>`; }
 }
 const kUsd = v => v >= 1e6 ? '$' + (v/1e6).toFixed(1) + 'M' : '$' + (v/1e3).toFixed(0) + 'K';
@@ -716,6 +727,12 @@ function renderFlow(){
     + `<div class="small"><b>${esc(read)}</b> <span class="mut">It changes every few seconds and big orders can be pulled, so use it to time an entry at your levels, not as a signal on its own. ${esc(FLOW_SRC)}, updated ${fmtT.format(F.at)} PT.</span></div>`;
 }
 setInterval(() => { if (!document.hidden && A) loadFlow(cur); }, 10000);
+
+
+/* ---------- sticky mini status (phones) ---------- */
+function renderMini(){ if (!A) return; const ov = overall(A), ch = +A.q.change24h, F = typeof FLOW !== 'undefined' ? FLOW : null;
+  $('mini').innerHTML = `<b>${esc(BASE(A.sym))} ${fp(A.sc ? A.sc.px : +A.q.markPrice)}</b><span class="${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%' : ''}</span><b class="${ov.cls}">${ov.label}</b>${F ? `<span><span class="up">B ${F.book.toFixed(0)}%</span> / <span class="dn">${(100 - F.book).toFixed(0)}% S</span></span>` : ''}`; }
+new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)), {threshold:0}).observe($('read'));
 
 /* ---------- calculator ---------- */
 const pin = ['p_side','p_entry','p_stop','p_tgt','p_acct','p_risk','p_lev','p_fee','p_slip','p_hrs'];
