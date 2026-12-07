@@ -13,6 +13,11 @@ export function buildRequest(q) {
     if (!DEX.test(dex)) return { error: 'bad_dex' };
     return { body: dex ? { type: 'metaAndAssetCtxs', dex } : { type: 'metaAndAssetCtxs' }, ttl: 10 };
   }
+  if (q.type === 'book' || q.type === 'trades') {
+    const coin = String(q.coin || '');
+    if (!COIN.test(coin)) return { error: 'unknown_coin' };
+    return { body: q.type === 'book' ? { type: 'l2Book', coin } : { type: 'recentTrades', coin }, ttl: 2 };
+  }
   if (q.type === 'candles') {
     const coin = String(q.coin || ''), interval = String(q.interval || ''), start = Number(q.start);
     if (!COIN.test(coin)) return { error: 'unknown_coin' };

@@ -60,6 +60,11 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .kv .lab{color:var(--mut);font-size:13px}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
 .kv .wrapv{white-space:normal;text-align:right}
+.flow{margin-top:10px;display:grid;gap:8px;max-width:520px}
+.fbar .lbl{display:flex;justify-content:space-between;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.fbar .t{font-size:12px;color:var(--mut);font-weight:600;text-align:center;flex:1}
+.fbar .bar{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:3px;margin-top:3px}
+.fbar .bar i{display:block;border-radius:99px}
 .flag{padding:6px 8px;border-left:4px solid var(--amb);background:var(--card);font-size:14px}
 details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 ul.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
@@ -104,6 +109,7 @@ tbody tr[data-c]{cursor:pointer}
 <section class="hero" id="sec-setup" aria-label="Current read">
   <div>
     <div class="px"><span class="big num" id="price">—</span><span class="num" id="chg"></span></div>
+    <div class="flow" id="flow" aria-live="off"></div>
     <div class="stat-big am" id="read" style="margin-top:10px">Loading…</div>
     <p id="readTxt" style="margin:6px 0 0;font-size:17px"></p>
   </div>
@@ -455,10 +461,10 @@ async function core(sym){
   return a;
 }
 async function load(sym, fresh){
-  $('read').textContent = 'Loading ' + sym + '…'; $('read').className = 'stat-big mut';
+  FLOW = null; $('flow').innerHTML = ''; $('read').textContent = 'Loading ' + sym + '…'; $('read').className = 'stat-big mut';
   try {
     const a = await core(sym); if (sym !== cur) return;
-    $('status').style.display = 'none'; A = a; render(); plan(true); extras(sym, fresh);
+    $('status').style.display = 'none'; A = a; render(); plan(true); extras(sym, fresh); loadFlow(sym);
   } catch(e){ if (sym === cur){ showErr(e); $('read').textContent = 'NO DATA FOR ' + sym; $('read').className = 'stat-big mut'; $('readTxt').textContent = 'The figures below are from the last coin that loaded.'; } }
 }
 function render(){
@@ -674,6 +680,42 @@ $('shortplan').addEventListener('click', e => {
   const b = e.target.closest('[data-sk]'); if (b && A){ const x = shortIdeas(A)[b.dataset.sk]; setPlan({side:'short', entry:x.entry, stop:x.stop, tgt:x.t2 ?? x.t1}); plan(false); location.hash = 'sec-calc'; return; }
   const al = e.target.closest('[data-sal]'); if (al) { addAlert({coin:cur, type:'close', tf:'1h', dir:'below', level:+al.dataset.sal}); location.hash = 'sec-alerts'; }
 });
+
+
+async function getBook(sym){ const j = await hl({type:'book', coin:sym}, {type:'l2Book', coin:sym}); const L = j && j.levels; if (!L) throw E('format');
+  return {bids: L[0].map(x => ({px:+x.px, sz:+x.sz})), asks: L[1].map(x => ({px:+x.px, sz:+x.sz}))}; }
+async function getTrades(sym){ const j = await hl({type:'trades', coin:sym}, {type:'recentTrades', coin:sym}); if (!Array.isArray(j)) throw E('format');
+  return j.map(x => ({buy: x.side === 'B', usd: +x.px * +x.sz, t: +x.time})); }
+const FLOW_SRC = 'Hyperliquid live order book and recent trades';
+
+let FLOW = null;
+async function loadFlow(sym){
+  try {
+    const [bk, tr] = await Promise.all([getBook(sym), getTrades(sym).catch(() => null)]); if (sym !== cur) return;
+    const b = bk.bids.reduce((s,x) => s + x.px*x.sz, 0), a = bk.asks.reduce((s,x) => s + x.px*x.sz, 0);
+    let t = null; if (tr && tr.length){ const by = tr.filter(x => x.buy).reduce((s,x) => s + x.usd, 0), tot = tr.reduce((s,x) => s + x.usd, 0), t0 = Math.min(...tr.map(x => x.t));
+      t = {buy: tot ? by/tot*100 : 50, n: tr.length, mins: Math.max(1, Math.round((Date.now() - t0)/60000)), tot}; }
+    FLOW = {book: b + a ? b/(b + a)*100 : 50, bUsd:b, aUsd:a, levels: bk.bids.length, t, at: Date.now()}; renderFlow();
+  } catch(e){ if (sym === cur) $('flow').innerHTML = `<div class="small mut">Buy/sell bar unavailable: ${esc(errMsg(e))}</div>`; }
+}
+const kUsd = v => v >= 1e6 ? '$' + (v/1e6).toFixed(1) + 'M' : '$' + (v/1e3).toFixed(0) + 'K';
+function bar(title, bp, note){ const sp = 100 - bp;
+  return `<div class="fbar"><div class="lbl"><span class="up">B ${bp.toFixed(0)}%</span><span class="t">${title}</span><span class="dn">${sp.toFixed(0)}% S</span></div>
+  <div class="bar" role="img" aria-label="${title}: buyers ${bp.toFixed(0)} percent, sellers ${sp.toFixed(0)} percent"><i style="width:${bp}%;background:var(--grn)"></i><i style="width:${sp}%;background:var(--red)"></i></div>${note ? `<div class="small mut">${note}</div>` : ''}</div>`; }
+function renderFlow(){
+  if (!FLOW) return; const F = FLOW, s = 100 - F.book;
+  let read;
+  const bookSell = s >= 55, bookBuy = F.book >= 55, trSell = F.t && F.t.buy <= 45, trBuy = F.t && F.t.buy >= 55;
+  if (bookSell && (trSell || !F.t)) read = 'Sellers have the upper hand right now. That supports a short at your level, if your setup also says so.';
+  else if (bookBuy && (trBuy || !F.t)) read = 'Buyers have the upper hand right now. Shorting into this is fighting the flow: wait for the rejection at your level.';
+  else if (F.t && trSell && bookBuy) read = 'Traders are selling hard into a lot of waiting buy orders. Watch whether those buy orders hold or get eaten.';
+  else if (F.t && trBuy && bookSell) read = 'Traders are buying into a wall of sell orders. If the wall holds, that is where shorts like to step in.';
+  else read = 'Roughly balanced right now. No edge from the flow.';
+  $('flow').innerHTML = bar('Order book', F.book, `Waiting orders, top ${F.levels} levels each side: ${kUsd(F.bUsd)} to buy vs ${kUsd(F.aUsd)} to sell.`)
+    + (F.t ? bar(`Last ${F.t.mins} min trades`, F.t.buy, `Who actually traded, by dollars: last ${F.t.n} trades (${kUsd(F.t.tot)}).`) : '')
+    + `<div class="small"><b>${esc(read)}</b> <span class="mut">It changes every few seconds and big orders can be pulled, so use it to time an entry at your levels, not as a signal on its own. ${esc(FLOW_SRC)}, updated ${fmtT.format(F.at)} PT.</span></div>`;
+}
+setInterval(() => { if (!document.hidden && A) loadFlow(cur); }, 10000);
 
 /* ---------- calculator ---------- */
 const pin = ['p_side','p_entry','p_stop','p_tgt','p_acct','p_risk','p_lev','p_fee','p_slip','p_hrs'];
