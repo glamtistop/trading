@@ -599,9 +599,9 @@ function scenarios(a){
     const risk = Math.abs(trig - inv);
     const placeholder = tg == null, tgt = tg != null ? tg : (bull ? trig + 2*risk : trig - 2*risk);
     const reward = Math.abs(tgt - trig), rr = risk > 0 ? reward/risk : 0;
-    let status = sideStatus(r, now), via = '';
+    let status = sideStatus(r, now), via = ''; const raw = status;
     if (bull && st.hl.state === 'turned' && st.hl.fresh && status !== 'Confirmed'){ status = 'Confirmed'; via = 'via the 4h higher-low turn'; }
-    return {side, trig, tgt, inv, risk, reward, rr, placeholder, status, via, room: tgt - px, roomPct: (tgt - px)/px*100, chk: checklist(r, side),
+    return {side, trig, tgt, inv, risk, reward, rr, placeholder, status, raw, via, room: tgt - px, roomPct: (tgt - px)/px*100, chk: checklist(r, side),
       why: bull ? `Confirm level ${fd(trig)} is the last 4h lower high. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level above'}. The setup fails at ${fd(inv)}, just under ${iv != null ? 'the nearest swing low below the trigger' : 'support'}.`
         : `Confirm level ${fd(trig)} is the latest 4h swing low. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level below'}. The setup fails at ${fd(inv)}, just above ${iv != null ? 'the nearest swing high above the trigger' : 'resistance'}.`};
   };
@@ -611,7 +611,7 @@ function overall(a){
   const sc = a.sc, st = a.st, sym = BASE(a.sym);
   if (!sc) return {label:'WAIT', cls:'am', txt: st.none || 'Not enough data.'};
   const bu = sc.bull.status === 'Confirmed', be = sc.bear.status === 'Confirmed';
-  if (bu && !be) return {label:'BUY', cls:'up', txt:`${sym} ${sc.bull.via ? 'shows a 4h higher low that turned back up' : `closed above ${fd(sc.bull.trig)} on stronger volume and held it on the retest`}, so the bounce setup is confirmed. It fails on a 1h close back below ${fd(sc.bull.trig)}.`};
+  if (bu && !be) return {label:'BUY', cls:'up', txt: sc.bull.via ? `${sym}'s 4h pullback held above the previous swing low (${fd(st.hl.L1)}) and a 4h candle closed back up, so the bounce setup is confirmed. It fails on a 4h close below ${fd(st.hl.pl)}. A 1h close above ${fd(sc.bull.trig)} would add a breakout.` : `${sym} closed above ${fd(sc.bull.trig)} on stronger volume and held it on the retest, so the breakout setup is confirmed. It fails on a 1h close back below ${fd(sc.bull.trig)}.`};
   if (be && !bu) return {label:'SELL', cls:'dn', txt:`${sym} closed below ${fd(sc.bear.trig)} on stronger volume and was rejected on the retest, so the breakdown setup is confirmed. It fails on a 1h close back above ${fd(sc.bear.trig)}.`};
   const bounce = a.t1 && a.t1.dir === 'up' && st.trend === 'down';
   if (bu && be) return {label:'WAIT', cls:'am', txt:'Both a bounce and a breakdown read as confirmed at once. The signals conflict, so wait for one to fail.'};
@@ -833,7 +833,7 @@ function ideas(a, side){
     const b = sc.bull;
     B_ = {name:'Buy the breakout above resistance', entry:b.trig, stop:b.inv, t1:b.tgt, t2: next(b.tgt, 1) ?? (b.tgt + (b.trig - b.inv)),
       when:`Wait for a 1h candle to close above ${fd(b.trig)} on stronger volume, then buy the first pullback that holds above it.`,
-      status: b.status === 'Confirmed' ? ['CONFIRMED','up','The breakout and held retest have happened.'] : b.status === 'Failed' ? ['FAILED','dn','Price broke out and then closed back below. Stand aside.'] : ['WAITING','am',`Price is ${((b.trig - px)/px*100).toFixed(1)}% below the level.`]};
+      status: b.raw === 'Confirmed' ? ['CONFIRMED','up','The breakout and held retest have happened.'] : b.raw === 'Failed' ? ['FAILED','dn','Price broke out and then closed back below. Stand aside.'] : ['WAITING','am',`Price is ${((b.trig - px)/px*100).toFixed(1)}% below the level.`]};
   }
   [A_, B_].forEach(x => { x.d = Math.abs(x.stop - x.entry);
     x.block = lv.filter(p => dir < 0 ? (p < x.entry - 0.25*x.d && p > x.entry - 2*x.d) : (p > x.entry + 0.25*x.d && p < x.entry + 2*x.d)).sort((p,q) => (p - q)*dir)[0];
