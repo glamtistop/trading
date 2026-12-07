@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Setup Desk</title>
+<title>NAZ RADAR</title>
 <meta name="description" content="Crypto futures setup study tool: live levels, scenarios, positioning and a paper-trade calculator.">
 <meta name="theme-color" content="#111111">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Setup Desk">
+<meta name="apple-mobile-web-app-title" content="NAZ RADAR">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -88,7 +88,7 @@ tbody tr[data-c]{cursor:pointer}
 <body>
 <div id="toast" role="alert"></div>
 <header>
-  <h1>Setup Desk</h1>
+  <h1>NAZ RADAR</h1>
   <div class="small mut" id="fresh">Loading live data…</div>
 </header>
 <nav class="chips" id="chips" aria-label="Watchlist"></nav>
@@ -648,7 +648,7 @@ function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display 
 function notify(msg){
   log.unshift({t:Date.now(), msg}); log = log.slice(0, 30); store.set('sdl_log', log); renderAlerts(); toast(msg);
   try { navigator.vibrate && navigator.vibrate([120,60,120]); } catch(e){}
-  try { if (window.Notification && Notification.permission === 'granted'){ if (SWREG) SWREG.showNotification('Setup Desk', {body: msg, icon:'/icon-192.png'}); else new Notification('Setup Desk', {body: msg}); } } catch(e){}
+  try { if (window.Notification && Notification.permission === 'granted'){ if (SWREG) SWREG.showNotification('NAZ RADAR', {body: msg, icon:'/icon-192.png'}); else new Notification('NAZ RADAR', {body: msg}); } } catch(e){}
 }
 function nextText(sc, side){ const s = side === 'bull' ? sc.bull : sc.bear; return `Watch next: ${side === 'bull' ? 'a retest of' : 'a failed reclaim of'} ${fd(s.trig)}, target ${fd(s.tgt)}, invalid at ${fd(s.inv)}.`; }
 function noteState(sym, sc){

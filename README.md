@@ -1,4 +1,4 @@
-# Setup Desk
+# NAZ RADAR
 
 A phone-first crypto futures study app. Pick a coin and it shows, in plain English, whether it's setting up for a bounce, a drop, or a wait. Below that it shows the levels, the evidence, and a paper-trade calculator.
 
