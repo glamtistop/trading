@@ -58,6 +58,8 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .kv>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;padding:4px 0;border-bottom:1px solid var(--line)}
 .kv .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .kv .lab{color:var(--mut);font-size:13px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.kv .wrapv{white-space:normal;text-align:right}
 .flag{padding:6px 8px;border-left:4px solid var(--amb);background:var(--card);font-size:14px}
 details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 ul.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
@@ -106,6 +108,7 @@ tbody tr[data-c]{cursor:pointer}
     <p id="readTxt" style="margin:6px 0 0;font-size:17px"></p>
   </div>
   <div class="cards" id="cards"></div>
+  <div class="card" id="quick" aria-live="polite"></div>
 </section>
 
 <section class="band" id="sec-chart" aria-labelledby="h-tf">
@@ -116,7 +119,7 @@ tbody tr[data-c]{cursor:pointer}
       <p class="small mut" id="tfNote" style="margin-top:8px"></p>
     </div>
     <div>
-      <div class="row seg" id="tfsel" role="group" aria-label="Chart timeframe"><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="15m" aria-pressed="false">15m</button></div>
+      <div class="row seg" id="tfsel" role="group" aria-label="Chart timeframe"><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="15m" aria-pressed="false">15m</button><button type="button" data-tf="5m" aria-pressed="false">5m</button></div>
       <div class="fig" style="margin-top:8px"><canvas id="cv" role="img" aria-label="Candles with confirmation, target and setup-fails levels"></canvas></div>
       <div class="legend"><span><i style="border-color:var(--grn)"></i>support</span><span><i style="border-color:var(--red)"></i>resistance (last lower high)</span><span><i style="border-color:var(--grn);border-top-style:dashed"></i>bullish target</span><span><i style="border-color:var(--red);border-top-style:dashed"></i>bearish target</span><span><i style="border-color:var(--red);border-top-style:dotted"></i>setup fails</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>planner entry</span></div>
     </div>
@@ -199,7 +202,7 @@ tbody tr[data-c]{cursor:pointer}
 <script>
 {
 /* ---------- engine ---------- */
-const H1 = 3600e3, H4 = 4*H1, M15 = 900e3, TFMS = {'4h':H4,'1h':H1,'15m':M15};
+const H1 = 3600e3, H4 = 4*H1, M15 = 900e3, M5 = 300e3, TFMS = {'4h':H4,'1h':H1,'15m':M15,'5m':M5};
 const neg = cs => cs.map(c => ({t:c.t, o:-c.o, h:-c.l, l:-c.h, c:-c.c, v:c.v, closed:c.closed}));
 function swings(cs, k, tf){
   const out = [];
@@ -436,10 +439,10 @@ function overall(a){
 let A = null, EX = {};
 const LAST = {};
 async function core(sym){
-  const [q, k4, k1, k15] = await Promise.all([quote(sym), candles(sym,'4h',120), candles(sym,'1h',168), candles(sym,'15m',200)]);
+  const [q, k4, k1, k15, k5] = await Promise.all([quote(sym), candles(sym,'4h',120), candles(sym,'1h',168), candles(sym,'15m',200), candles(sym,'5m',150)]);
   const st = structure(k4.cs, k1.cs, P);
-  const a = {sym, q, c4:k4.cs, c1:k1.cs, c15:k15.cs, st, stored: Math.min(k4.stored, k1.stored, k15.stored)};
-  a.sc = scenarios(a); a.t1 = trendOf(k1.cs, 2, H1); a.t15 = trendOf(k15.cs, 2, M15);
+  const a = {sym, q, c4:k4.cs, c1:k1.cs, c15:k15.cs, c5:k5.cs, st, stored: Math.min(k4.stored, k1.stored, k15.stored, k5.stored)};
+  a.sc = scenarios(a); a.t1 = trendOf(k1.cs, 2, H1); a.t15 = trendOf(k15.cs, 2, M15); a.t5 = trendOf(k5.cs, 2, M5);
   if (a.sc){ LAST[sym] = {lv: levelsOf(a), px: a.sc.px, S: st.S, R: st.R}; noteState(sym, a.sc); }
   return a;
 }
@@ -460,7 +463,7 @@ function render(){
   $('fresh').textContent = 'Updated ' + fmtT.format(A.stored) + ' PT · refreshes every 2 min';
   $('read').textContent = ov.label; $('read').className = 'stat-big ' + ov.cls; $('readTxt').textContent = ov.txt;
   $('cards').innerHTML = sc ? card(sc.bull, 'Bullish scenario', 'up') + card(sc.bear, 'Bearish scenario', 'dn') : '';
-  tfTable(); draw();
+  tfTable(); renderQuick(); draw();
 }
 const BADGE = {Watching:'am', Confirmed:'up', Failed:'dn'};
 function card(s, title, cls){
@@ -488,12 +491,12 @@ function tfTable(){
   rows.push(['4H TREND', st.none ? esc(st.none) : `<b class="${st.trend === 'up' ? 'up' : st.trend === 'down' ? 'dn' : 'am'}">${esc(tr[st.trend])}</b><br><span class="small mut">highs ${fp(st.hs[0])} → ${fp(st.hs[1])}, lows ${fp(st.ls[0])} → ${fp(st.ls[1])}</span>`]);
   const key = !st.none && st.sig[0] ? st.sig[0].key : 'none', t1 = A.t1;
   rows.push(['1H SETUP', `<b class="${READ[key][1]}">${esc(READ[key][0])}</b><br><span class="small mut">${esc(READ[key][3])}${t1 ? ' 1h swings: ' + esc(t1.dir) + '.' : ''}</span>`]);
-  const c15 = A.c15.filter(c => c.closed), l15 = c15[c15.length-1], t15 = A.t15;
-  let tim = '—';
-  if (l15 && sc){ const rv = rvol(A.c15, 20), r = rv[A.c15.indexOf(l15)];
-    const pos = l15.c > sc.bull.trig ? `closed above ${fd(sc.bull.trig)}` : l15.c < sc.bear.trig ? `closed below ${fd(sc.bear.trig)}` : `between ${fd(sc.bear.trig)} and ${fd(sc.bull.trig)}`;
-    tim = `Last 15m candle ${pos} (${pt(l15.t + M15)}).<br><span class="small mut">15m swings: ${t15 ? esc(t15.dir) : 'n/a'}${r != null ? `; volume ${r.toFixed(2)}× average` : ''}. Timing only: it doesn't change the status above.</span>`; }
-  rows.push(['15M TIMING', tim]);
+  const timing = (all, tr, ms, lab) => { const cs = all.filter(c => c.closed), l = cs[cs.length-1];
+    if (!l || !sc) return '—'; const rv = rvol(all, 20), r = rv[all.indexOf(l)];
+    const pos = l.c > sc.bull.trig ? `closed above ${fd(sc.bull.trig)}` : l.c < sc.bear.trig ? `closed below ${fd(sc.bear.trig)}` : `between ${fd(sc.bear.trig)} and ${fd(sc.bull.trig)}`;
+    return `Last ${lab} candle ${pos} (${pt(l.t + ms)}).<br><span class="small mut">${lab} swings: ${tr ? `<b class="${tr.dir === 'up' ? 'up' : tr.dir === 'down' ? 'dn' : 'am'}">${esc(tr.dir)}</b>` : 'n/a'}${r != null ? `; volume ${r.toFixed(2)}× average` : ''}. Timing only: it doesn't change the status above.</span>`; };
+  rows.push(['15M TIMING', timing(A.c15, A.t15, M15, '15m')]);
+  rows.push(['5M TIMING', timing(A.c5, A.t5, M5, '5m')]);
   $('tfTab').querySelector('tbody').innerHTML = rows.map(([k,v]) => `<tr><td style="width:7.5em"><b class="small">${k}</b></td><td>${v}</td></tr>`).join('');
   const bounce = t1 && t1.dir === 'up' && !st.none && st.trend === 'down';
   $('tfNote').innerHTML = bounce ? '<span class="tag am">BOUNCE INSIDE DOWNTREND</span> The 1h structure is rising while the 4h structure is still falling. Short-term bounces inside a larger downtrend often stall at the last lower high.' : '';
@@ -535,7 +538,6 @@ async function positioning(sym){
   else if (oiDn && pxChg != null && pxChg <= 0) say = 'Price and open interest are both falling. Traders are closing positions rather than opening new shorts.';
   else say = 'Open interest is roughly flat, so there\'s no clear crowding signal.';
   if (say) out.push(`<p style="margin:8px 0">${esc(say)}</p>`);
-  out.push(`<div><b>Liquidation zones</b> <span class="tag mut">NOT AVAILABLE FREE</span><br><span class="mut">No free, reliable source publishes liquidation levels, so the app doesn't guess. Check the <a href="https://www.coinglass.com/pro/futures/LiquidationHeatMap" target="_blank" rel="noopener noreferrer">CoinGlass heatmap</a> (estimated, free to view).</span></div>`);
   return out.join('');
 }
 async function vsBtc(sym){
@@ -561,6 +563,48 @@ async function events(){
     $('evStat').textContent = 'Source: Forex Factory';
   } catch(e){ $('evList').innerHTML = `<li class="mut small">${esc(errMsg(e))}</li>`; }
 }
+
+
+/* ---------- quick trade (5-minute) ---------- */
+function atr(all, n){ const c = all.filter(x => x.closed); if (c.length < n + 1) return null; let s = 0; for (let i = c.length - n; i < c.length; i++){ const p = c[i-1].c, b = c[i]; s += Math.max(b.h - b.l, Math.abs(b.h - p), Math.abs(b.l - p)); } return s/n; }
+function quick(a){
+  if (!a.c5) return null; const c5 = a.c5.filter(c => c.closed); if (c5.length < 30 || !a.sc) return null;
+  const px = a.sc.px, at = atr(a.c5, 14), win = c5.slice(-12), lv = levelsOf(a), ov = overall(a).label, t5 = a.t5, t15 = a.t15;
+  let lean = null, why;
+  if (ov === 'BULLISH SETUP'){ lean = 'long'; why = 'The main status is bullish.'; }
+  else if (ov === 'BEARISH SETUP'){ lean = 'short'; why = 'The main status is bearish.'; }
+  else if (t5 && t15 && t5.dir === t15.dir && t5.dir !== 'mixed'){ lean = t5.dir === 'up' ? 'long' : 'short'; why = `The 5m and 15m swings both point ${t5.dir}, but the bigger picture says WAIT, so treat it as a smaller, riskier trade.`; }
+  else why = `The 5m swings are ${t5 ? t5.dir : 'unclear'} and the 15m swings are ${t15 ? t15.dir : 'unclear'}. They don't agree, so there's no quick-trade edge right now.`;
+  const mk = side => { const dir = side === 'long' ? 1 : -1;
+    const sw = side === 'long' ? Math.min(...win.map(c => c.l)) : Math.max(...win.map(c => c.h));
+    let stop = sw - dir*0.25*at; if ((px - stop)*dir < at) stop = px - dir*at;
+    const d = (px - stop)*dir, tp1 = px + dir*d, tp2 = px + dir*2*d;
+    const block = lv.filter(p => dir > 0 ? (p > px + 0.25*d && p < tp2) : (p < px - 0.25*d && p > tp2)).sort((x,y) => (x - y)*dir)[0];
+    const risk = +$('p_risk').value || 8, fee = (+$('p_fee').value || 0.06)/100, slip = (+$('p_slip').value || 0.02)/100;
+    const qty = risk/d, cost = qty*px*(fee + slip)*2;
+    return {side, stop, d, tp1, tp2, block, qty, loss: risk + cost, both: 1.5*risk - cost}; };
+  return {px, at, lean, why, long: mk('long'), short: mk('short')};
+}
+function renderQuick(){
+  const box = $('quick'); if (!A) return; const Q = quick(A);
+  if (!Q){ box.innerHTML = '<h3>Quick trade (5-minute)</h3><p class="small mut">Not enough 5-minute candles yet.</p>'; return; }
+  const sym = BASE(A.sym), badge = Q.lean === 'long' ? '<span class="tag up">LEANS LONG</span>' : Q.lean === 'short' ? '<span class="tag dn">LEANS SHORT</span>' : '<span class="tag am">NO EDGE · WAIT</span>';
+  const col = x => { const on = Q.lean === x.side, L = x.side === 'long';
+    return `<div style="border-top:2px solid ${on ? 'var(--ink)' : 'var(--line)'};padding-top:6px;${on || !Q.lean ? '' : 'opacity:.55'}">
+      <b class="${L ? 'up' : 'dn'}">${L ? 'Quick long' : 'Quick short'}</b>${on ? ' <span class="small">(matches the lean)</span>' : ''}
+      <div class="kv"><div><span class="lab">Enter near</span><span class="big">${fd(Q.px)}</span></div>
+      <div><span class="lab">Stop loss</span><span class="big dn">${fd(x.stop)}</span></div>
+      <div><span class="lab">Take profit 1 (close half)</span><span class="big up">${fd(x.tp1)}</span></div>
+      <div><span class="lab">Take profit 2 (rest)</span><span class="big up">${fd(x.tp2)}</span></div>
+      <div><span class="lab">With your $${fp(+$('p_risk').value || 8)} risk</span><span class="wrapv">${x.qty < 1 ? x.qty.toPrecision(3) : x.qty.toFixed(2)} ${esc(sym)} · lose ${money(x.loss)} at stop · make ${money(x.both)} if both targets hit</span></div></div>
+      ${x.block != null ? `<div class="flag"><b>Level in the way at ${fd(x.block)}</b> before take profit 2. Take profit there, or skip this one.</div>` : ''}
+      <div class="row" style="margin-top:6px"><button type="button" class="sm" data-qk="${x.side}">Use in calculator</button></div></div>`; };
+  box.innerHTML = `<div class="head"><h3>Quick trade (5-minute)</h3>${badge}</div>
+    <p class="small" style="margin:0">${esc(Q.why)}</p>
+    <div class="qgrid">${col(Q.long)}${col(Q.short)}</div>
+    <details><summary>How these prices are set</summary><p class="small" style="margin:6px 0">Stop loss: just past the lowest low (long) or highest high (short) of the last 12 five-minute candles, and never closer than one average 5m candle range (${fd(Q.at)}), so normal wiggles don't stop you out. Take profit 1 is the same distance as the stop (1:1): close half there and move your stop to entry. Take profit 2 is twice the stop distance (2:1). If neither is hit within about 12 candles (1 hour), close it: quick trades that stall usually fail. Practice numbers from your rules, not advice.</p></details>`;
+}
+$('quick').addEventListener('click', e => { const b = e.target.closest('[data-qk]'); if (!b || !A) return; const Q = quick(A), x = Q[b.dataset.qk]; setPlan({side:x.side, entry:Q.px, stop:x.stop, tgt:x.tp2}); plan(false); location.hash = 'sec-calc'; });
 
 /* ---------- calculator ---------- */
 const pin = ['p_side','p_entry','p_stop','p_tgt','p_acct','p_risk','p_lev','p_fee','p_slip','p_hrs'];
@@ -605,7 +649,7 @@ function plan(reset){
     + cell('Costs', `${money(fees)} fees + ${money(sl)} slip ${fund >= 0 ? '+' : '−'} ${money(Math.abs(fund))} funding`, 'wrap');
   A.plan = {e, s, t}; draw();
 }
-pin.forEach(id => $(id).addEventListener('input', () => plan(false)));
+pin.forEach(id => $(id).addEventListener('input', () => { plan(false); if (['p_risk','p_fee','p_slip'].includes(id)) renderQuick(); }));
 $('p_side').addEventListener('change', () => { if (!A || !A.sc) return; const side = $('p_side').value, s = side === 'long' ? A.sc.bull : A.sc.bear, e = +$('p_entry').value || s.trig; setPlan({side, entry:e, stop:s.inv, tgt:s.tgt}); plan(false); });
 $('p_reset').addEventListener('click', () => plan(true));
 
@@ -619,7 +663,7 @@ function draw(){
   const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1; cv.width = W*dpr; cv.height = H*dpr;
   const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
   const ink = col('--ink'), mut = col('--mut'), grn = col('--grn'), red = '#e4002b', amb = col('--amb'), line = col('--line');
-  const src = tfv === '4h' ? A.c4 : tfv === '15m' ? A.c15 : A.c1, ms = TFMS[tfv];
+  const src = tfv === '4h' ? A.c4 : tfv === '15m' ? A.c15 : tfv === '5m' ? A.c5 : A.c1, ms = TFMS[tfv];
   const n = W < 520 ? 48 : 72, bars = src.slice(-n), padR = W < 520 ? 92 : 104, pw = W - padR - 4, ph = H - 32;
   const lv = [];
   if (A.sc){ const {bull, bear} = A.sc;

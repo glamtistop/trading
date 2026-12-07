@@ -3,7 +3,7 @@
 import { fetchWithTimeout, send, query } from './_util.js';
 
 const HL = 'https://api.hyperliquid.xyz/info';
-const INTERVALS = new Set(['15m', '1h', '4h', '1d']);
+const INTERVALS = new Set(['5m', '15m', '1h', '4h', '1d']);
 const COIN = /^([a-z]{1,12}:)?[A-Za-z0-9]{1,20}$/;
 const DEX = /^[a-z]{0,12}$/;
 

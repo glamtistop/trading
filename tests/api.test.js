@@ -25,6 +25,7 @@ test('hl: builds candle and context requests, rejects bad input', () => {
   assert.deepEqual(buildRequest({ type: 'ctx', dex: 'xyz' }).body, { type: 'metaAndAssetCtxs', dex: 'xyz' });
   assert.equal(buildRequest({ type: 'candles', coin: 'BTC; drop', interval: '1h', start: 1 }).error, 'unknown_coin');
   assert.equal(buildRequest({ type: 'candles', coin: 'BTC', interval: '2m', start: 1 }).error, 'bad_request');
+  assert.equal(buildRequest({ type: 'candles', coin: 'BTC', interval: '5m', start: 1 }).body.req.interval, '5m');
   assert.equal(buildRequest({ type: 'userState' }).error, 'bad_request');
 });
 
