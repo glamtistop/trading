@@ -78,7 +78,7 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .mtform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;align-items:end}.mtform label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.mtform .row{grid-column:1/-1}
 .mtnext{border-left:4px solid var(--amb);padding:4px 10px}.mtfs{margin:0}
 .swc{display:grid;gap:8px;border-top:2px solid var(--ink);padding-top:8px}
-.swfig{min-height:0;height:clamp(230px,52vw,320px)}.swfig canvas{width:100%;height:100%;display:block}
+.swfig{min-height:0;height:clamp(250px,56vw,340px)}.swfig canvas{width:100%;height:100%;display:block}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
 .kv .wrapv{white-space:normal;text-align:right}
 .flow{margin-top:10px;display:grid;gap:8px;max-width:520px}
@@ -508,6 +508,15 @@ function structure(c4, c1, P){
 const $ = id => document.getElementById(id);
 const fmtT = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
 const fmtS = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',second:'2-digit'});
+const fmtH = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric'});
+/* time labels under a chart: 4h shows date + hour, faster charts show the time (and the date when the day changes) */
+function tLab(b, tf, prev){ if (tf === '4h') return fmtD.format(b.t) + ' ' + fmtH.format(b.t); const d = fmtD.format(b.t); return prev && fmtD.format(prev.t) !== d ? d + ' ' + fmtT.format(b.t) : fmtT.format(b.t); }
+/* footer line: when the last finished candle closed, and when the live one will */
+function closeLine(bars, tf){ const ms = TFMS[tf], done = bars.filter(b => b.closed), l = done[done.length-1], live = bars[bars.length-1]; if (!l) return '';
+  return `Last ${tf} close: ${fmtD.format(l.t + ms)}, ${fmtT.format(l.t + ms)} PT` + (live && !live.closed ? ` · next close ${fmtT.format(live.t + ms)} PT` : ''); }
+function drawFooter(g, bars, tf, x, yb, cx, col1, col2, small){ const l = bars.filter(b => b.closed).pop();
+  if (l && cx != null){ g.strokeStyle = col2; g.lineWidth = 1; g.setLineDash([2,3]); g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, yb - 26); g.stroke(); g.setLineDash([]); }
+  g.font = '700 ' + (small ? '10px' : '11px') + ' Archivo, sans-serif'; g.fillStyle = col1; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(closeLine(bars, tf), x, yb); }
 const fmtD = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'});
 const pt = t => (fmtD.format(t) === fmtD.format(Date.now()) ? '' : fmtD.format(t) + ', ') + fmtT.format(t) + ' PT';
 const fp = p => p == null || !isFinite(p) ? '—' : Number(p).toLocaleString('en-US',{maximumFractionDigits: Math.abs(p) >= 1000 ? 0 : Math.abs(p) >= 10 ? 2 : Math.abs(p) >= 1 ? 3 : 6});
@@ -995,16 +1004,17 @@ function drawSwing(cv, x){
   if (x.trig != null && Math.abs(x.trig - x.entry) > Math.abs(x.entry - x.stop)*0.08) lv.push({p:x.trig, c:col('--amb') || '#b8860b', d:[2,3], tag:'15m trigger'});
   let lo = Math.min(...bars.map(b => b.l), ...lv.map(l => l.p)), hi = Math.max(...bars.map(b => b.h), ...lv.map(l => l.p)); const pad = (hi - lo)*0.06 || 1; lo -= pad; hi += pad;
   g.font = '700 ' + (small ? '11px' : '12px') + ' Archivo, sans-serif';
-  const axisW = Math.ceil(Math.max(g.measureText(fp(hi)).width, g.measureText(fp(lo)).width)) + 12, top = 6, ph = H - 26, pw = W - axisW, bw = pw/n;
+  const axisW = Math.ceil(Math.max(g.measureText(fp(hi)).width, g.measureText(fp(lo)).width)) + 12, top = 6, ph = H - 42, pw = W - axisW, bx = pw - Math.max(pw*0.14, 40), bw = bx/n;
   const y = p => top + (hi - p)/(hi - lo)*ph;
   if (x.zone){ g.fillStyle = x.side === 'long' ? grn : red; g.globalAlpha = .12; g.fillRect(0, y(x.zone[1]), pw, Math.max(2, y(x.zone[0]) - y(x.zone[1]))); g.globalAlpha = 1; }
   /* reward and risk boxes from the last candle forward */
-  const bx = pw - Math.max(bw*8, 40); g.globalAlpha = .14; g.fillStyle = grn; g.fillRect(bx, Math.min(y(x.entry), y(x.tp2)), pw - bx, Math.abs(y(x.tp2) - y(x.entry)));
+  g.globalAlpha = .14; g.fillStyle = grn; g.fillRect(bx, Math.min(y(x.entry), y(x.tp2)), pw - bx, Math.abs(y(x.tp2) - y(x.entry)));
   g.fillStyle = red; g.fillRect(bx, Math.min(y(x.entry), y(x.stop)), pw - bx, Math.abs(y(x.stop) - y(x.entry))); g.globalAlpha = 1;
-  g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(pw + .5, 0); g.lineTo(pw + .5, H - 18); g.stroke();
+  g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(pw + .5, 0); g.lineTo(pw + .5, H - 34); g.stroke();
+  const lci = bars.map(b => b.closed).lastIndexOf(true); drawFooter(g, bars, '4h', 4, H - 4, lci >= 0 ? lci*bw + bw : null, ink, mut, small);
   bars.forEach((b, i) => { const cx = i*bw + bw/2; if (cx > bx) return; const up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? grn : red; g.globalAlpha = b.closed ? 1 : .45;
     g.beginPath(); g.moveTo(cx, y(b.h)); g.lineTo(cx, y(b.l)); g.stroke(); g.fillRect(cx - bw*.35, y(Math.max(b.o, b.c)), bw*.7, Math.max(1, Math.abs(y(b.o) - y(b.c)))); g.globalAlpha = 1;
-    if (i % 12 === 4){ g.fillStyle = mut; g.textAlign = 'center'; g.font = (small ? '10px' : '11px') + ' Archivo, sans-serif'; g.fillText(fmtD.format(b.t), cx, H - 6); } });
+    if (i % (small ? 13 : 12) === 4){ g.fillStyle = mut; g.textAlign = 'center'; g.font = (small ? '10px' : '11px') + ' Archivo, sans-serif'; g.fillText(tLab(b, '4h', bars[i-1]), cx, H - 22); } });
   /* swing high / low markers */
   g.font = '700 10px Archivo, sans-serif'; g.textAlign = 'center';
   x.marks.forEach(m => { const i = bars.findIndex(b => b.t === m.t); if (i < 0) return; const cx = i*bw + bw/2, yy = y(m.p) + (m.type === 'H' ? -9 : 11); if (cx > bx) return; g.fillStyle = m.type === 'H' ? red : grn; g.fillText(m.type === 'H' ? 'HIGH' : 'LOW', cx, yy); });
@@ -1091,14 +1101,15 @@ function drawTrade(cv, G, t){
   if (!out && Math.abs(G.guard - G.stop) > (hi - lo)*0.05) lv.push({p:G.guard, c:amb, d:[2,3], tag:'Must hold'});
   lv.sort((p, q) => q.p - p.p);
   g.font = '700 ' + (small ? '11px' : '12px') + ' Archivo, sans-serif';
-  const axisW = Math.ceil(Math.max(g.measureText(fp(hi)).width, g.measureText(fp(lo)).width)) + 12, top = 6, ph = H - 26, pw = W - axisW;
+  const axisW = Math.ceil(Math.max(g.measureText(fp(hi)).width, g.measureText(fp(lo)).width)) + 12, top = 6, ph = H - 42, pw = W - axisW;
   const fut = Math.max(pw*0.22, 60), bw = (pw - fut)/n, y = p => top + (hi - p)/(hi - lo)*ph;
-  g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(pw + .5, 0); g.lineTo(pw + .5, H - 18); g.stroke();
+  g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(pw + .5, 0); g.lineTo(pw + .5, H - 34); g.stroke();
+  { const lci = bars.map(b => b.closed).lastIndexOf(true); drawFooter(g, bars, mtTf, 4, H - 4, lci >= 0 ? lci*bw + bw : null, ink, mut, small); }
   /* shade from entry to price now: green if winning, red if losing */
   g.globalAlpha = .13; g.fillStyle = G.pnl >= 0 ? grn : red; g.fillRect(0, Math.min(y(t.entry), y(G.px)), pw - fut, Math.abs(y(G.px) - y(t.entry))); g.globalAlpha = 1;
   bars.forEach((b, i) => { const cx = i*bw + bw/2, up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? grn : red; g.globalAlpha = b.closed ? 1 : .45;
     g.beginPath(); g.moveTo(cx, y(b.h)); g.lineTo(cx, y(b.l)); g.stroke(); g.fillRect(cx - bw*.35, y(Math.max(b.o, b.c)), bw*.7, Math.max(1, Math.abs(y(b.o) - y(b.c)))); g.globalAlpha = 1;
-    if (i % 12 === 4){ g.fillStyle = mut; g.textAlign = 'center'; g.font = (small ? '10px' : '11px') + ' Archivo, sans-serif'; g.fillText(mtTf === '4h' ? fmtD.format(b.t) : fmtT.format(b.t), cx, H - 6); } });
+    if (i % (small ? 13 : 12) === 4){ g.fillStyle = mut; g.textAlign = 'center'; g.font = (small ? '10px' : '11px') + ' Archivo, sans-serif'; g.fillText(tLab(b, mtTf, bars[i-1]), cx, H - 22); } });
   g.textBaseline = 'middle'; const used = [], usedL = [];
   lv.forEach(l => { const yy = y(l.p); g.strokeStyle = l.c; g.lineWidth = 2; g.setLineDash(l.d); g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke(); g.setLineDash([]);
     let ty = yy; while (used.some(u => Math.abs(u - ty) < 17)) ty += 17; used.push(ty);
@@ -1407,16 +1418,17 @@ function draw(){
   lv.forEach(x => { if (x.p > lo - span0*0.6 && x.p < hi + span0*0.6){ lo = Math.min(lo, x.p); hi = Math.max(hi, x.p); } });
   const pad = (hi - lo)*0.07 || 1; lo -= pad; hi += pad;
   const axisW = (g.font = "700 " + (small ? "11px" : "12px") + " Archivo, sans-serif", Math.ceil(Math.max(g.measureText(fp(hi)).width, g.measureText(fp(lo)).width)) + 12);
-  const top = 10, ph = H - 34, pw = W - axisW, bw = pw/n, x0 = (pw - bars.length*bw)/2;
+  const top = 10, ph = H - 50, pw = W - axisW, bw = pw/n, x0 = (pw - bars.length*bw)/2;
   const y = p => top + (hi - p)/(hi - lo)*ph;
   g.textBaseline = 'middle'; g.strokeStyle = line; g.lineWidth = 1;
-  g.beginPath(); g.moveTo(pw + .5, 0); g.lineTo(pw + .5, H - 22); g.stroke();
+  g.beginPath(); g.moveTo(pw + .5, 0); g.lineTo(pw + .5, H - 38); g.stroke();
+  { const lci = bars.map(b => b.closed).lastIndexOf(true); drawFooter(g, bars, tfv, 6, H - 6, lci >= 0 ? x0 + lci*bw + bw : null, ink, mut, small); g.font = (small ? '11px' : '12px') + ' Archivo, sans-serif'; g.textBaseline = 'middle'; }
   for (let i = 0; i <= 4; i++){ const p = lo + (hi-lo)*(i+.5)/5, yy = Math.round(y(p)) + .5; g.strokeStyle = line; g.beginPath(); g.moveTo(0,yy); g.lineTo(pw,yy); g.stroke(); g.fillStyle = mut; g.textAlign = 'left'; g.fillText(fp(p), pw + 6, yy); }
   bars.forEach((b, i) => { const x = x0 + i*bw + bw/2, up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? grn : red; g.globalAlpha = b.closed ? 1 : .45;
     g.beginPath(); g.moveTo(x, y(b.h)); g.lineTo(x, y(b.l)); g.stroke(); g.fillRect(x - bw*.35, y(Math.max(b.o,b.c)), bw*.7, Math.max(1, Math.abs(y(b.o) - y(b.c))));
-    g.globalAlpha = 1; if (i % 11 === 5 && x > 30 && x < pw - 30){ g.fillStyle = mut; g.textAlign = 'center'; g.fillText(fmtT.format(b.t), x, H - 10); } });
+    g.globalAlpha = 1; if (i % 11 === 5 && x > 30 && x < pw - 30){ g.fillStyle = mut; g.textAlign = 'center'; g.fillText(tLab(b, tfv, bars[i-1]), x, H - 28); } });
   const used = [], ph2 = 19, fB = '700 ' + (small ? '11px' : '12px') + ' Archivo, sans-serif', fN = (small ? '11px' : '12px') + ' Archivo, sans-serif';
-  const lvm = []; lv.filter(x => { const yy = y(x.p); return yy >= 2 && yy <= H - 24; }).sort((a,b) => b.p - a.p).forEach(x => { const m = lvm.find(o => fp(o.p) === fp(x.p)); if (m){ m.tag += ' · ' + x.tag; if (x.tag === 'Entry'){ m.c = x.c; m.d = x.d; } } else lvm.push({...x}); });
+  const lvm = []; lv.filter(x => { const yy = y(x.p); return yy >= 2 && yy <= H - 40; }).sort((a,b) => b.p - a.p).forEach(x => { const m = lvm.find(o => fp(o.p) === fp(x.p)); if (m){ m.tag += ' · ' + x.tag; if (x.tag === 'Entry'){ m.c = x.c; m.d = x.d; } } else lvm.push({...x}); });
   const usedN = [];
   lvm.forEach(x => { const yy = y(x.p);
     g.strokeStyle = x.c; g.lineWidth = x.w; g.setLineDash(x.d || []); g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke(); g.setLineDash([]);
