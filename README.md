@@ -4,6 +4,9 @@ A phone-first crypto futures study app. Pick a coin and it shows, in plain Engli
 
 **Study tool only. Not financial advice. It never places orders.**
 
+## Live updates
+While the page is open, the price refreshes every 5 seconds and moves the live candle on every chart; the status, coin bar, key data, swing trade, trade guide, plans and calculator results all recalculate with it. Full candles reload every minute. Open "why" sections stay open and the trade form isn't touched while you type. It pauses when the tab is in the background.
+
 ## What it shows
 **Radar (home page)** for the coin you pick:
 - **Search bar, + and −** at the top: type a coin to add it, − removes the selected coin.
