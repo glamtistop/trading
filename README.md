@@ -16,7 +16,13 @@ A phone-first crypto futures study app. Pick a coin and it shows, in plain Engli
 **Menu pages** (each is its own page):
 - **Watchlist:** your coins in a TradingView-style list (last, change, change %). Tap a coin to open it on the Radar. Same search bar, + and −, plus ✕ on each row. The **Chart** list at the bottom opens any coin's full TradingView chart.
 - **Chart:** appears in the menu once you've charted a coin.
-- **Trade plan:** a coin box at the top (type any coin to see its plan, even one not in your watchlist), long and short plans, the 5-minute quick trade and the paper-trade P&L calculator.
+- **Trade plan:** a coin box at the top (type any coin to see its plan, even one not in your watchlist), long and short plans, the 4-hour swing trade (with its own chart) and the paper-trade P&L calculator. Pick **Short** or **Long** under "I mostly trade" to see only the swing trade for that side.
+
+### 4-hour swing trade
+- **With the 4h trend:** trend pullback. Entry in the 50–61.8% zone of the last 4h swing (snapped to an old swing level inside it), stop past the swing that started the move, TP1 at the last swing high/low, TP2 at the 1.618 extension.
+- **Against the 4h trend:** break and retest. Waits for a 4h close through the last lower high (long) or higher low (short), enters on the retest, stop 1.5 average 4h candles away.
+- **Sideways:** range edge to range middle and far edge.
+- **1h, 15m, 5m:** a ✓/✗ check for each, and the entry trigger: once price is in the zone, a 5m close past the last 15m swing. Only then does it say ENTER NOW.
 - **Scanner:** runs the rules on every coin in your watchlist, with filters.
 - **News:** headlines for the selected coin and US economic events.
 
