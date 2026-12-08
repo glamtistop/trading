@@ -18,6 +18,9 @@ A phone-first crypto futures study app. Pick a coin and it shows, in plain Engli
 - **Chart:** appears in the menu once you've charted a coin.
 - **Trade plan:** a coin box at the top (type any coin to see its plan, even one not in your watchlist), long and short plans, the 4-hour swing trade (with its own chart) and the paper-trade P&L calculator. Pick **Short** or **Long** under "I mostly trade" to see only the swing trade for that side.
 
+### My open trade
+Already in a trade? Enter side, entry and (optionally) stop and size. The guide charts it on 4h/1h/15m with your entry, stop, the next two take-profit levels and the level that must hold, shows profit/loss (%, $ and R), checks the 4h/1h/15m/5m trends against your side, and draws the most likely next path. It also says what to do with the stop (set it, move it to entry at +1R, or trail it). Saved per coin on your device.
+
 ### 4-hour swing trade
 - **With the 4h trend:** trend pullback. Entry in the 50–61.8% zone of the last 4h swing (snapped to an old swing level inside it), stop past the swing that started the move, TP1 at the last swing high/low, TP2 at the 1.618 extension.
 - **Against the 4h trend:** break and retest. Waits for a 4h close through the last lower high (long) or higher low (short), enters on the retest, stop 1.5 average 4h candles away.

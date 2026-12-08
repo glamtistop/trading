@@ -70,6 +70,8 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .kv .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .kv .lab{color:var(--mut);font-size:13px}
 .tfchk{display:flex;flex-wrap:wrap;gap:4px 12px}
+.mtform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;align-items:end}.mtform label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.mtform .row{grid-column:1/-1}
+.mtnext{border-left:4px solid var(--amb);padding:4px 10px}.mtfs{margin:0}
 .swc{display:grid;gap:8px;border-top:2px solid var(--ink);padding-top:8px}
 .swfig{min-height:0;height:clamp(230px,52vw,320px)}.swfig canvas{width:100%;height:100%;display:block}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
@@ -306,6 +308,7 @@ tbody tr[data-c]{cursor:pointer}
   <section class="sec" id="sec-plan" aria-label="Trade plan">
   <h2 class="homeonly">Trade plan <span class="mut pgcoin" data-coin></span></h2>
   <div class="seg sidesel" id="sidesel" role="group" aria-label="Which side you trade"><span class="small mut">I mostly trade:</span><button type="button" data-side="both" aria-pressed="false">Both sides</button><button type="button" data-side="short" aria-pressed="false">Short</button><button type="button" data-side="long" aria-pressed="false">Long</button></div>
+  <div class="card" id="mytrade" aria-live="polite"></div>
   <div class="card" id="quick" aria-live="polite"></div>
   <div class="card" id="shortplan" aria-live="polite"><h3>Short plan</h3><p class="small mut">Loading…</p></div>
   <div class="card" id="longplan" aria-live="polite"><h3>Long plan</h3><p class="small mut">Loading…</p></div>
@@ -801,7 +804,7 @@ function render(){
   document.querySelectorAll('[data-coin]').forEach(el => el.textContent = '· ' + BASE(sym));
   const sk = !A.st.none && A.st.sig[0] ? A.st.sig[0].key : 'none';
   $('sig1h').innerHTML = `<b>1h signal: <span class="${READ[sk][1]}">${esc(READ[sk][0])}</span></b> <span class="mut">${esc(READ[sk][3])}</span>`;
-  tfTable(); renderQuick(); renderPlans(); renderMini(); renderBar(); draw();
+  tfTable(); renderTrade(); renderQuick(); renderPlans(); renderMini(); renderBar(); draw();
 }
 const BADGE = {Watching:'am', Confirmed:'up', Failed:'dn'};
 function card(s, title, cls){
@@ -1008,6 +1011,111 @@ function drawSwing(cv, x){
 new ResizeObserver(es => es.forEach(e => e.target.querySelectorAll('.swcv').forEach(c => drawSwing(c, c._sw)))).observe($('quick'));
 
 
+/* ---------- my open trade: a guide built from your own entry ---------- */
+let TRADES = store.get('sdl_trades', {}), mtTf = '1h';
+function tradeGuide(a, t){
+  const px = a.sc ? a.sc.px : +a.q.markPrice, L = t.side === 'long', dir = L ? 1 : -1, want = L ? 'up' : 'down';
+  const at1 = atr(a.c1, 14) || px*0.01, lv = [...new Set(levelsOf(a).map(p => +p.toPrecision(8)))];
+  const ahead = lv.filter(p => (p - px)*dir > at1*0.3).sort((x, y) => (x - y)*dir);
+  const behind = lv.filter(p => (px - p)*dir > at1*0.3).sort((x, y) => (y - x)*dir);
+  const tp1 = ahead[0] ?? px + dir*2*at1, tp2 = ahead[1] ?? tp1 + dir*2*at1, guard = behind[0] ?? px - dir*2*at1;
+  const sug = guard - dir*0.25*at1, stop = t.stop > 0 ? t.stop : sug, userStop = t.stop > 0;
+  const risk = (t.entry - stop)*dir, pnl = (px - t.entry)*dir, pnlPct = pnl/t.entry*100, R = risk > 0 ? pnl/risk : null;
+  const tfs = [['4h', a.st.none ? null : a.st.trend], ['1h', a.t1 && a.t1.dir], ['15m', a.t15 && a.t15.dir], ['5m', a.t5 && a.t5.dir]]
+    .map(([k, d]) => ({k, d, ok: !d ? null : d === want ? true : d === 'mixed' ? null : false}));
+  const ok = k => tfs.find(x => x.k === k).ok, agree = tfs.filter(x => x.ok === true).length;
+  const stopped = (px - stop)*dir <= 0;
+  /* what price most likely does next, from how the timeframes line up */
+  let move, path;
+  if (stopped){ move = `Price is past ${userStop ? 'your' : 'the suggested'} stop (${fd(stop)}). The plan says you're out; don't widen the stop.`; path = [px]; }
+  else if (ok('1h') === true && ok('15m') !== false){ move = `Most likely next: a push ${L ? 'up' : 'down'} toward ${fd(tp1)}, then ${fd(tp2)} if that breaks. The 1h${ok('15m') ? ' and 15m are' : ' is'} moving your way.`; path = [px, tp1, tp2]; }
+  else if (ok('4h') === true){ move = `Most likely next: a pullback toward ${fd(guard)} first. The 4h is still with you, so if that level holds, the move toward ${fd(tp1)} usually resumes.`; path = [px, guard, tp1]; }
+  else if (ok('4h') === false && ok('1h') === false){ move = `The 4h and 1h are both against this trade. Most likely next: a move toward ${fd(guard)}. If a 1h candle closes past it, get out.`; path = [px, guard, sug]; }
+  else { move = `Mixed signals: price will probably chop between ${fd(guard)} and ${fd(tp1)} until one side breaks.`; path = [px, tp1, guard]; }
+  /* what to do with the stop */
+  let todo;
+  if (stopped) todo = 'Close the trade.';
+  else if (pnl > 0 && (sug - t.entry)*dir > 0 && (sug - stop)*dir > 0) todo = `Trail your stop to ${fd(sug)}, just past the last swing at ${fd(guard)}. That locks in profit.`;
+  else if (R != null && R >= 1 && (stop - t.entry)*dir < 0) todo = `You're up ${R.toFixed(1)}R. Move your stop to your entry (${fd(t.entry)}) so this can't turn into a loss, and take half off at ${fd(tp1)}.`;
+  else if (!userStop) todo = `Set a stop. The structure says ${fd(sug)}, just past the swing at ${fd(guard)}${(sug - t.entry)*dir > 0 ? ', which is past your entry, so it locks in profit' : ''}. Exit if a 1h candle closes past it.`;
+  else if ((stop - sug)*dir < 0) todo = `Your stop (${fd(stop)}) is further away than the structure needs (${fd(sug)}). You could tighten it.`;
+  else todo = `Keep your stop at ${fd(stop)}. Take half off at ${fd(tp1)} and let the rest run to ${fd(tp2)}.`;
+  const state = stopped ? ['STOPPED OUT','dn'] : pnl > 0 ? ['IN PROFIT','up'] : pnl < 0 ? ['UNDER WATER','dn'] : ['AT ENTRY','am'];
+  return {px, L, dir, tp1, tp2, guard, sug, stop, userStop, pnl, pnlPct, R, tfs, agree, move, todo, path, state, usd: t.size > 0 ? pnl*t.size : null};
+}
+function renderTrade(){
+  const box = $('mytrade'); if (!A) return; const sym = A.sym, t = TRADES[sym];
+  const form = `<form class="mtform" id="mtForm" autocomplete="off">
+      <label>Side<select id="mt_side"><option value="long"${t && t.side === 'long' ? ' selected' : ''}>Long</option><option value="short"${t && t.side === 'short' ? ' selected' : ''}>Short</option></select></label>
+      <label>Entry price<input id="mt_entry" type="number" step="any" inputmode="decimal" required value="${t ? t.entry : ''}" placeholder="${fp(A.sc ? A.sc.px : +A.q.markPrice)}"></label>
+      <label>Stop (optional)<input id="mt_stop" type="number" step="any" inputmode="decimal" value="${t && t.stop ? t.stop : ''}"></label>
+      <label>Size in ${esc(BASE(sym))} (optional)<input id="mt_size" type="number" step="any" inputmode="decimal" value="${t && t.size ? t.size : ''}"></label>
+      <div class="row"><button type="submit" class="pri">${t ? 'Update' : 'Show my guide'}</button>${t ? '<button type="button" class="sm" id="mtClear">Close trade</button>' : ''}</div></form>`;
+  const head = `<div class="head"><h3>My open trade <span class="mut pgcoin">· ${esc(BASE(sym))}</span></h3>${t ? '' : '<span class="small mut">already in a trade?</span>'}</div>`;
+  if (!t){ box.innerHTML = head + '<p class="small" style="margin:0">Enter the trade you\'re already in. The guide charts it from your entry and shows the next likely moves, targets and where to put your stop.</p>' + form; return; }
+  const G = tradeGuide(A, t), sg = G.pnl >= 0 ? '+' : '−';
+  box.innerHTML = head + `
+    <div class="head"><b class="${G.L ? 'up' : 'dn'}">${G.L ? 'Long' : 'Short'} from ${fd(t.entry)}</b><span class="tag ${G.state[1]}">${G.state[0]}</span></div>
+    <div class="kv"><div><span class="lab">Price now</span><span class="big">${fd(G.px)}</span></div>
+    <div><span class="lab">Profit / loss</span><span class="big ${G.pnl >= 0 ? 'up' : 'dn'}">${sg}${Math.abs(G.pnlPct).toFixed(2)}%${G.usd != null ? ` · ${money(G.usd)}` : ''}${G.R != null ? ` · ${G.R >= 0 ? '+' : '−'}${Math.abs(G.R).toFixed(1)}R` : ''}</span></div></div>
+    <div class="tfchk small">${G.tfs.map(x => `<span class="${x.ok === true ? 'up' : x.ok === false ? 'dn' : 'mut'}"><b>${x.ok === true ? '✓' : x.ok === false ? '✗' : '○'}</b> ${x.k} ${x.d === 'up' ? 'up' : x.d === 'down' ? 'down' : x.d === 'mixed' ? 'flat' : '—'}</span>`).join('')}<span class="mut">${G.agree} of 4 timeframes with your trade</span></div>
+    <div class="tfs mtfs" role="group" aria-label="Guide chart timeframe">${['4h','1h','15m'].map(k => `<button type="button" data-mtf="${k}" aria-pressed="${k === mtTf}">${k}</button>`).join('')}</div>
+    <div class="fig swfig"><canvas id="mtcv" role="img" aria-label="Your ${G.L ? 'long' : 'short'} from ${fp(t.entry)}: stop ${fp(G.stop)}, targets ${fp(G.tp1)} and ${fp(G.tp2)}, with the predicted path"></canvas></div>
+    <div class="mtnext"><b>Next move</b><p class="small" style="margin:2px 0 0">${esc(G.move)}</p></div>
+    <div class="mtnext"><b>What to do</b><p class="small" style="margin:2px 0 0">${esc(G.todo)}</p></div>
+    <div class="kv">
+    <div><span class="lab">Take profit 1 (next level)</span><span class="big up">${fd(G.tp1)}</span></div>
+    <div><span class="lab">Take profit 2</span><span class="big up">${fd(G.tp2)}</span></div>
+    <div><span class="lab">${G.userStop ? 'Your stop' : 'Suggested stop'}</span><span class="big dn">${fd(G.stop)}</span></div>
+    <div><span class="lab">Level that must hold</span><span class="num">${fd(G.guard)}</span></div></div>
+    <details><summary>How this guide works</summary><p class="small" style="margin:6px 0">Targets are the next swing levels past the price now (4h and 1h swings); the level that must hold is the nearest swing behind price, and the suggested stop sits a quarter of an average 1h candle past it. The next-move line reads the 4h, 1h, 15m and 5m trends: when the faster charts move your way it expects a push to the next level; when only the 4h agrees it expects a pullback first. The dotted arrow on the chart draws that path. It refreshes with the app every 2 minutes. Practice guidance from your rules, not advice.</p></details>
+    <details><summary>Edit or close this trade</summary>${form}</details>`;
+  drawTrade($('mtcv'), G, t);
+}
+function drawTrade(cv, G, t){
+  if (!cv) return; cv._g = [G, t];
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1; if (!W || !H) return; cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const ink = col('--ink'), mut = col('--mut'), grn = col('--grn'), red = '#e4002b', amb = col('--amb') || '#b8860b', line = col('--line'), bg = col('--bg') || '#fff';
+  const src = mtTf === '4h' ? A.c4 : mtTf === '15m' ? A.c15 : A.c1, small = W < 420, bars = src.slice(small ? -40 : -64), n = bars.length;
+  const out = G.state[0] === 'STOPPED OUT', lv = [{p:t.entry, c:ink, d:[4,4], tag:'My entry'}, {p:G.stop, c:red, d:[], tag: G.userStop ? 'My stop' : 'Stop (suggested)'}];
+  if (!out) lv.push({p:G.tp2, c:grn, d:[7,4], tag:'TP2'}, {p:G.tp1, c:grn, d:[7,4], tag:'TP1'});
+  let lo = Math.min(...bars.map(b => b.l), ...lv.map(l => l.p)), hi = Math.max(...bars.map(b => b.h), ...lv.map(l => l.p)); const pad = (hi - lo)*0.06 || 1; lo -= pad; hi += pad;
+  if (!out && Math.abs(G.guard - G.stop) > (hi - lo)*0.05) lv.push({p:G.guard, c:amb, d:[2,3], tag:'Must hold'});
+  lv.sort((p, q) => q.p - p.p);
+  g.font = '700 ' + (small ? '11px' : '12px') + ' Archivo, sans-serif';
+  const axisW = Math.ceil(Math.max(g.measureText(fp(hi)).width, g.measureText(fp(lo)).width)) + 12, top = 6, ph = H - 26, pw = W - axisW;
+  const fut = Math.max(pw*0.22, 60), bw = (pw - fut)/n, y = p => top + (hi - p)/(hi - lo)*ph;
+  g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(pw + .5, 0); g.lineTo(pw + .5, H - 18); g.stroke();
+  /* shade from entry to price now: green if winning, red if losing */
+  g.globalAlpha = .13; g.fillStyle = G.pnl >= 0 ? grn : red; g.fillRect(0, Math.min(y(t.entry), y(G.px)), pw - fut, Math.abs(y(G.px) - y(t.entry))); g.globalAlpha = 1;
+  bars.forEach((b, i) => { const cx = i*bw + bw/2, up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? grn : red; g.globalAlpha = b.closed ? 1 : .45;
+    g.beginPath(); g.moveTo(cx, y(b.h)); g.lineTo(cx, y(b.l)); g.stroke(); g.fillRect(cx - bw*.35, y(Math.max(b.o, b.c)), bw*.7, Math.max(1, Math.abs(y(b.o) - y(b.c)))); g.globalAlpha = 1;
+    if (i % 12 === 4){ g.fillStyle = mut; g.textAlign = 'center'; g.font = (small ? '10px' : '11px') + ' Archivo, sans-serif'; g.fillText(mtTf === '4h' ? fmtD.format(b.t) : fmtT.format(b.t), cx, H - 6); } });
+  g.textBaseline = 'middle'; const used = [], usedL = [];
+  lv.forEach(l => { const yy = y(l.p); g.strokeStyle = l.c; g.lineWidth = 2; g.setLineDash(l.d); g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke(); g.setLineDash([]);
+    let ty = yy; while (used.some(u => Math.abs(u - ty) < 17)) ty += 17; used.push(ty);
+    g.font = '700 ' + (small ? '11px' : '12px') + ' Archivo, sans-serif'; g.fillStyle = l.c; g.fillRect(pw + 1, ty - 8, axisW - 1, 16); g.fillStyle = l.c === ink ? bg : '#fff'; g.textAlign = 'left'; g.fillText(fp(l.p), pw + 5, ty);
+    let ly = yy - 9; while (usedL.some(u => Math.abs(u - ly) < 15)) ly += 15; usedL.push(ly);
+    const tw = g.measureText(l.tag).width + 8; g.fillStyle = bg; g.globalAlpha = .9; g.fillRect(4, ly - 7, tw, 14); g.globalAlpha = 1; g.fillStyle = l.c; g.fillText(l.tag, 8, ly); });
+  /* predicted path into the empty space on the right */
+  if (G.path.length > 1){ const x0 = pw - fut, step = (fut - 10)/(G.path.length - 1);
+    g.strokeStyle = amb; g.lineWidth = 2.5; g.setLineDash([5,4]); g.beginPath();
+    G.path.forEach((p, i) => { const xx = x0 + i*step, yy = y(p); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }); g.stroke(); g.setLineDash([]);
+    const n2 = G.path.length, xa = x0 + (n2 - 1)*step, ya = y(G.path[n2-1]), xb = x0 + (n2 - 2)*step, yb = y(G.path[n2-2]), ang = Math.atan2(ya - yb, xa - xb);
+    g.fillStyle = amb; g.beginPath(); g.moveTo(xa, ya); g.lineTo(xa - 10*Math.cos(ang - .45), ya - 10*Math.sin(ang - .45)); g.lineTo(xa - 10*Math.cos(ang + .45), ya - 10*Math.sin(ang + .45)); g.closePath(); g.fill();
+    g.font = '700 10px Archivo, sans-serif'; g.textAlign = 'center'; g.fillText('NEXT?', x0 + fut/2, top + 8); }
+  g.textBaseline = 'alphabetic';
+}
+$('mytrade').addEventListener('submit', e => { e.preventDefault(); if (!A) return;
+  const v = id => +$(id).value, entry = v('mt_entry'); if (!(entry > 0)) return;
+  TRADES[A.sym] = {side: $('mt_side').value, entry, stop: v('mt_stop') > 0 ? v('mt_stop') : null, size: v('mt_size') > 0 ? v('mt_size') : null, at: Date.now()};
+  store.set('sdl_trades', TRADES); renderTrade(); });
+$('mytrade').addEventListener('click', e => {
+  if (e.target.id === 'mtClear'){ delete TRADES[A.sym]; store.set('sdl_trades', TRADES); renderTrade(); toast('Trade closed in the guide. Nothing was sent to any exchange.'); return; }
+  const b = e.target.closest('[data-mtf]'); if (b){ mtTf = b.dataset.mtf; renderTrade(); } });
+new ResizeObserver(() => { const c = $('mtcv'); if (c && c._g) drawTrade(c, ...c._g); }).observe($('mytrade'));
+
 /* ---------- trade plans (short and long) ---------- */
 let SIDE = store.get('sdl_side', 'both'); if (!['both','short','long'].includes(SIDE)) SIDE = 'both';
 function syncSide(){ [...$('sidesel').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.side === SIDE)); $('shortplan').style.display = SIDE === 'both' ? '' : 'none'; $('longplan').style.display = SIDE === 'both' ? '' : 'none'; }
@@ -1134,7 +1242,7 @@ new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', 
 
 
 /* ---------- bottom bar, full chart, settings ---------- */
-const SECTIONS = [['sec-chart','Chart with levels'],['sec-key','Key data points'],['sec-setup','Buy / Wait / Sell'],['sec-flow','Buyers vs sellers'],['quick','4-hour swing trade, on Trade plan'],['sec-calc','Profit and loss calculator, on Trade plan']];
+const SECTIONS = [['sec-chart','Chart with levels'],['sec-key','Key data points'],['sec-setup','Buy / Wait / Sell'],['sec-flow','Buyers vs sellers'],['mytrade','My open trade guide, on Trade plan'],['quick','4-hour swing trade, on Trade plan'],['sec-calc','Profit and loss calculator, on Trade plan']];
 let HIDE = store.get('sdl_hide', []), TVX = store.get('sdl_tvx', 'BYDFI'), tvFor = null;
 function applyHidden(){
   SECTIONS.forEach(([id]) => { const el = $(id); if (el) el.hidden = HIDE.includes(id); });
