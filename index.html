@@ -69,6 +69,9 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .kv>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;padding:4px 0;border-bottom:1px solid var(--line)}
 .kv .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .kv .lab{color:var(--mut);font-size:13px}
+.tfchk{display:flex;flex-wrap:wrap;gap:4px 12px}
+.swc{display:grid;gap:8px;border-top:2px solid var(--ink);padding-top:8px}
+.swfig{min-height:0;height:clamp(230px,52vw,320px)}.swfig canvas{width:100%;height:100%;display:block}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
 .kv .wrapv{white-space:normal;text-align:right}
 .flow{margin-top:10px;display:grid;gap:8px;max-width:520px}
@@ -303,9 +306,9 @@ tbody tr[data-c]{cursor:pointer}
   <section class="sec" id="sec-plan" aria-label="Trade plan">
   <h2 class="homeonly">Trade plan <span class="mut pgcoin" data-coin></span></h2>
   <div class="seg sidesel" id="sidesel" role="group" aria-label="Which side you trade"><span class="small mut">I mostly trade:</span><button type="button" data-side="both" aria-pressed="false">Both sides</button><button type="button" data-side="short" aria-pressed="false">Short</button><button type="button" data-side="long" aria-pressed="false">Long</button></div>
+  <div class="card" id="quick" aria-live="polite"></div>
   <div class="card" id="shortplan" aria-live="polite"><h3>Short plan</h3><p class="small mut">Loading…</p></div>
   <div class="card" id="longplan" aria-live="polite"><h3>Long plan</h3><p class="small mut">Loading…</p></div>
-  <div class="card" id="quick" aria-live="polite"></div>
 </section>
 
   <section class="band" id="sec-calc" aria-labelledby="h-plan">
@@ -828,7 +831,7 @@ function tfTable(){
   const MEAN = {up:'higher highs and higher lows', down:'lower highs and lower lows', mixed:'the swings don\'t line up'};
   const FOR = {short:{up:'bad for shorts: you would be fighting the move', down:'good for shorts: you are trading with the move', mixed:'no edge for shorts yet'},
                long:{up:'good for longs: you are trading with the move', down:'bad for longs: you would be fighting the move', mixed:'no edge for longs yet'}};
-  const ROLE = {'4h':'The big picture.', '1h':'Where setups form.', '15m':'Times the entry.', '5m':'Times quick trades.'};
+  const ROLE = {'4h':'The big picture.', '1h':'Where setups form.', '15m':'Times the entry.', '5m':'Fine-tunes the entry.'};
   const lastLine = (all, ms, lab) => { const cs = (all || []).filter(c => c.closed), l = cs[cs.length-1]; if (!l || !sc) return '';
     const rv = rvol(all, 20), r = rv[all.indexOf(l)], up = l.c >= l.o;
     const pos = l.c > sc.bull.trig ? `above resistance ${fd(sc.bull.trig)}` : l.c < sc.bear.trig ? `below support ${fd(sc.bear.trig)}` : `between support ${fd(sc.bear.trig)} and resistance ${fd(sc.bull.trig)}`;
@@ -874,51 +877,140 @@ async function events(){
 }
 
 
-/* ---------- quick trade (5-minute) ---------- */
+/* ---------- 4-hour swing trade (trend pullback to the golden-pocket zone) ---------- */
 function atr(all, n){ const c = all.filter(x => x.closed); if (c.length < n + 1) return null; let s = 0; for (let i = c.length - n; i < c.length; i++){ const p = c[i-1].c, b = c[i]; s += Math.max(b.h - b.l, Math.abs(b.h - p), Math.abs(b.l - p)); } return s/n; }
-function quick(a){
-  if (!a.c5) return null; const c5 = a.c5.filter(c => c.closed); if (c5.length < 30 || !a.sc) return null;
-  const px = a.sc.px, at = atr(a.c5, 14), win = c5.slice(-12), lv = levelsOf(a), ov = overall(a).label, t5 = a.t5, t15 = a.t15;
-  let lean = null, why;
-  if (ov === 'BUY'){ lean = 'long'; why = 'The main status is bullish.'; }
-  else if (ov === 'SELL'){ lean = 'short'; why = 'The main status is bearish.'; }
-  else if (t5 && t15 && t5.dir === t15.dir && t5.dir !== 'mixed'){ lean = t5.dir === 'up' ? 'long' : 'short'; why = `The 5m and 15m swings both point ${t5.dir}, but the bigger picture says WAIT, so treat it as a smaller, riskier trade.`; }
-  else why = `The 5m swings are ${t5 ? t5.dir : 'unclear'} and the 15m swings are ${t15 ? t15.dir : 'unclear'}. They don't agree, so there's no quick-trade edge right now.`;
-  const mk = side => { const dir = side === 'long' ? 1 : -1;
-    const sw = side === 'long' ? Math.min(...win.map(c => c.l)) : Math.max(...win.map(c => c.h));
-    let stop = sw - dir*0.25*at; if ((px - stop)*dir < at) stop = px - dir*at;
-    const d = (px - stop)*dir, tp1 = px + dir*d, tp2 = px + dir*2*d;
-    const block = lv.filter(p => dir > 0 ? (p > px + 0.25*d && p < tp2) : (p < px - 0.25*d && p > tp2)).sort((x,y) => (x - y)*dir)[0];
-    const risk = +$('p_risk').value || 8, fee = (+$('p_fee').value || 0.06)/100, slip = (+$('p_slip').value || 0.02)/100;
-    const qty = risk/d, cost = qty*px*(fee + slip)*2;
-    return {side, stop, d, tp1, tp2, block, qty, loss: risk + cost, both: 1.5*risk - cost}; };
-  return {px, at, lean, why, long: mk('long'), short: mk('short')};
+/* Worked out as a long. A short runs the same rules on the price chart flipped upside down, then flips the prices back. */
+function swingLong(cs, px, k, sg){
+  const F = v => fp(sg*v);
+  const C = cs.filter(c => c.closed); if (C.length < 30) return null;
+  const at = atr(cs, 14) || px*0.01, sw = swings(cs, k, H4), hs = sw.filter(x => x.type === 'H'), ls = sw.filter(x => x.type === 'L');
+  if (hs.length < 2 || ls.length < 2) return null;
+  const [h0, H] = hs.slice(-2), [l0, l1] = ls.slice(-2), lastC = C[C.length-1].c;
+  const trend = H.p > h0.p && l1.p > l0.p ? 'with' : H.p < h0.p && l1.p < l0.p ? 'against' : 'range';
+  const lv = sw.map(x => x.p), x = {trend, at, H:H.p, L:l1.p, marks:[h0, H, l0, l1]};
+  if (trend === 'with'){
+    /* the move that made the last high, and the pullback zone 50% to 61.8% of it */
+    const L = ls.filter(s => s.t < H.t).pop() || l1, rng = H.p - L.p;
+    const z50 = H.p - 0.5*rng, z62 = H.p - 0.618*rng, conf = lv.filter(p => p <= z50 && p >= z62 && p !== H.p && p !== L.p)[0];
+    x.pattern = 'Trend pullback'; x.L = L.p; x.zone = [z62, z50]; x.entry = conf != null ? conf : z62;
+    x.stop = L.p - 0.25*at; x.tp1 = H.p; x.tp2 = H.p + 0.618*rng;
+    x.how = `The 4h trend makes higher highs and higher lows. The plan buys the pullback into the 50–61.8% zone of the last up-move (${F(L.p)} → ${F(H.p)})${conf != null ? ', at the old swing level inside that zone' : ''}, with the stop under the swing low that started the move.`;
+    x.state = px < L.p ? ['SETUP BROKEN','dn','Price is below the swing low, so the uptrend is in question. Stand aside until a new higher low forms.']
+      : px <= z50 ? ['IN THE ZONE','up','Price is in the entry zone. Enter when a 4h candle closes green (back up) inside or above the zone.']
+      : px > H.p ? ['TREND RUNNING','am','Price made a new high. Don\'t chase it: wait for the next pullback, and the zone will move up with it.']
+      : ['WAIT FOR PULLBACK','am',`Price is ${((px - z50)/px*100).toFixed(1)}% above the zone. Let it come to you.`];
+  } else if (trend === 'against'){
+    /* only after the downtrend breaks: a 4h close above the last lower high, then buy the retest */
+    const brk = H.p, broke = lastC > brk;
+    x.pattern = 'Break and retest'; x.entry = brk; x.stop = brk - 1.5*at;
+    const d = x.entry - x.stop, nx = lv.filter(p => p > brk + d).sort((a, b) => a - b)[0];
+    x.tp1 = nx != null && nx < brk + 3*d ? nx : brk + 2*d; x.tp2 = Math.max(x.tp1 + d, brk + 3*d);
+    x.how = `The 4h trend is going the other way (lower highs and lower lows), so there is no trend to join yet. The plan waits for a 4h close above the last lower high (${F(brk)}), then enters on the retest of that level. The stop is 1.5 average 4h candles (${fp(1.5*at)}) past it.`;
+    x.state = broke ? ['BROKE, WAIT FOR RETEST','up',`A 4h candle closed past ${F(brk)}. Enter on the pullback to it.`] : ['WAIT FOR THE BREAK','am',`No 4h close past ${F(brk)} yet. Price is ${(Math.abs(brk - px)/px*100).toFixed(1)}% away.`];
+  } else {
+    /* sideways: trade from the edge of the range back to the other edge */
+    const lo = Math.min(l1.p, l0.p), hi = Math.max(H.p, h0.p), rng = hi - lo;
+    x.pattern = 'Range edge'; x.entry = lo + 0.1*rng; x.stop = lo - 0.5*at; x.tp1 = lo + 0.5*rng; x.tp2 = hi - 0.05*rng; x.zone = [lo, lo + 0.2*rng];
+    x.how = `The 4h swings don't line up, so price is ranging between ${F(lo)} and ${F(hi)}. The plan enters near the edge of the range, with the stop just outside it, takes half at the middle and the rest near the far edge.`;
+    x.state = px < lo ? ['RANGE BROKEN','dn','Price left the range. Wait for a new structure.'] : px <= lo + 0.2*rng ? ['IN THE ZONE','up','Price is at the edge of the range. Enter when a 4h candle closes back toward the middle.'] : ['WAIT','am',`Price is ${((px - (lo + 0.2*rng))/px*100).toFixed(1)}% from the entry zone.`];
+  }
+  x.d = x.entry - x.stop; x.rr1 = (x.tp1 - x.entry)/x.d; x.rr2 = (x.tp2 - x.entry)/x.d;
+  return x;
+}
+function swingPlan(a, side){
+  if (!a.c4 || !a.sc) return null; const px = a.sc.px, L = side === 'long';
+  const x = swingLong(L ? a.c4 : neg(a.c4), L ? px : -px, P.k, L ? 1 : -1); if (!x) return null;
+  if (!L){ ['entry','stop','tp1','tp2','H','L'].forEach(k => x[k] = -x[k]); if (x.zone) x.zone = x.zone.map(p => -p).sort((p, q) => p - q);
+    x.marks = x.marks.map(m => ({...m, type: m.type === 'H' ? 'L' : 'H', p: -m.p}));
+    x.how = x.how.replace(/higher highs and higher lows/g, 'lower highs and lower lows@').replace(/lower highs and lower lows(?!@)/g, 'higher highs and higher lows').replace(/@/g, '')
+      .replace('buys the pullback', 'shorts the rally').replace('up-move', 'down-move').replace('stop under the swing low', 'stop over the swing high')
+      .replace('last lower high', 'last higher low').replace('4h close above', '4h close below'); 
+    x.state = x.state.slice(); x.state[2] = x.state[2].replace('below the swing low', 'above the swing high').replace('uptrend', 'downtrend').replace('closes green (back up)', 'closes red (back down)').replace('a new higher low', 'a new lower high').replace('new high', 'new low').replace('move up with it', 'move down with it').replace('above the zone', 'below the zone'); }
+  x.side = side; x.zone = x.zone && x.zone.sort((p, q) => p - q);
+  /* 1h, 15m and 5m: the 4h sets the trade, the faster charts say when to pull the trigger */
+  const want = L ? 'up' : 'down', dirOf = t => t ? t.dir : null;
+  x.ltf = [['1h', a.t1], ['15m', a.t15], ['5m', a.t5]].map(([k, t]) => ({k, dir: dirOf(t), ok: !t ? null : t.dir === want ? true : t.dir === 'mixed' ? null : false}));
+  const s15 = a.c15 ? swings(a.c15, 2, M15).filter(s => s.type === (L ? 'H' : 'L')) : [], last15 = s15[s15.length-1];
+  const c5 = (a.c5 || []).filter(c => c.closed), l5 = c5[c5.length-1];
+  const inBand = p => p > Math.min(x.stop, x.tp1) && p < Math.max(x.stop, x.tp1);
+  if (last15 && inBand(last15.p)){ x.trig = last15.p; x.fired = !!l5 && (L ? l5.c > x.trig : l5.c < x.trig); }
+  const okN = x.ltf.filter(t => t.ok === true).length, bad15 = x.ltf[1].ok === false;
+  if (['IN THE ZONE', 'BROKE, WAIT FOR RETEST'].includes(x.state[0])){
+    if (x.fired && !bad15){
+      x.state = ['ENTER NOW', 'up', `Price is in the zone and a 5m candle just closed ${L ? 'above' : 'below'} the last 15m swing ${L ? 'high' : 'low'} (${fp(x.trig)}). ${okN} of 3 faster charts agree.`];
+      x.entry = px; x.d = Math.abs(x.entry - x.stop); x.rr1 = Math.abs(x.tp1 - x.entry)/x.d; x.rr2 = Math.abs(x.tp2 - x.entry)/x.d;
+    } else x.state = ['IN ZONE · WAIT FOR 15M/5M TURN', 'am', x.trig != null ? `Price is in the zone, but the faster charts haven't turned yet. Enter when a 5m candle closes ${L ? 'above' : 'below'} ${fp(x.trig)} (the last 15m swing ${L ? 'high' : 'low'}).` : 'Price is in the zone. Wait for the 15m and 5m to turn your way.'];
+  }
+  x.mtf = okN === 3 ? `All three faster charts point ${want}, in step with this trade.` : okN === 0 ? `None of the faster charts point ${want} yet, so the trade isn't ready.` : `${okN} of 3 faster charts point ${want}.`;
+  return x;
+}
+const SWLAB = {'Trend pullback':'TREND PULLBACK', 'Break and retest':'BREAK + RETEST', 'Range edge':'RANGE TRADE'};
+function swingCol(x){
+  const L = x.side === 'long', sym = BASE(A.sym);
+  const tTag = x.trend === 'with' ? `<span class="tag up">WITH THE 4H ${L ? 'UP' : 'DOWN'}TREND</span>` : x.trend === 'against' ? `<span class="tag dn">AGAINST THE 4H TREND</span>` : '<span class="tag am">4H RANGE</span>';
+  return `<div class="swc" data-sw="${x.side}">
+    <div class="head"><b class="${L ? 'up' : 'dn'}">${L ? 'Long' : 'Short'} · ${SWLAB[x.pattern]}</b><span class="tag ${x.state[1]}">${x.state[0]}</span></div>
+    <div class="small">${tTag} <span class="mut">${esc(x.state[2])}</span></div>
+    <div class="tfchk small" aria-label="Timeframe check">${x.ltf.map(t => `<span class="${t.ok === true ? 'up' : t.ok === false ? 'dn' : 'mut'}"><b>${t.ok === true ? '✓' : t.ok === false ? '✗' : '○'}</b> ${t.k} ${t.dir === 'up' ? 'up' : t.dir === 'down' ? 'down' : t.dir === 'mixed' ? 'flat' : '—'}</span>`).join('')}<span class="mut">${esc(x.mtf)}</span></div>
+    <div class="fig swfig"><canvas class="swcv" data-side="${x.side}" role="img" aria-label="${L ? 'Long' : 'Short'} trade on the 4-hour chart: entry ${fp(x.entry)}, stop loss ${fp(x.stop)}, take profit 1 ${fp(x.tp1)}, take profit 2 ${fp(x.tp2)}"></canvas></div>
+    <div class="kv"><div><span class="lab">Enter near</span><span class="big">${fd(x.entry)}</span></div>
+    ${x.zone ? `<div><span class="lab">Entry zone</span><span class="num">${fd(x.zone[0])} – ${fd(x.zone[1])}</span></div>` : ''}
+    ${x.trig != null ? `<div><span class="lab">Entry trigger (15m / 5m)</span><span class="wrapv">5m close ${L ? 'above' : 'below'} <b>${fd(x.trig)}</b>${x.state[0] === 'ENTER NOW' ? ' <span class="up">✓ happened</span>' : ''}</span></div>` : ''}
+    <div><span class="lab">Stop loss</span><span class="big dn">${fd(x.stop)}</span></div>
+    <div><span class="lab">Take profit 1 (close half)</span><span class="big up">${fd(x.tp1)}</span></div>
+    <div><span class="lab">Take profit 2 (rest)</span><span class="big up">${fd(x.tp2)}</span></div>
+    <div><span class="lab">Reward to risk</span><span class="wrapv">${x.rr1.toFixed(1)}:1 at TP1 · ${x.rr2.toFixed(1)}:1 at TP2</span></div></div>
+    ${x.rr2 < 2 ? '<div class="flag"><b>Under 2:1 to TP2.</b> Your rule needs 2:1, so skip it or wait for a better entry.</div>' : ''}
+    <div class="row"><button type="button" class="sm" data-qk="${x.side}">Use in calculator</button></div>
+    <details><summary>Why these prices</summary><p class="small" style="margin:6px 0">${esc(x.how)} The 1h, 15m and 5m don't move these prices: they time the entry. Once price is in the zone, wait for a 5m candle to close past the last 15m swing ${L ? 'high' : 'low'}, which shows the faster charts have turned your way. Take profit 1 is the last swing ${x.trend === 'range' ? 'midpoint' : L ? 'high' : 'low'}: close half there and move your stop to entry. Take profit 2 lets the rest run${x.pattern === 'Trend pullback' ? ' to the 1.618 extension of the move' : ''}. ${esc(sym)} 4h candles; practice numbers from your rules, not advice.</p></details>
+  </div>`;
 }
 function renderQuick(){
-  const box = $('quick'); if (!A) return; const Q = quick(A);
-  if (!Q){ box.innerHTML = '<h3>Quick trade (5-minute)</h3><p class="small mut">Not enough 5-minute candles yet.</p>'; return; }
-  const sym = BASE(A.sym), badge = Q.lean === 'long' ? '<span class="tag up">LEANS LONG</span>' : Q.lean === 'short' ? '<span class="tag dn">LEANS SHORT</span>' : '<span class="tag am">NO EDGE · WAIT</span>';
-  const col = x => { const on = Q.lean === x.side, L = x.side === 'long';
-    return `<div style="border-top:2px solid ${on ? 'var(--ink)' : 'var(--line)'};padding-top:6px;${on || !Q.lean || SIDE !== 'both' ? '' : 'opacity:.55'}">
-      <b class="${L ? 'up' : 'dn'}">${L ? 'Quick long' : 'Quick short'}</b>${on ? ' <span class="small">(matches the lean)</span>' : ''}
-      <div class="kv"><div><span class="lab">Enter near</span><span class="big">${fd(Q.px)}</span></div>
-      <div><span class="lab">Stop loss</span><span class="big dn">${fd(x.stop)}</span></div>
-      <div><span class="lab">Take profit 1 (close half)</span><span class="big up">${fd(x.tp1)}</span></div>
-      <div><span class="lab">Take profit 2 (rest)</span><span class="big up">${fd(x.tp2)}</span></div>
-      </div>
-      ${x.block != null ? `<div class="flag"><b>Level in the way at ${fd(x.block)}</b> before take profit 2. Take profit there, or skip this one.</div>` : ''}
-      <div class="row" style="margin-top:6px"><button type="button" class="sm" data-qk="${x.side}">Use in calculator</button></div></div>`; };
-  box.innerHTML = `<div class="head"><h3>Quick trade (5-minute)</h3>${badge}</div>
-    <p class="small" style="margin:0">${esc(Q.why)}</p>
-    <div class="qgrid">${SIDE === 'short' ? col(Q.short) : SIDE === 'long' ? col(Q.long) : col(Q.short) + col(Q.long)}</div>
-    <details><summary>How these prices are set</summary><p class="small" style="margin:6px 0">Stop loss: just past the lowest low (long) or highest high (short) of the last 12 five-minute candles, and never closer than one average 5m candle range (${fd(Q.at)}), so normal wiggles don't stop you out. Take profit 1 is the same distance as the stop (1:1): close half there and move your stop to entry. Take profit 2 is twice the stop distance (2:1). If neither is hit within about 12 candles (1 hour), close it: quick trades that stall usually fail. Practice numbers from your rules, not advice.</p></details>`;
+  const box = $('quick'); if (!A) return;
+  const sides = SIDE === 'both' ? ['short','long'] : [SIDE], plans = sides.map(s => swingPlan(A, s)).filter(Boolean);
+  const head = `<div class="head"><h3>4-hour swing trade</h3><span class="small mut">${SIDE === 'both' ? 'both sides' : SIDE + 's only'}</span></div>`;
+  if (!plans.length){ box.innerHTML = head + '<p class="small mut">Not enough 4-hour swings yet to build a trade.</p>'; return; }
+  box.innerHTML = head + `<p class="small" style="margin:0">Built from the 4-hour trend and its swing highs and lows. With the trend it buys or sells the pullback into the 50–61.8% zone (the "golden pocket"). Against the trend it waits for the break and retest. The 1h, 15m and 5m charts time the entry.</p>
+    <div class="qgrid">${plans.map(swingCol).join('')}</div>`;
+  box.querySelectorAll('.swcv').forEach(c => drawSwing(c, plans.find(p => p.side === c.dataset.side)));
 }
-$('quick').addEventListener('click', e => { const b = e.target.closest('[data-qk]'); if (!b || !A) return; const Q = quick(A), x = Q[b.dataset.qk]; setPlan({side:x.side, entry:Q.px, stop:x.stop, tgt:x.tp2}); plan(false); jump('sec-calc'); });
+$('quick').addEventListener('click', e => { const b = e.target.closest('[data-qk]'); if (!b || !A) return; const x = swingPlan(A, b.dataset.qk); if (!x) return; setPlan({side:x.side, entry:x.entry, stop:x.stop, tgt:x.tp2}); plan(false); jump('sec-calc'); });
+function drawSwing(cv, x){
+  if (!cv || !x) return; cv._sw = x;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1; if (!W || !H) return; cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const ink = col('--ink'), mut = col('--mut'), grn = col('--grn'), red = '#e4002b', line = col('--line'), bg = col('--bg') || '#fff';
+  const small = W < 420, bars = A.c4.slice(small ? -40 : -60), n = bars.length;
+  const lv = [{p:x.tp2, c:grn, d:[7,4], tag:'TP2'}, {p:x.tp1, c:grn, d:[7,4], tag:'TP1'}, {p:x.entry, c:ink, d:[4,4], tag:'Entry'}, {p:x.stop, c:red, d:[], tag:'Stop'}];
+  if (x.trig != null && Math.abs(x.trig - x.entry) > Math.abs(x.entry - x.stop)*0.08) lv.push({p:x.trig, c:col('--amb') || '#b8860b', d:[2,3], tag:'15m trigger'});
+  let lo = Math.min(...bars.map(b => b.l), ...lv.map(l => l.p)), hi = Math.max(...bars.map(b => b.h), ...lv.map(l => l.p)); const pad = (hi - lo)*0.06 || 1; lo -= pad; hi += pad;
+  g.font = '700 ' + (small ? '11px' : '12px') + ' Archivo, sans-serif';
+  const axisW = Math.ceil(Math.max(g.measureText(fp(hi)).width, g.measureText(fp(lo)).width)) + 12, top = 6, ph = H - 26, pw = W - axisW, bw = pw/n;
+  const y = p => top + (hi - p)/(hi - lo)*ph;
+  if (x.zone){ g.fillStyle = x.side === 'long' ? grn : red; g.globalAlpha = .12; g.fillRect(0, y(x.zone[1]), pw, Math.max(2, y(x.zone[0]) - y(x.zone[1]))); g.globalAlpha = 1; }
+  /* reward and risk boxes from the last candle forward */
+  const bx = pw - Math.max(bw*8, 40); g.globalAlpha = .14; g.fillStyle = grn; g.fillRect(bx, Math.min(y(x.entry), y(x.tp2)), pw - bx, Math.abs(y(x.tp2) - y(x.entry)));
+  g.fillStyle = red; g.fillRect(bx, Math.min(y(x.entry), y(x.stop)), pw - bx, Math.abs(y(x.stop) - y(x.entry))); g.globalAlpha = 1;
+  g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(pw + .5, 0); g.lineTo(pw + .5, H - 18); g.stroke();
+  bars.forEach((b, i) => { const cx = i*bw + bw/2; if (cx > bx) return; const up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? grn : red; g.globalAlpha = b.closed ? 1 : .45;
+    g.beginPath(); g.moveTo(cx, y(b.h)); g.lineTo(cx, y(b.l)); g.stroke(); g.fillRect(cx - bw*.35, y(Math.max(b.o, b.c)), bw*.7, Math.max(1, Math.abs(y(b.o) - y(b.c)))); g.globalAlpha = 1;
+    if (i % 12 === 4){ g.fillStyle = mut; g.textAlign = 'center'; g.font = (small ? '10px' : '11px') + ' Archivo, sans-serif'; g.fillText(fmtD.format(b.t), cx, H - 6); } });
+  /* swing high / low markers */
+  g.font = '700 10px Archivo, sans-serif'; g.textAlign = 'center';
+  x.marks.forEach(m => { const i = bars.findIndex(b => b.t === m.t); if (i < 0) return; const cx = i*bw + bw/2, yy = y(m.p) + (m.type === 'H' ? -9 : 11); if (cx > bx) return; g.fillStyle = m.type === 'H' ? red : grn; g.fillText(m.type === 'H' ? 'HIGH' : 'LOW', cx, yy); });
+  g.textBaseline = 'middle'; const used = [];
+  lv.forEach(l => { const yy = y(l.p); g.strokeStyle = l.c; g.lineWidth = 2; g.setLineDash(l.d); g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke(); g.setLineDash([]);
+    let ty = yy; while (used.some(u => Math.abs(u - ty) < 17)) ty += 17; used.push(ty);
+    g.font = '700 ' + (small ? '11px' : '12px') + ' Archivo, sans-serif'; g.fillStyle = l.c; g.fillRect(pw + 1, ty - 8, axisW - 1, 16); g.fillStyle = l.c === ink ? bg : '#fff'; g.textAlign = 'left'; g.fillText(fp(l.p), pw + 5, ty);
+    const tw = g.measureText(l.tag).width + 8; g.fillStyle = bg; g.globalAlpha = .9; g.fillRect(4, yy - 16, tw, 14); g.globalAlpha = 1; g.fillStyle = l.c; g.fillText(l.tag, 8, yy - 9); });
+  g.textBaseline = 'alphabetic';
+}
+new ResizeObserver(es => es.forEach(e => e.target.querySelectorAll('.swcv').forEach(c => drawSwing(c, c._sw)))).observe($('quick'));
 
 
 /* ---------- trade plans (short and long) ---------- */
 let SIDE = store.get('sdl_side', 'both'); if (!['both','short','long'].includes(SIDE)) SIDE = 'both';
-function syncSide(){ [...$('sidesel').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.side === SIDE)); $('shortplan').style.display = SIDE === 'long' ? 'none' : ''; $('longplan').style.display = SIDE === 'short' ? 'none' : ''; }
+function syncSide(){ [...$('sidesel').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.side === SIDE)); $('shortplan').style.display = SIDE === 'both' ? '' : 'none'; $('longplan').style.display = SIDE === 'both' ? '' : 'none'; }
 syncSide();
 $('sidesel').addEventListener('click', e => { const b = e.target.closest('[data-side]'); if (!b) return; SIDE = b.dataset.side; store.set('sdl_side', SIDE); syncSide(); if (A){ renderPlans(); renderQuick(); tfTable(); plan(true); } });
 function ideas(a, side){
@@ -983,7 +1075,7 @@ function renderPlan(side){
     <div class="qgrid">${idea(I.A, 'A')}${idea(I.B, 'B')}</div>
     <details><summary>How a ${L ? 'long' : 'short'} works, in plain English</summary><p class="small" style="margin:6px 0">${L ? 'A long makes money when price rises. You buy at the "Buy at" price and sell later. If price falls to the stop loss, you sell for a small, planned loss.' : 'A short makes money when price falls. You sell first at the "Short at" price and buy back later. If price rises to the stop loss, you buy back for a small, planned loss.'} Close half at take profit 1 and move your stop to your entry, then let the rest run to take profit 2. Practice numbers from your rules, not advice.</p></details>`;
 }
-function renderPlans(){ syncSide(); if (!A) return; if (SIDE !== 'long') renderPlan('short'); if (SIDE !== 'short') renderPlan('long'); }
+function renderPlans(){ syncSide(); if (!A || SIDE !== 'both') return; renderPlan('short'); renderPlan('long'); }
 ['shortplan','longplan'].forEach(id => $(id).addEventListener('click', e => {
   const b = e.target.closest('[data-pk]'); if (b && A){ const [side, k] = b.dataset.pk.split('|'), x = ideas(A, side)[k]; setPlan({side, entry:x.entry, stop:x.stop, tgt:x.t2 ?? x.t1}); plan(false); jump('sec-calc'); }
 }));
@@ -1042,7 +1134,7 @@ new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', 
 
 
 /* ---------- bottom bar, full chart, settings ---------- */
-const SECTIONS = [['sec-chart','Chart with levels'],['sec-key','Key data points'],['sec-setup','Buy / Wait / Sell'],['sec-flow','Buyers vs sellers'],['quick','Quick trade (5-minute), on Trade plan'],['sec-calc','Profit and loss calculator, on Trade plan']];
+const SECTIONS = [['sec-chart','Chart with levels'],['sec-key','Key data points'],['sec-setup','Buy / Wait / Sell'],['sec-flow','Buyers vs sellers'],['quick','4-hour swing trade, on Trade plan'],['sec-calc','Profit and loss calculator, on Trade plan']];
 let HIDE = store.get('sdl_hide', []), TVX = store.get('sdl_tvx', 'BYDFI'), tvFor = null;
 function applyHidden(){
   SECTIONS.forEach(([id]) => { const el = $(id); if (el) el.hidden = HIDE.includes(id); });
@@ -1137,7 +1229,7 @@ function autoPlan(){
   let s;
   if (bu && !be){ s = sc.bull; return {side:'long', entry:px, stop:s.inv, tgt:s.tgt}; }
   if (be && !bu){ s = sc.bear; return {side:'short', entry:px, stop:s.inv, tgt:s.tgt}; }
-  if (SIDE !== 'both'){ const I = ideas(A, SIDE), near = SIDE === 'short' ? (px < st.R*1.002 && (st.R - px)/px <= 0.03) : (px > st.S*0.998 && (px - st.S)/px <= 0.03), x = near ? I.A : I.B; return {side:SIDE, entry:x.entry, stop:x.stop, tgt:x.t2 ?? x.t1}; }
+  if (SIDE !== 'both'){ const x = swingPlan(A, SIDE); if (x) return {side:SIDE, entry:x.entry, stop:x.stop, tgt:x.tp2}; }
   const nearR = Math.abs(sc.bull.trig - px) <= Math.abs(sc.bear.trig - px) && st.trend !== 'down';
   s = nearR ? sc.bull : sc.bear; return {side: nearR ? 'long' : 'short', entry:s.trig, stop:s.inv, tgt:s.tgt};
 }
