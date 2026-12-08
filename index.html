@@ -76,6 +76,7 @@ header h1{font-size:clamp(28px,6vw,44px)}
 @media (prefers-reduced-motion:reduce){.livedot,.tickup,.tickdn{animation:none}}
 .tfchk{display:flex;flex-wrap:wrap;gap:4px 12px}
 .mtform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;align-items:end}.mtform label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.mtform .row{grid-column:1/-1}
+.mtbest{display:grid;gap:6px;border:1.5px solid var(--line);border-radius:6px;padding:10px}.mtcoin{padding:0}.mtin>summary{font-weight:700}
 .mtnext{border-left:4px solid var(--amb);padding:4px 10px}.mtfs{margin:0}
 .swc{display:grid;gap:8px;border-top:2px solid var(--ink);padding-top:8px}
 .swfig{min-height:0;height:clamp(250px,56vw,340px)}.swfig canvas{width:100%;height:100%;display:block}
@@ -1060,6 +1061,24 @@ function tradeGuide(a, t){
   const state = stopped ? ['STOPPED OUT','dn'] : pnl > 0 ? ['IN PROFIT','up'] : pnl < 0 ? ['UNDER WATER','dn'] : ['AT ENTRY','am'];
   return {px, L, dir, tp1, tp2, guard, sug, stop, userStop, pnl, pnlPct, R, tfs, agree, move, todo, path, state, usd: t.size > 0 ? pnl*t.size : null};
 }
+/* after a reset: which side looks better right now, and a box to check another coin */
+const SRANK = {'ENTER NOW':5, 'IN THE ZONE':4, 'IN ZONE · WAIT FOR 15M/5M TURN':4, 'BROKE, WAIT FOR RETEST':3, 'WAIT FOR PULLBACK':2, 'WAIT':2, 'WAIT FOR THE BREAK':1, 'TREND RUNNING':1, 'SETUP BROKEN':-3, 'RANGE BROKEN':-3};
+function sideScore(x){ return (SRANK[x.state[0]] ?? 1) + (x.trend === 'with' ? 2 : x.trend === 'range' ? 0.5 : 0) + 0.5*x.ltf.filter(t => t.ok === true).length + (x.rr2 >= 2 ? 1 : 0); }
+function nextTrade(){
+  const ps = ['short','long'].map(sd => swingPlan(A, sd)).filter(Boolean); if (!ps.length) return '<p class="small mut">Not enough 4-hour data yet to compare sides.</p>' + coinBox();
+  ps.forEach(x => x.score = sideScore(x)); ps.sort((a, b) => b.score - a.score);
+  const b = ps[0], o = ps[1], L = b.side === 'long', clean = b.score >= 4 && (!o || b.score - o.score >= 1);
+  const line = x => `${SWLAB[x.pattern].toLowerCase()} · <span class="${x.state[1]}">${esc(x.state[0].toLowerCase())}</span> · enter near <b>${fd(x.entry)}</b>, stop ${fd(x.stop)}, TP1 ${fd(x.tp1)}, TP2 ${fd(x.tp2)} (${x.rr2.toFixed(1)}:1)`;
+  return `<div class="mtbest">
+    <div class="head"><b>${clean ? 'Better side right now' : 'No clear edge right now'}</b>${clean ? `<span class="tag ${L ? 'up' : 'dn'}">${L ? 'LONG' : 'SHORT'}</span>` : '<span class="tag am">WAIT</span>'}</div>
+    <p class="small" style="margin:2px 0">${clean ? `<b class="${L ? 'up' : 'dn'}">${L ? 'Long' : 'Short'}:</b> ${line(b)}. <span class="mut">${esc(b.state[2])}</span>` : `Neither side has a clean setup on ${esc(BASE(A.sym))}. Best of the two is the <b>${b.side}</b>: ${line(b)}. Waiting, or checking another coin, is a fine choice.`}</p>
+    ${o ? `<p class="small mut" style="margin:2px 0">${o.side === 'long' ? 'Long' : 'Short'}: ${line(o)}.</p>` : ''}
+    <div class="row"><button type="button" class="sm pri" data-nt="side:${b.side}">See the ${b.side} trade &amp; chart</button><button type="button" class="sm" data-nt="calc:${b.side}">Use in calculator</button>${o ? `<button type="button" class="sm" data-nt="side:${o.side}">See the ${o.side}</button>` : ''}</div>
+  </div>` + coinBox();
+}
+function coinBox(){ return `<form class="planq mtcoin" id="mtCoin" autocomplete="off"><label for="mtq" class="small mut">Check another coin</label>
+  <div class="crow"><input id="mtq" type="search" list="mkts" placeholder="e.g. ${esc(coins.find(c => c !== cur) || 'BTC')}" autocapitalize="characters" spellcheck="false"><button type="submit" class="pri">Check</button></div>
+  <div class="small" id="mtqMsg" aria-live="polite"></div></form>`; }
 function renderTrade(){
   const box = $('mytrade'); if (!A) return; const sym = A.sym, t = TRADES[sym];
   const form = `<form class="mtform" id="mtForm" autocomplete="off">
@@ -1067,9 +1086,9 @@ function renderTrade(){
       <label>Entry price<input id="mt_entry" type="number" step="any" inputmode="decimal" required value="${t ? t.entry : ''}" placeholder="${fp(A.sc ? A.sc.px : +A.q.markPrice)}"></label>
       <label>Stop (optional)<input id="mt_stop" type="number" step="any" inputmode="decimal" value="${t && t.stop ? t.stop : ''}"></label>
       <label>Size in ${esc(BASE(sym))} (optional)<input id="mt_size" type="number" step="any" inputmode="decimal" value="${t && t.size ? t.size : ''}"></label>
-      <div class="row"><button type="submit" class="pri">${t ? 'Update' : 'Show my guide'}</button>${t ? '<button type="button" class="sm" id="mtClear">Close trade</button>' : ''}</div></form>`;
-  const head = `<div class="head"><h3>My open trade <span class="mut pgcoin">· ${esc(BASE(sym))}</span></h3>${t ? '' : '<span class="small mut">already in a trade?</span>'}</div>`;
-  if (!t){ box.innerHTML = head + '<p class="small" style="margin:0">Enter the trade you\'re already in. The guide charts it from your entry and shows the next likely moves, targets and where to put your stop.</p>' + form; return; }
+      <div class="row"><button type="submit" class="pri">${t ? 'Update' : 'Show my guide'}</button></div></form>`;
+  const head = `<div class="head"><h3>${t ? 'My open trade' : 'Next trade'} <span class="mut pgcoin">· ${esc(BASE(sym))}</span></h3>${t ? '<button type="button" class="sm" id="mtClear">Reset · I exited</button>' : ''}</div>`;
+  if (!t){ box.innerHTML = head + nextTrade() + `<details class="mtin"><summary>Already in a trade on ${esc(BASE(sym))}? Enter it for a guide</summary><p class="small" style="margin:6px 0">The guide charts it from your entry and shows the next likely moves, targets and where to put your stop.</p>${form}</details>`; return; }
   const G = tradeGuide(A, t), sg = G.pnl >= 0 ? '+' : '−';
   box.innerHTML = head + `
     <div class="head"><b class="${G.L ? 'up' : 'dn'}">${G.L ? 'Long' : 'Short'} from ${fd(t.entry)}</b><span class="tag ${G.state[1]}">${G.state[0]}</span></div>
@@ -1086,7 +1105,7 @@ function renderTrade(){
     <div><span class="lab">${G.userStop ? 'Your stop' : 'Suggested stop'}</span><span class="big dn">${fd(G.stop)}</span></div>
     <div><span class="lab">Level that must hold</span><span class="num">${fd(G.guard)}</span></div></div>
     <details><summary>How this guide works</summary><p class="small" style="margin:6px 0">Targets are the next swing levels past the price now (4h and 1h swings); the level that must hold is the nearest swing behind price, and the suggested stop sits a quarter of an average 1h candle past it. The next-move line reads the 4h, 1h, 15m and 5m trends: when the faster charts move your way it expects a push to the next level; when only the 4h agrees it expects a pullback first. The dotted arrow on the chart draws that path. It refreshes with the app every 2 minutes. Practice guidance from your rules, not advice.</p></details>
-    <details><summary>Edit or close this trade</summary>${form}</details>`;
+    <details><summary>Edit this trade</summary>${form}</details>`;
   drawTrade($('mtcv'), G, t);
 }
 function drawTrade(cv, G, t){
@@ -1125,12 +1144,18 @@ function drawTrade(cv, G, t){
     g.font = '700 10px Archivo, sans-serif'; g.textAlign = 'center'; g.fillText('NEXT?', x0 + fut/2, top + 8); }
   g.textBaseline = 'alphabetic';
 }
-$('mytrade').addEventListener('submit', e => { e.preventDefault(); if (!A) return;
+$('mytrade').addEventListener('submit', async e => { e.preventDefault(); if (!A) return;
+  if (e.target.id === 'mtCoin'){ const sym = normSym($('mtq').value), msg = $('mtqMsg'); if (!sym) return; msg.className = 'small mut'; msg.textContent = 'Loading ' + sym + '…';
+    try { await quote(sym); } catch(err){ msg.className = 'small dn'; msg.textContent = errMsg(err); return; }
+    cur = sym; saveCoins(); chips(); await load(sym); if (!coins.includes(sym)) toast(`${sym} isn't in your watchlist. Add it with + if you want to keep it.`); return; }
   const v = id => +$(id).value, entry = v('mt_entry'); if (!(entry > 0)) return;
   TRADES[A.sym] = {side: $('mt_side').value, entry, stop: v('mt_stop') > 0 ? v('mt_stop') : null, size: v('mt_size') > 0 ? v('mt_size') : null, at: Date.now()};
   store.set('sdl_trades', TRADES); renderTrade(); });
 $('mytrade').addEventListener('click', e => {
-  if (e.target.id === 'mtClear'){ delete TRADES[A.sym]; store.set('sdl_trades', TRADES); renderTrade(); toast('Trade closed in the guide. Nothing was sent to any exchange.'); return; }
+  const nb = e.target.closest('[data-nt]'); if (nb){ const [act, sd] = nb.dataset.nt.split(':');
+    if (act === 'side'){ SIDE = sd; store.set('sdl_side', SIDE); syncSide(); renderPlans(); renderQuick(); tfTable(); jump('quick'); }
+    else { const x = swingPlan(A, sd); if (x){ setPlan({side:sd, entry:x.entry, stop:x.stop, tgt:x.tp2}); plan(false); jump('sec-calc'); } } return; }
+  if (e.target.id === 'mtClear'){ delete TRADES[A.sym]; store.set('sdl_trades', TRADES); renderTrade(); toast('Trade reset. Pick your next one below. Nothing was sent to any exchange.'); return; }
   const b = e.target.closest('[data-mtf]'); if (b){ mtTf = b.dataset.mtf; renderTrade(); } });
 new ResizeObserver(() => { const c = $('mtcv'); if (c && c._g) drawTrade(c, ...c._g); }).observe($('mytrade'));
 
