@@ -1047,7 +1047,7 @@ function tradeGuide(a, t){
   let move, path;
   if (stopped){ move = `Price is past ${userStop ? 'your' : 'the suggested'} stop (${fd(stop)}). The plan says you're out; don't widen the stop.`; path = [px]; }
   else if (ok('1h') === true && ok('15m') !== false){ move = `Most likely next: a push ${L ? 'up' : 'down'} toward ${fd(tp1)}, then ${fd(tp2)} if that breaks. The 1h${ok('15m') ? ' and 15m are' : ' is'} moving your way.`; path = [px, tp1, tp2]; }
-  else if (ok('4h') === true){ move = `Most likely next: a pullback toward ${fd(guard)} first. The 4h is still with you, so if that level holds, the move toward ${fd(tp1)} usually resumes.`; path = [px, guard, tp1]; }
+  else if (ok('4h') === true){ move = `Most likely next: ${L ? 'a dip down' : 'a bounce up'} toward ${fd(guard)} first. The 4h is still with you, so if price stays ${L ? 'above' : 'below'} that level, the move ${L ? 'up' : 'down'} toward ${fd(tp1)} usually resumes.`; path = [px, guard, tp1]; }
   else if (ok('4h') === false && ok('1h') === false){ move = `The 4h and 1h are both against this trade. Most likely next: a move toward ${fd(guard)}. If a 1h candle closes past it, get out.`; path = [px, guard, sug]; }
   else { move = `Mixed signals: price will probably chop between ${fd(guard)} and ${fd(tp1)} until one side breaks.`; path = [px, tp1, guard]; }
   /* what to do with the stop */
@@ -1103,8 +1103,8 @@ function renderTrade(){
     <div><span class="lab">Take profit 1 (next level)</span><span class="big up">${fd(G.tp1)}</span></div>
     <div><span class="lab">Take profit 2</span><span class="big up">${fd(G.tp2)}</span></div>
     <div><span class="lab">${G.userStop ? 'Your stop' : 'Suggested stop'}</span><span class="big dn">${fd(G.stop)}</span></div>
-    <div><span class="lab">Level that must hold</span><span class="num">${fd(G.guard)}</span></div></div>
-    <details><summary>How this guide works</summary><p class="small" style="margin:6px 0">Targets are the next swing levels past the price now (4h and 1h swings); the level that must hold is the nearest swing behind price, and the suggested stop sits a quarter of an average 1h candle past it. The next-move line reads the 4h, 1h, 15m and 5m trends: when the faster charts move your way it expects a push to the next level; when only the 4h agrees it expects a pullback first. The dotted arrow on the chart draws that path. It refreshes with the app every 2 minutes. Practice guidance from your rules, not advice.</p></details>
+    <div><span class="lab">${G.L ? 'Floor: price must stay above' : 'Ceiling: price must stay below'}</span><span class="num">${fd(G.guard)}</span></div></div>
+    <details><summary>How this guide works</summary><p class="small" style="margin:6px 0">Targets are the next swing levels past the price now (4h and 1h swings); the floor (long) or ceiling (short) is the nearest swing behind price, and the suggested stop sits a quarter of an average 1h candle past it. The next-move line reads the 4h, 1h, 15m and 5m trends: when the faster charts move your way it expects a push to the next level; when only the 4h agrees it expects a pullback first. The dotted arrow on the chart draws that path. It refreshes with the app every 2 minutes. Practice guidance from your rules, not advice.</p></details>
     <details><summary>Edit this trade</summary>${form}</details>`;
   drawTrade($('mtcv'), G, t);
 }
@@ -1117,7 +1117,7 @@ function drawTrade(cv, G, t){
   const out = G.state[0] === 'STOPPED OUT', lv = [{p:t.entry, c:ink, d:[4,4], tag:'My entry'}, {p:G.stop, c:red, d:[], tag: G.userStop ? 'My stop' : 'Stop (suggested)'}];
   if (!out) lv.push({p:G.tp2, c:grn, d:[7,4], tag:'TP2'}, {p:G.tp1, c:grn, d:[7,4], tag:'TP1'});
   let lo = Math.min(...bars.map(b => b.l), ...lv.map(l => l.p)), hi = Math.max(...bars.map(b => b.h), ...lv.map(l => l.p)); const pad = (hi - lo)*0.06 || 1; lo -= pad; hi += pad;
-  if (!out && Math.abs(G.guard - G.stop) > (hi - lo)*0.05) lv.push({p:G.guard, c:amb, d:[2,3], tag:'Must hold'});
+  if (!out && Math.abs(G.guard - G.stop) > (hi - lo)*0.05) lv.push({p:G.guard, c:amb, d:[2,3], tag: G.L ? 'Floor · stay above' : 'Ceiling · stay below'});
   lv.sort((p, q) => q.p - p.p);
   g.font = '700 ' + (small ? '11px' : '12px') + ' Archivo, sans-serif';
   const axisW = Math.ceil(Math.max(g.measureText(fp(hi)).width, g.measureText(fp(lo)).width)) + 12, top = 6, ph = H - 42, pw = W - axisW;
