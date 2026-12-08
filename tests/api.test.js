@@ -37,7 +37,7 @@ test('hl: passes data through with an edge cache header; null means unknown coin
     const res = mockRes();
     await hl({ query: { type: 'ctx' } }, res);
     assert.equal(res.statusCode, 200);
-    assert.match(res.headers['cache-control'], /s-maxage=10/);
+    assert.match(res.headers['cache-control'], /s-maxage=3/);
   }, async () => new Response('[{"universe":[]},[]]', { status: 200 }));
   await withFetch(async () => {
     const res = mockRes();

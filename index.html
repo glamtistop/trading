@@ -69,6 +69,11 @@ header h1{font-size:clamp(28px,6vw,44px)}
 .kv>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;padding:4px 0;border-bottom:1px solid var(--line)}
 .kv .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .kv .lab{color:var(--mut);font-size:13px}
+.livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);margin-right:6px;vertical-align:middle;animation:livep 2s infinite}
+@keyframes livep{0%,100%{opacity:1}50%{opacity:.3}}
+.tickup{animation:tku .9s}.tickdn{animation:tkd .9s}
+@keyframes tku{0%{color:#2fbf86}100%{color:#fff}}@keyframes tkd{0%{color:#ff4d6a}100%{color:#fff}}
+@media (prefers-reduced-motion:reduce){.livedot,.tickup,.tickdn{animation:none}}
 .tfchk{display:flex;flex-wrap:wrap;gap:4px 12px}
 .mtform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;align-items:end}.mtform label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.mtform .row{grid-column:1/-1}
 .mtnext{border-left:4px solid var(--amb);padding:4px 10px}.mtfs{margin:0}
@@ -502,6 +507,7 @@ function structure(c4, c1, P){
 /* ---------- formatting ---------- */
 const $ = id => document.getElementById(id);
 const fmtT = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
+const fmtS = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',second:'2-digit'});
 const fmtD = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'});
 const pt = t => (fmtD.format(t) === fmtD.format(Date.now()) ? '' : fmtD.format(t) + ', ') + fmtT.format(t) + ' PT';
 const fp = p => p == null || !isFinite(p) ? '—' : Number(p).toLocaleString('en-US',{maximumFractionDigits: Math.abs(p) >= 1000 ? 0 : Math.abs(p) >= 10 ? 2 : Math.abs(p) >= 1 ? 3 : 6});
@@ -550,7 +556,7 @@ async function candles(sym, interval, limit){
 }
 const CTX = {};
 async function ctxs(dex){
-  const k = dex || '', c = CTX[k]; if (c && Date.now() - c.t < 20000) return c.map;
+  const k = dex || '', c = CTX[k]; if (c && Date.now() - c.t < 4000) return c.map;
   const j = await hl({type:'ctx', dex:k}, k ? {type:'metaAndAssetCtxs', dex:k} : {type:'metaAndAssetCtxs'});
   if (!Array.isArray(j) || !j[0] || !Array.isArray(j[0].universe)) throw E('format');
   const map = {}; j[0].universe.forEach((u, i) => { if (!u.isDelisted) map[u.name] = j[1][i]; });
@@ -791,7 +797,8 @@ async function load(sym, fresh){
   FLOW = null; $('flow').innerHTML = ''; $('read').textContent = 'Loading ' + sym + '…'; $('read').className = 'stat-big mut';
   try {
     const a = await core(sym); if (sym !== cur) return;
-    $('status').style.display = 'none'; A = a; render(); plan(true); extras(sym, fresh); loadFlow(sym); refreshQuotes(); refreshStats(); renderKey();
+    const same = !!A && A.sym === sym;
+    $('status').style.display = 'none'; A = a; keepUi(typing => { RENDER_SKIP_TRADE = same && typing; try { render(); plan(!same); } finally { RENDER_SKIP_TRADE = false; } }); extras(sym, fresh); loadFlow(sym); refreshQuotes(); refreshStats(); renderKey();
   } catch(e){ if (sym === cur){ showErr(e); $('read').textContent = 'NO DATA FOR ' + sym; $('read').className = 'stat-big mut'; $('readTxt').textContent = 'The figures below are from the last coin that loaded.'; } }
 }
 function render(){
@@ -799,12 +806,12 @@ function render(){
   const px = +(q.markPrice ?? last.c), ch = +q.change24h, f = +q.fundingRate, ov = overall(A);
   const lastClose = A.c1.filter(c => c.closed).slice(-1)[0], age = (Date.now() - (lastClose.t + H1))/60000, stale = age > 75;
   $('inst').innerHTML = `<b>Hyperliquid</b> (public API) · ${esc(BASE(sym))}-USD perpetual contract · updated ${fmtT.format(A.stored)} PT · <span class="${stale ? 'dn' : 'up'}"><b>${stale ? 'STALE (last 1h close ' + Math.round(age) + ' min ago)' : 'LIVE'}</b></span> · BYDFi pair for comparison: ${esc(BASE(sym))}USDT.P`;
-  $('fresh').textContent = 'Updated ' + fmtT.format(A.stored) + ' PT · refreshes every 2 min';
+  $('fresh').innerHTML = `<span class="livedot" aria-hidden="true"></span>Live · price ${fmtS.format(A.tickAt || A.stored)} PT · candles ${fmtT.format(A.stored)} PT`;
   $('read').textContent = ov.label; $('read').className = 'stat-big ' + ov.cls; $('readTxt').textContent = ov.txt;
   document.querySelectorAll('[data-coin]').forEach(el => el.textContent = '· ' + BASE(sym));
   const sk = !A.st.none && A.st.sig[0] ? A.st.sig[0].key : 'none';
   $('sig1h').innerHTML = `<b>1h signal: <span class="${READ[sk][1]}">${esc(READ[sk][0])}</span></b> <span class="mut">${esc(READ[sk][3])}</span>`;
-  tfTable(); renderTrade(); renderQuick(); renderPlans(); renderMini(); renderBar(); draw();
+  tfTable(); if (!RENDER_SKIP_TRADE) renderTrade(); renderQuick(); renderPlans(); renderMini(); renderBar(); draw();
 }
 const BADGE = {Watching:'am', Confirmed:'up', Failed:'dn'};
 function card(s, title, cls){
@@ -1422,6 +1429,34 @@ function draw(){
 }
 new ResizeObserver(draw).observe(cv);
 
+/* ---------- live: price every 5 seconds, candles every minute ---------- */
+/* Keeps open "why" sections open and leaves the trade form alone while you type in it. */
+function keepUi(fn){
+  const ids = ['mytrade','quick','shortplan','longplan','keyd'], open = {};
+  ids.forEach(id => { const el = $(id); if (el) open[id] = [...el.querySelectorAll('details')].map(d => d.open); });
+  const ae = document.activeElement, typing = ae && ae.closest && ae.closest('#mytrade') && /INPUT|SELECT|TEXTAREA/.test(ae.tagName);
+  fn(typing);
+  ids.forEach(id => { const el = $(id); if (el && open[id]) [...el.querySelectorAll('details')].forEach((d, i) => { if (open[id][i]) d.open = true; }); });
+}
+function applyTick(q){
+  const before = A.sc ? A.sc.px : +A.q.markPrice, px = +q.markPrice, now = Date.now(); if (!(px > 0)) return;
+  A.q = Object.assign({}, A.q, q); A.tickAt = now;
+  [['4h','c4'],['1h','c1'],['15m','c15'],['5m','c5']].forEach(([k, key]) => { const cs = A[key]; if (!cs || !cs.length) return; const ms = TFMS[k]; let l = cs[cs.length-1];
+    if (now >= l.t + ms){ l.closed = true; l = {t: Math.floor(now/ms)*ms, o: l.c, h: px, l: px, c: px, v: 0, closed: false}; cs.push(l); }
+    l.c = px; l.h = Math.max(l.h, px); l.l = Math.min(l.l, px); });
+  A.sc = scenarios(A);
+  keepUi(typing => { RENDER_SKIP_TRADE = typing; try { render(); plan(false); renderKey(); } finally { RENDER_SKIP_TRADE = false; } });
+  if (px !== before){ const el = $('price'); el.classList.remove('tickup','tickdn'); void el.offsetWidth; el.classList.add(px > before ? 'tickup' : 'tickdn'); }
+}
+let ticking = false, RENDER_SKIP_TRADE = false;
+async function tick(){
+  if (document.hidden || ticking) return; ticking = true;
+  try {
+    if ((PG === 'home' || PG === 'plan') && A && A.sym === cur && !$('pg-' + PG).hidden){ const q = await quote(cur); if (A && A.sym === cur) applyTick(q); }
+    if (PG === 'home' || PG === 'watch') await refreshQuotes();
+  } catch(e){} finally { ticking = false; }
+}
+
 /* ---------- toast, home-screen app ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 15000); }
@@ -1466,7 +1501,8 @@ chips(); route();
   ctxs('').then(m => { MARKETS = Object.keys(m).sort(); $('mkts').innerHTML = MARKETS.map(x => `<option value="${esc(x)}">`).join(''); if (!$('picker').hidden) renderPicker(); }).catch(() => {});
   events();
   await load(cur);
-  setInterval(() => { if (!document.hidden) load(cur); }, 120000);
+  setInterval(() => { if (!document.hidden) load(cur); }, 60000);
+  setInterval(tick, 5000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && A && Date.now() - A.stored > 60000) load(cur); });
 })();
 }

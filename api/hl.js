@@ -11,7 +11,7 @@ export function buildRequest(q) {
   if (q.type === 'ctx') {
     const dex = String(q.dex || '');
     if (!DEX.test(dex)) return { error: 'bad_dex' };
-    return { body: dex ? { type: 'metaAndAssetCtxs', dex } : { type: 'metaAndAssetCtxs' }, ttl: 10 };
+    return { body: dex ? { type: 'metaAndAssetCtxs', dex } : { type: 'metaAndAssetCtxs' }, ttl: 3 };
   }
   if (q.type === 'book' || q.type === 'trades') {
     const coin = String(q.coin || '');
