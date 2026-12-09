@@ -666,7 +666,10 @@ const chgHtml = (q, short) => { if (!q || !q.prev) return '<span class="mut">—
 function paintChips(){
   $('chips').innerHTML = coins.map(c => { const q = QUOTES[c];
     return `<button type="button" class="cc" data-c="${esc(c)}" aria-pressed="${c === cur}"><span class="t">${iconHtml(c)}${esc(c)}</span><span class="p">${q ? fp(q.px) : '—'}</span><span class="ch">${chgHtml(q)}</span></button>`; }).join('');
-  const on = $('chips').querySelector('[aria-pressed=true]'); if (on && !$('pg-home').hidden) on.scrollIntoView({block:'nearest', inline:'nearest'});
+  const box = $('chips'), on = box.querySelector('[aria-pressed=true]');
+  if (on && !$('pg-home').hidden){ /* slide the chip row sideways only; never scroll the page (scrollIntoView would jump you back up to the chart on every refresh) */
+    const r = on.getBoundingClientRect(), br = box.getBoundingClientRect();
+    if (r.left < br.left) box.scrollLeft -= br.left - r.left + 14; else if (r.right > br.right) box.scrollLeft += r.right - br.right + 14; }
   renderWatch();
 }
 function chgAmt(px, d){ const dec = (fp(px).split('.')[1] || '').length, a = Math.abs(d), mx = dec || (a >= 100 ? 0 : 2);
@@ -804,7 +807,7 @@ async function core(sym){
 }
 async function load(sym, fresh){
   if (!A || A.sym !== sym){ $('keyd').innerHTML = '<div class="small mut">Loading key data…</div>'; $('cbFlow').innerHTML = ''; }
-  FLOW = null; $('flow').innerHTML = ''; $('read').textContent = 'Loading ' + sym + '…'; $('read').className = 'stat-big mut';
+  if (!A || A.sym !== sym){ FLOW = null; $('flow').innerHTML = ''; $('read').textContent = 'Loading ' + sym + '…'; $('read').className = 'stat-big mut'; } /* same-coin refresh: keep content in place so the page doesn't shrink and jump */
   try {
     const a = await core(sym); if (sym !== cur) return;
     const same = !!A && A.sym === sym;
