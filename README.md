@@ -4,6 +4,21 @@ A phone-first crypto futures study app. Pick a coin and it shows, in plain Engli
 
 **Study tool only. Not financial advice. It never places orders.**
 
+## Practice & pings
+
+Tap **Practice & pings** below the coin list or in the menu. The visual indicator is automatic. Tap **Enable & test sound** with the volume up once per page session. Keep the page visible for audio. iOS can suspend it. This page does not send background push notifications.
+
+- Priority requires Strict, aligned 5m trend, at least 2× break volume and at least 3R to a marked target after estimated fees and slippage. One R is estimated loss at the stop. LONG / BUY and SHORT are futures studies. This is a filter, never a promise of profit.
+- In the foreground Radar checks the shared markets, watchlist and selected coin. One sound per fresh confirmed retest per device, subject to local storage. No sounds on historical replay. Price can move between checks. A ping is independent of open positions or virtual buying power.
+- The public $800 model uses BTC, ETH, SOL, HYPE and XRP. It takes Strict setups at 2R or better, with shorts first for simultaneous candidates. It attempts the next 5m open once and records the result after that candle closes. A fill must remain within 0.3% on the right side and still offer 2R.
+- Up to 1% risk per entry, two positions, 5× combined entry exposure and a 3% daily realized loss allowance including reserved risk, reset at midnight Pacific. Stop gaps use the worse open. A bar touching both boundaries counts as a stop. Gaps can exceed planned losses. Both sides charge 0.06% fees and 0.02% slippage. Funding and liquidation are excluded.
+- The account shows closed-trade results and realized drawdown, open and queued trades, a journal of 120 events and progress toward reviewing 100 trades. **Run last 24h** uses a separate $800 account with historical closed candles. A short sample cannot establish profitability.
+- **My exchange history** reads a file in browser memory only. Download the CSV headers, add one position or round trip per row, then choose that file. Use plain numbers and long or short. Exit and net USD P&L are optional. Add a unique ID column to distinguish otherwise identical records. Reload to clear. No broker login or account sync.
+
+## Background practice
+
+GitHub Actions requests a run every five minutes on main. Runs may be delayed or skipped. The next successful run reconstructs missed intervals in chunks of up to a day. Incomplete history blocks a run. Public simulation checkpoints go to the separate radar-paper-data branch on activity and at least hourly when runs succeed. No personal trades, watchlists or credentials are included. The endpoint catches up from the latest checkpoint. Before the first one it displays a temporary preview. A delayed save is labeled. The workflow uses the temporary repository token only to read and save model results.
+
 ## Live updates
 While the page is open, the price refreshes every 5 seconds and moves the live candle on every chart; the status, coin bar, key data, swing trade, trade guide, plans and calculator results all recalculate with it. Full candles reload every minute. Open "why" sections stay open and the trade form isn't touched while you type. It pauses when the tab is in the background. Live mark ticks only update the chart's open candle. At an interval boundary the app requests a fresh snapshot and waits for the completed bar. If the latest close is missing, the quote fails, or the coin changes, the app hides the affected market view and plan until data returns. Retry is available on Radar and Plan. A missing order book clears the split. Unsubmitted guide edits stay in memory per coin until the page reloads.
 
@@ -15,12 +30,12 @@ Radar, Plan and Scan share the same decision. Tap the Strict strip below the lev
 - The latest completed 5m close must be on the breakout side within 0.3% of the level. Missing 5m evidence since the retest, a lost level or a touched stop or target after confirmation blocks the call.
 - The reference stop is the farther of the scenario stop and 0.1% beyond the retest wick. The first confirmed swing beyond the break must offer at least 2R after 0.06% fees and 0.02% slippage per side. A projected target never qualifies. These fixed screening assumptions exclude funding. The paper calculator separately uses its own editable assumptions.
 - A qualified call shows the 5m close time, reference entry, stop and target. Plan → Check signal in calculator copies the reference prices. A live mark can differ from the last close. A scan is a snapshot. Rescan for updated prices and decisions.
-- Strict labels a separate 4h swing trigger as a study scenario. Only Classic can display ENTER NOW. Both modes are unbacktested.
+- Strict labels a separate 4h swing trigger as a study scenario. Only Classic can display ENTER NOW. Neither mode has demonstrated a trading edge.
 
 ## Reading the Classic signal
 The strip above the chart shows the short and long break levels, their current stages, and the next 1h close in Pacific Time. Tap BUY, WAIT or SELL for the closed-candle evidence. Tap the B/S bar for resting order value and a separate breakdown of executed trades. The order book does not trigger a signal.
 
-A swing must be strictly higher or lower than both candles on each side. Confirmation requires the second following candle to close. For a breakout or breakdown the 1h close must cross the confirmed 4h level on at least 1.5 times the prior 20 candles’ average volume. A light crossing must reset before another attempt. A later retest must reach within 0.3% and finish on the breakout side. A 1h close back to or through the level cancels confirmation. A fresh 4h higher-low turn can independently confirm a long only if the pullback low stayed strictly above the prior swing low. Conflicting signals produce WAIT. These rules have not been backtested.
+A swing must be strictly higher or lower than both candles on each side. Confirmation requires the second following candle to close. For a breakout or breakdown the 1h close must cross the confirmed 4h level on at least 1.5 times the prior 20 candles’ average volume. A light crossing must reset before another attempt. A later retest must reach within 0.3% and finish on the breakout side. A 1h close back to or through the level cancels confirmation. A fresh 4h higher-low turn can independently confirm a long only if the pullback low stayed strictly above the prior swing low. Conflicting signals produce WAIT. Classic is excluded from the historical replay.
 
 
 ## What it shows
@@ -72,7 +87,10 @@ Not available from free sources, so the app doesn't guess: liquidation heatmaps 
 `vercel.json` runs the server routes in Frankfurt (`fra1`), because Binance blocks US servers.
 
 ## Files
-- `index.html`: the whole app (rules engine, UI, chart).
+- `index.html`: main screens, chart and interactive tools.
+- `engine.js`, `paper.js`: shared trading rules and simulation.
+- `practice-ui.js`, `history.js`: practice dashboard, alerts and local CSV reader.
+- `session.js`, `scripts/session.js`, `api/practice.js`: public candles, scheduled replay and dashboard data.
 - `api/hl.js`: cached proxy for Hyperliquid. If it's unreachable, the page calls Hyperliquid directly.
 - `api/oi.js`, `api/stats.js`, `api/news.js`, `api/events.js`: the other free sources.
 - `sw.js`, `manifest.webmanifest`, icons: home-screen app.
@@ -82,4 +100,4 @@ Not available from free sources, so the app doesn't guess: liquidation heatmaps 
 npm test
 ```
 
-Use Node 18 or newer. No install is required. The API tests use mocked requests and the rule tests exercise the production functions in index.html using deterministic candles. These checks establish behavior only, not profitability.
+Use Node 18 or newer. No install is required. The API tests use mocked requests and the rule tests exercise the production engine, simulation and chart rules using deterministic candles. These checks establish behavior only, not profitability.
