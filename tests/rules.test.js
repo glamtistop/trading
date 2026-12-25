@@ -9,10 +9,10 @@ function section(from, to) {
   assert.ok(i >= 0 && j > i, from);
   return html.slice(i,j);
 }
-const {swings,levelScan,neg,rvol,structure,overall,scenarios,swingPlan,higherLow,checklist,H1,H4,M15,M5} =
+const {swings,levelScan,neg,rvol,structure,baseRead,overall,strictRead,scenarios,swingPlan,higherLow,checklist,H1,H4,M15,M5} =
   Function(section('/* ---------- engine','async function getJSON') +
-    section('const P = {k:', 'let A = null') + section('function atr(', 'const SWLAB') +
-    'return {swings,levelScan,neg,rvol,structure,overall,scenarios,swingPlan,higherLow,checklist,H1,H4,M15,M5}')();
+    section('const P = {k:', 'let A = null') + section('function atr(', 'const SWLAB') + section('function paperEstimate(', 'function plan(reset)') +
+    'return {swings,levelScan,neg,rvol,structure,baseRead,overall,strictRead,scenarios,swingPlan,higherLow,checklist,H1,H4,M15,M5}')();
 const bar = (t,c,v=10) => ({t,c,o:c,h:c+1,l:c-1,v,closed:true});
 const bars = (vs,tf) => vs.map((v,i)=>bar(i*tf,v));
 const P={k:2,volX:1.5,tol:0.3};
@@ -50,7 +50,7 @@ for (const short of [false,true]) {
     const c4=bars(values,H4), c1=bars(Array(117).fill(100),H1);
     const signal=()=>{
       const a={sym:'BTC',q:{markPrice:100},c1,c4,st:structure(c4,c1,P)};
-      a.sc=scenarios(a); return overall(a).label;
+      a.sc=scenarios(a); return baseRead(a).label;
     };
     const v=short?92:106;
     c1.push(bar(117*H1,v,16));
@@ -123,19 +123,19 @@ for (const dir of [1,-1]){
   test(side+' countertrend entry needs a real retest in the zone',()=>{
     const x=swingPlan(make(),side);
     assert.equal(x.pattern,'Break and retest');
-    assert.equal(x.state[0],'ENTER NOW');
-    assert.notEqual(swingPlan(make(108),side).state[0],'ENTER NOW');
-    assert.notEqual(swingPlan(make(104.9),side).state[0],'ENTER NOW');
+    assert.equal(x.state[0],'SWING TRIGGER');
+    assert.notEqual(swingPlan(make(108),side).state[0],'SWING TRIGGER');
+    assert.notEqual(swingPlan(make(104.9),side).state[0],'SWING TRIGGER');
     const a=make();a.c5[0]=bar(a.c5[0].t,mirror(108));
-    assert.notEqual(swingPlan(a,side).state[0],'ENTER NOW');
+    assert.notEqual(swingPlan(a,side).state[0],'SWING TRIGGER');
   });
   test(side+' ignores a live 5m trigger, pre-confirmation close and opposing 15m trend',()=>{
     const a=make();a.c5[0].closed=false;
-    assert.notEqual(swingPlan(a,side).state[0],'ENTER NOW');
+    assert.notEqual(swingPlan(a,side).state[0],'SWING TRIGGER');
     a.c5[0].closed=true;a.c5[0].t-=M5;
-    assert.notEqual(swingPlan(a,side).state[0],'ENTER NOW');
+    assert.notEqual(swingPlan(a,side).state[0],'SWING TRIGGER');
     a.c5[0].t+=M5;a.t15={dir:dir===1?'down':'up'};
-    assert.notEqual(swingPlan(a,side).state[0],'ENTER NOW');
+    assert.notEqual(swingPlan(a,side).state[0],'SWING TRIGGER');
   });
   test(side+' trend pullback respects both edges of the zone',()=>{
     const a=make();a.c4=bars(values.map(v=>200-mirror(v)),H4);
@@ -146,3 +146,53 @@ for (const dir of [1,-1]){
     assert.ok(x.zone[0]<x.zone[1]);
   });
 }
+
+function candidate(dir){
+  const want=dir>0?'up':'down', px=100+dir*.1;
+  const scan={st:'held',ev:[{e:'break',rv:1.6,t:0},{e:'held',t:H1}]};
+  const inactive={st:'below',ev:[]};
+  const setup={status:'Confirmed',trig:100,inv:100-dir*.6}, other={status:'Watching'};
+  return {sym:'BTC',q:{markPrice:500},t1:{dir:want},t15:{dir:want},
+    c1:[bar(H1,px)], c5:[bar(2*H1-M5,px),{...bar(2*H1,500),closed:false}],
+    st:{trend:want,now:H1,sw4:[{p:100},{p:100+dir*6}],sup:dir<0?scan:inactive,res:dir>0?scan:inactive},
+    sc:{bull:dir>0?setup:other,bear:dir<0?setup:other}};
+}
+for (const d of [1,-1]){
+  const name=d>0?'BUY':'SELL';
+  test('strict '+name+' uses completed prices, never live ticks or projected targets',()=>{
+    const a=candidate(d);
+    const signal=overall(a);
+    assert.equal(signal.label,name);
+    assert.equal(signal.paper.entry,100+d*.1);
+    assert.equal(signal.paper.tgt,100+d*6);
+    a.c5.at(-1).c=1;a.q.markPrice=1;
+    assert.deepEqual(overall(a),signal);
+    a.st.sw4.pop();
+    assert.equal(overall(a).label,'WAIT');
+    assert.match(overall(a).brief,/No marked/);
+  });
+  test('strict '+name+' rejects stale, opposed, late or low-reward setups',()=>{
+    for (const change of [
+      a=>a.st.now+=2*H1, a=>a.st.trend='mixed', a=>a.t1=null, a=>a.t15.dir='mixed',
+      a=>a.c5[0].c=100+d*.31, a=>a.c5[0].c=100, a=>a.st.sw4.push({p:100+d*.5}),
+      a=>a.c5.shift(), a=>a.c5.push(bar(2*H1+M5,100+d*.1))
+    ]){
+      const a=candidate(d);change(a);
+      assert.equal(overall(a).label,'WAIT',String(change));
+    }
+  });
+  test('strict '+name+' will not recycle a touched target or lost level',()=>{
+    for (const v of [100-d,100+6*d]){
+      const a=candidate(d);
+      a.c5=[a.c5[0],bar(2*H1,v),bar(2*H1+M5,100+d*.1)];
+      assert.equal(overall(a).label,'WAIT');
+    }
+  });
+}
+test('standalone higher low remains visible but cannot issue a strict BUY',()=>{
+  const a=candidate(1);
+  a.sc.bull.via='turn';a.st.res={st:'below',ev:[]};a.st.hl={L1:90,pl:95};a.st.R=100;
+  assert.equal(baseRead(a).label,'BUY');
+  assert.equal(overall(a).label,'WAIT');
+  assert.match(overall(a).brief,/Higher low/);
+});

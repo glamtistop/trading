@@ -1,6 +1,12 @@
 # NAZ RADAR changes
 
-## 2026-12-25
+## 2026-12-25 · Strict signals
+
+- Enabled the same strict default on Radar, Plan and Scan. Added an explanation for each rejected setup, a calculator shortcut for qualifying setups and a saved Classic comparison option.
+- Require aligned 4h, 1h and 15m trends, a fresh volume-confirmed retest, a completed 5m close in range and at least 2R to the first marked target after modeled fees and slippage. Higher lows alone remain watch conditions.
+- Added long and short tests for expired signals, late entries, missing data, opposing trends, insufficient reward and lost levels.
+
+## 2026-12-25 · Radar reliability
 
 - Placed the two 4h levels, next 1h close, bid/ask split and timeframe trends above the chart. Added a closed-candle checklist and a Scan tab with SELL, BUY and retest filters.
 - Required strict swings and a true high-volume crossing. Reset failed retests and disallow a higher-low turn if the pullback touched the prior low.
