@@ -225,7 +225,10 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .chips>:first-child{margin-left:auto}.chips>:last-child{margin-right:auto}
 .bnav{justify-content:center;grid-auto-columns:minmax(0,150px)}
 @media(min-width:700px){.menu{grid-template-columns:repeat(5,1fr)}.sheet .shead,.sheet .tvbar{max-width:none}}
-#toast{text-align:center}
+#toast{position:fixed;top:auto;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,550px);border-radius:12px;text-align:center;z-index:41;pointer-events:none}
+#mini:empty{display:none}
+body:has(#pg-home[hidden]) #mini{display:none}
+body:has(#pg-home[hidden]):has(#pg-plan[hidden]) #fresh{display:none}
 .flag{padding:6px 8px;border-left:4px solid var(--amb);background:var(--card);font-size:14px}
 details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 ul.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
@@ -252,6 +255,59 @@ tbody tr[data-c]{cursor:pointer}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0 2px 7.5em;text-align:left!important}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut);font-size:13px}}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
 .log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:14px}.log li{border-top:1px solid var(--line);padding-top:6px}
+/* Radar overview */
+:root{--red:light-dark(#c81b40,#ff607c);--accent:light-dark(#006e7d,#54e5f6)}
+html{scroll-padding-block:24px 90px}
+.tbrow h1{animation:none;letter-spacing:.03em;text-shadow:0 0 17px #00e5ff66}
+.tbrow h1::before{content:"";display:inline-block;width:.72em;height:.72em;border:2px solid #54e5f6;border-radius:50%;margin-right:.35em;background:radial-gradient(circle,#54e5f6 14%,transparent 17% 43%,#54e5f6 46% 49%,transparent 52%),conic-gradient(transparent 65%,#54e5f6aa 95%,transparent 95%)}
+.topbar #menuBtn{border-color:#38505d;box-shadow:none;font-size:14px}
+#fresh{color:#b8bdcb;font-variant-numeric:tabular-nums}
+.chips{scroll-padding-inline:max(4vw,14px);padding-bottom:4px;scrollbar-width:thin}
+.chips .cc{min-width:106px;padding:6px 10px;gap:0;border-radius:9px;line-height:1.35}
+.cc .t{font-size:14px}.cc .ico{width:20px;height:20px}.cc .p{font-size:14px}
+.chips .cc[aria-pressed=true]{border:1.5px solid var(--accent);box-shadow:none}
+.cbwrap{padding-top:6px}
+.coinbar{margin:0;gap:3px 10px;padding:12px 14px 10px;border-radius:14px 14px 0 0;background:#0c101a}
+.coinbar .cbflow{display:flex;align-items:center;gap:8px;flex-basis:100%;font-size:14px;min-height:32px}
+.cbflow i{height:6px;flex:1;border-radius:8px;background:linear-gradient(to right,#35d499 var(--bid),#0c101a var(--bid) calc(var(--bid) + 2px),#ff607c calc(var(--bid) + 2px))}
+.coinbar .cbst{margin-left:auto;padding:3px 9px;border-radius:6px;background:#ffffff0d;font-size:17px}
+.levelstrip{display:grid;grid-template-columns:1fr 1fr .94fr;gap:6px;background:#141a27;border-top:1px solid #293244;color:#f6f8ff;color-scheme:dark;border-radius:0 0 14px 14px;padding:11px 0;font-variant-numeric:tabular-nums}
+.levelstrip>div{display:grid;padding-inline:clamp(7px,2.7vw,18px);line-height:1.45;align-content:start;overflow-wrap:anywhere}
+.levelstrip>div+div{border-left:1px solid #303847}
+.levelstrip span,.levelstrip small{font-size:12px;color:#bfc8d9}
+.levelstrip span{font-weight:700}.levelstrip span.up{color:#50e7b0}.levelstrip span.dn{color:#ff8aa0}
+.levelstrip b{font-size:clamp(15px,4.1vw,20px)}
+.tfall{margin:10px 0}.tfc span{font-size:14px}.tfc b{font-size:13px}
+.tfc.on{border-color:var(--accent);background:var(--card)}.tfc.on span{color:var(--accent)}
+#evidence{margin:12px 0;display:grid;gap:10px}
+#evidence article{border-radius:10px;background:var(--card);padding:12px}
+#read{display:inline-block;border-radius:7px;font-size:28px}
+#sec-setup,#sec-flow{border-top:1px solid var(--line);padding-block:16px}
+#sec-chart .fig{border-color:var(--line);border-radius:10px}
+#sec-chart .legend{font-size:12px;gap:4px;grid-template-columns:repeat(3,1fr)}
+#sec-chart .legend i{width:16px;margin-right:4px}
+.bnav button[aria-current=page]{color:var(--accent)}
+.seg button,button.sm,details summary{min-height:42px}
+details summary{padding-block:10px}
+.stat .v,.keyd dd,.card,.tfnow{overflow-wrap:anywhere}
+.keyd dl{column-gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+@media(max-width:490px){
+  .coinbar .ico{width:22px;height:22px}.coinbar .cbsym,.coinbar .cbpx{font-size:19px}
+  .coinbar{font-size:14px}.chips{scrollbar-width:none}
+  .wlh,.wlr{grid-template-columns:1.2fr 1fr .98fr .83fr 32px;gap:4px}
+  .wlr .cell.r{font-size:12px;overflow-wrap:anywhere;white-space:normal}
+  .wlr .rm{width:32px}.wlr .cell{gap:4px}.wlr .nm b{font-size:14px}
+  .bnav button{font-size:11px}
+  #sec-chart .legend{grid-template-columns:1fr 1fr}
+}
+@media(max-width:370px){.wlr .ico{display:none}.levelstrip small,.levelstrip span{font-size:11px}.tbrow h1{font-size:20px}.tfc b{font-size:12px}.coinbar .cbsym,.coinbar .cbpx{font-size:16px}}
+@media(min-width:920px){
+  .page,.tbrow,.menu,#mini,footer.band,.setbody{max-width:1120px}
+  .tbrow #fresh{flex-basis:auto;margin:0;order:0}
+  .coinbar .cbflow{flex:0 1 35%;margin-left:12px}
+  .levelstrip>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+  .chips .cc{flex:1}.fig:not(.swfig){min-height:410px}
+}
 </style>
 </head>
 <body>
@@ -266,7 +322,7 @@ tbody tr[data-c]{cursor:pointer}
 <section class="coins" id="top" aria-label="Your coins">
   <div id="homeTools"><div class="ctools" id="coinTools">
   <div class="crow">
-    <input id="pq" type="search" placeholder="Search coins, e.g. DOGE, LINK, xyz:GOLD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search coins to add" aria-controls="picker">
+    <input id="pq" type="search" placeholder="Search coins" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search coins to add" aria-controls="picker">
     <button type="button" class="ic" id="addb" aria-label="Add the coin you typed">+</button>
     <button type="button" class="ic" id="delb" aria-label="Remove the selected coin">−</button>
   </div>
@@ -278,12 +334,14 @@ tbody tr[data-c]{cursor:pointer}
   <nav class="chips" id="chips" aria-label="Coins in your watchlist"></nav>
 </section>
 <div id="status" role="status"></div>
+<div id="marketView">
 
 <div class="sec cbwrap" id="cbwrap">
-  <div class="coinbar" id="coinbar" aria-live="polite"><span class="cbsym" id="symName">—</span><span class="cbpx num" id="price">—</span><span class="num" id="chg"></span><a href="#sec-setup" class="cbst am" id="cbStat" data-jump="sec-setup">…</a><a href="#sec-flow" class="cbflow" id="cbFlow" data-jump="sec-flow"></a></div>
+  <div class="coinbar" id="coinbar"><span class="cbsym" id="symName">—</span><span class="cbpx num" id="price">—</span><span class="num" id="chg"></span><a href="#sec-setup" class="cbst am" id="cbStat" data-jump="sec-setup">…</a><a href="#sec-flow" class="cbflow" id="cbFlow" data-jump="sec-flow"></a></div>
+  <div id="levels" class="levelstrip"></div>
 </div>
 <section class="sec" id="sec-chart" aria-label="Chart">
-  <div class="tfs" id="tfsel" role="group" aria-label="Chart timeframe"><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="15m" aria-pressed="false">15m</button><button type="button" data-tf="5m" aria-pressed="false">5m</button></div>
+  <div class="tfall" id="tfAll" role="group" aria-label="Chart timeframe and trend"></div>
   <div class="fig"><canvas id="cv" role="img" aria-label="Candles with support, resistance, targets and setup-fails levels"></canvas></div>
   <div class="legend">
     <span><i style="border-color:var(--grn)"></i>Support</span>
@@ -292,17 +350,14 @@ tbody tr[data-c]{cursor:pointer}
     <span><i style="border-color:var(--red);border-top-style:dashed"></i>Target ↓</span>
     <span><i style="border-color:var(--red);border-top-style:dotted"></i>Fails ↑ / ↓ (setup fails)</span>
     <span><i style="border-color:var(--ink);border-top-style:dashed"></i>Entry (calculator)</span></div>
-  <div class="tfall" id="tfAll"></div>
+
   <div id="tfNow" class="tfnow"></div>
 </section>
 
-<section class="sec" id="sec-key" aria-label="Key data points">
-  <div class="keyd" id="keyd" aria-live="polite"><div class="small mut">Loading key data…</div></div>
-</section>
-
 <section class="sec" id="sec-setup" aria-label="Buy, wait or sell">
-  <div class="stat-big am" id="read">Loading…</div>
+  <div class="stat-big am" id="read" role="status">Loading…</div>
   <p id="readTxt" style="margin:6px 0 0;font-size:17px"></p>
+  <div id="evidence"></div>
   <p class="small" id="sig1h" style="margin:8px 0 0"></p>
   <div class="inst small mut" id="inst"></div>
 </section>
@@ -310,19 +365,24 @@ tbody tr[data-c]{cursor:pointer}
 <section class="sec" id="sec-flow" aria-label="Buyers versus sellers">
   <div class="flow" id="flow" aria-live="off"></div>
 </section>
+<section class="sec" id="sec-key" aria-label="Key data points">
+  <div class="keyd" id="keyd"><div class="small mut">Loading key data…</div></div>
+</section>
+
+</div>
 <div id="homePlanSlot"><div id="planBlock">
   <section class="sec" id="sec-plan" aria-label="Trade plan">
   <h2 class="homeonly">Trade plan <span class="mut pgcoin" data-coin></span></h2>
   <div class="seg sidesel" id="sidesel" role="group" aria-label="Which side you trade"><span class="small mut">I mostly trade:</span><button type="button" data-side="both" aria-pressed="false">Both sides</button><button type="button" data-side="short" aria-pressed="false">Short</button><button type="button" data-side="long" aria-pressed="false">Long</button></div>
-  <div class="card" id="mytrade" aria-live="polite"></div>
-  <div class="card" id="quick" aria-live="polite"></div>
+  <div class="card" id="mytrade"></div>
+  <div class="card" id="quick"></div>
   <div class="card" id="shortplan" aria-live="polite"><h3>Short plan</h3><p class="small mut">Loading…</p></div>
   <div class="card" id="longplan" aria-live="polite"><h3>Long plan</h3><p class="small mut">Loading…</p></div>
 </section>
 
   <section class="band" id="sec-calc" aria-labelledby="h-plan">
   <h2 id="h-plan">Profit and loss calculator <span class="tag mut">paper trade</span></h2>
-  <p class="small mut">Filled in from the setup above as an example entry at the trigger level. Change any number. Nothing here places an order. Fees are an assumption: check your own BYDFi rate.</p>
+  <p class="small mut">Example values come from the selected setup. Change any number. Nothing here places an order. Fees are an assumption: check your own BYDFi rate.</p>
   <div class="plan">
     <label>Side<select id="p_side"><option value="long">Long</option><option value="short">Short</option></select></label>
     <label>Entry<input id="p_entry" type="number" step="any" inputmode="decimal"></label>
@@ -336,10 +396,11 @@ tbody tr[data-c]{cursor:pointer}
     <label>Hours held (funding)<input id="p_hrs" type="number" step="any" inputmode="decimal" value="24"></label>
   </div>
   <div class="row" style="margin-top:10px"><button id="p_reset" type="button">Reset to the setup</button></div>
-  <div class="verdict" id="p_verdict">—</div>
+  <div class="verdict" id="p_verdict" role="status">—</div>
   <div class="small" id="p_why"></div>
   <div class="out" id="p_out"></div>
   <p class="small mut" id="p_px" style="margin-top:12px"></p>
+  <p class="small mut">Size includes estimated fees and slippage on entry and exit, plus funding paid at a constant rate. Expected funding credits never increase size. Actual losses can exceed this estimate. Liquidation is not modeled.</p>
   <p class="small mut">Mark price vs last price: a stop order on BYDFi can trigger on either one. Check the "trigger by" setting in the BYDFi order ticket so your stop fires when you expect.</p>
 </section>
 </div></div>
@@ -377,9 +438,9 @@ tbody tr[data-c]{cursor:pointer}
   <p class="small mut">Runs the same rules on every coin in your watchlist. Add coins on the Watchlist page. Prices come from one shared Hyperliquid call, so scanning is quick.</p>
   <div class="row"><button class="pri" id="scanGo" type="button">Scan watchlist</button><span class="small mut" id="scanStat"></span></div>
   <div class="row seg" id="flt" role="group" aria-label="Filter" style="margin-top:8px">
-    <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="reclaim" aria-pressed="false">Support reclaimed</button><button type="button" data-f="held" aria-pressed="false">Breakout held</button><button type="button" data-f="broke" aria-pressed="false">Support broke</button><button type="button" data-f="squeeze" aria-pressed="false">Possible squeeze</button><button type="button" data-f="hl" aria-pressed="false">Higher low turned</button>
+    <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="SELL" aria-pressed="false">SELL</button><button type="button" data-f="BUY" aria-pressed="false">BUY</button><button type="button" data-f="pending" aria-pressed="false">Retest pending</button><button type="button" data-f="reclaim" aria-pressed="false">Support reclaimed</button><button type="button" data-f="held" aria-pressed="false">Breakout held</button><button type="button" data-f="broke" aria-pressed="false">Support broke</button><button type="button" data-f="squeeze" aria-pressed="false">Possible squeeze</button><button type="button" data-f="hl" aria-pressed="false">Higher low turned</button>
   </div>
-  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Coin</th><th>Status</th><th>Signal</th><th>4h trend</th><th class="r">Price</th><th class="r">24h</th><th class="r">Funding/yr</th></tr></thead><tbody id="scanTab"><tr><td colspan="7" class="mut">Not scanned yet.</td></tr></tbody></table></div>
+  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Coin</th><th>Status</th><th>Signal</th><th>4h trend</th><th class="r">Price</th><th class="r">24h</th><th class="r">Funding/h</th></tr></thead><tbody id="scanTab"><tr><td colspan="7" class="mut">Not scanned yet.</td></tr></tbody></table></div>
 </section>
 </main>
 
@@ -394,12 +455,13 @@ tbody tr[data-c]{cursor:pointer}
 </section>
 </main>
 
-<footer class="band small mut">Study tool, not financial advice. Every label is a mechanical check of visible rules on completed candles; it doesn't predict price. Free data sources: prices, candles, funding and open interest from the <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noopener noreferrer">Hyperliquid public API</a> (BYDFi prices can differ slightly); open-interest history for the scanner from Binance USD-M futures (OKX as backup); headlines from CoinDesk, Cointelegraph and Decrypt RSS; economic events from Forex Factory.</footer>
+<footer class="band small mut">Study tool, not financial advice. Every label is a mechanical check of visible rules on completed candles; it doesn't predict price. Free data sources: prices, candles, funding and open interest from the <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noopener noreferrer">Hyperliquid public API</a> (BYDFi prices can differ slightly); market data and icons from CoinGecko, open-interest history for the scanner from Binance USD-M futures (OKX as backup); headlines from CoinDesk, Cointelegraph and Decrypt RSS; economic events from Forex Factory.</footer>
 <nav class="bnav" id="bnav" aria-label="Main">
   <button type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span>Radar</span></button>
   <button type="button" data-nav="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Watchlist</span></button>
   <button type="button" data-nav="chart" id="navChart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="7" width="5" height="9" rx="1" fill="currentColor"/><rect x="14.5" y="5" width="5" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Chart</span></button>
   <button type="button" data-nav="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Plan</span></button>
+  <button type="button" data-nav="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m-2-3h22"/></svg><span>Scan</span></button>
   <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Settings</span></button>
 </nav>
 
@@ -435,8 +497,10 @@ function swings(cs, k, tf){
     if (!cs[i+k].closed) continue;
     let hi = true, lo = true;
     for (let j = i-k; j <= i+k; j++){ if (j === i) continue;
-      if (j < i){ if (cs[j].h >= cs[i].h) hi = false; if (cs[j].l <= cs[i].l) lo = false; }
-      else { if (cs[j].h > cs[i].h) hi = false; if (cs[j].l < cs[i].l) lo = false; } }
+      if (!cs[j].closed || cs[j].h >= cs[i].h) hi = false;
+      if (!cs[j].closed || cs[j].l <= cs[i].l) lo = false;
+    }
+    if (!cs[i].closed) continue;
     const conf = cs[i+k].t + tf;
     if (hi) out.push({type:'H', t:cs[i].t, p:cs[i].h, conf});
     if (lo) out.push({type:'L', t:cs[i].t, p:cs[i].l, conf});
@@ -454,7 +518,9 @@ function levelScan(cs, L, from, rv, volX, tolPct){
   const tol = Math.abs(L)*tolPct/100, ev = []; let st = null;
   for (let i = 0; i < cs.length; i++){
     const b = cs[i]; if (b.t < from) continue; if (!b.closed) break;
-    if (st === null) st = b.c > L ? 'pre' : 'below';
+    if (st === null) st = (cs[i-1]?.c ?? b.c) > L ? 'pre' : 'below';
+    // A light crossing needs a reset. Volume on a later continuation is not a break.
+    if (st === 'weak' && b.c > L) continue;
     if (st === 'pre'){ if (b.c <= L) st = 'below'; continue; }
     if (st === 'below' || st === 'weak'){
       if (b.c > L){ const strong = rv[i] != null && rv[i] >= volX; st = strong ? 'broken' : 'weak'; ev.push({t:b.t, e: strong ? 'break' : 'weakbreak', rv:rv[i], i}); continue; }
@@ -473,7 +539,7 @@ function higherLow(c4, k){
   const L1 = sw.filter(x => x.type === 'L' && x.t < H.t).pop(); if (!L1) return {state:'none'};
   const hi = cs.findIndex(c => c.t === H.t); let st = 'pullback', pl = Infinity, plI = -1, confT = null;
   for (let j = hi+1; j < cs.length; j++){ const b = cs[j];
-    if (b.c < L1.p){ st = 'broken'; break; }
+    if (b.l <= L1.p){ st = 'broken'; break; }
     if (st === 'pullback'){ if (b.l < pl){ pl = b.l; plI = j; } else if (plI >= 0 && b.c > cs[plI].h){ st = 'turned'; confT = b.t; } if (b.c > H.p) st = 'running'; }
     else { if (b.c < pl){ st = 'pullback'; confT = null; pl = b.l; plI = j; } else if (b.c > H.p) st = 'running'; } }
   return {state:st, confT, fresh: !!confT && confT >= cs[cs.length-1].t - 2*H4, L1:L1.p, pl: isFinite(pl) ? pl : null, trigger: plI >= 0 ? cs[plI].h : null};
@@ -530,7 +596,7 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(
 
 /* ---------- data: free public sources ---------- */
 const HL = 'https://api.hyperliquid.xyz/info';
-let useProxy = true;
+let proxyRetryAt = 0;
 const E = (code, msg) => Object.assign(new Error(msg || code), {code});
 async function getJSON(url, ms){
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 15000);
@@ -543,42 +609,66 @@ async function getJSON(url, ms){
   finally { clearTimeout(tm); }
 }
 async function hlDirect(body){
-  const r = await fetch(HL, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
-  if (!r.ok) throw E(r.status === 429 ? 'rate_limited' : 'unknown_coin');
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
+  try {
+  const r = await fetch(HL, {signal:ctl.signal, method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw E(r.status === 429 ? 'rate_limited' : r.status === 422 ? 'unknown_coin' : 'upstream');
   const j = await r.json(); if (j == null) throw E('unknown_coin'); return j;
+  } finally { clearTimeout(timer); }
 }
 async function hl(q, body){
-  if (useProxy){
+  if (Date.now() >= proxyRetryAt){
     try { return await getJSON('/api/hl?' + new URLSearchParams(q)); }
-    catch(e){ if (e.code === 'unknown_coin' || e.code === 'timeout' || e.code === 'rate_limited') throw e; useProxy = false; }
+    catch(e){ if (e.code === 'unknown_coin' || e.code === 'timeout' || e.code === 'rate_limited') throw e; proxyRetryAt = Date.now() + 30000; }
   }
   return hlDirect(body);
 }
 async function candles(sym, interval, limit){
-  const ms = TFMS[interval], start = (Math.floor(Date.now()/ms) - limit) * ms;
+  const ms = TFMS[interval], requested = Date.now(), start = (Math.floor(requested/ms) - limit) * ms;
   const arr = await hl({type:'candles', coin:sym, interval, start}, {type:'candleSnapshot', req:{coin:sym, interval, startTime:start, endTime:Date.now()}});
   if (!Array.isArray(arr)) throw E('format');
   if (!arr.length) throw E('unknown_coin');
-  const now = Date.now();
-  const cs = arr.map(r => ({t:+r.t, o:+r.o, h:+r.h, l:+r.l, c:+r.c, v:+r.v})).filter(c => isFinite(c.t) && isFinite(c.c)).sort((a,b) => a.t - b.t);
-  cs.forEach(c => c.closed = c.t + ms <= now);
-  return {cs, stored: now};
+  return {cs: normalizeBars(arr, ms, requested), stored: requested};
 }
-const CTX = {};
+// A request crossing a boundary cannot certify a close. Never promote a ticking bar.
+function normalizeBars(arr, ms, requested){
+  const bucket = Math.floor(requested/ms)*ms;
+  const cs = arr.map(r => {
+    const c = {t:+r.t,o:+r.o,h:+r.h,l:+r.l,c:+r.c,v:+r.v};
+    if (!Object.values(c).every(Number.isFinite) || c.t%ms || c.l <= 0 ||
+        c.l > Math.min(c.o,c.c) || c.h < Math.max(c.o,c.c) ||
+        r.v == null || r.v === '' || c.v < 0) throw E('format');
+    return {...c,closed:c.t < bucket};
+  }).sort((a,b) => a.t-b.t);
+  if (cs.some((c,i) => i && c.t === cs[i-1].t)) throw E('format');
+  if (cs.filter(c => c.closed).at(-1)?.t !== bucket-ms || cs.at(-1).t > bucket) throw E('stale');
+  return cs;
+}
+const CTX = Object.create(null), inflight = new Map();
 async function ctxs(dex){
+  if (inflight.has(dex)) return inflight.get(dex);
+  const task = readContexts(dex);
+  inflight.set(dex,task);
+  try { return await task; } finally { inflight.delete(dex); }
+}
+async function readContexts(dex){
   const k = dex || '', c = CTX[k]; if (c && Date.now() - c.t < 4000) return c.map;
   const j = await hl({type:'ctx', dex:k}, k ? {type:'metaAndAssetCtxs', dex:k} : {type:'metaAndAssetCtxs'});
   if (!Array.isArray(j) || !j[0] || !Array.isArray(j[0].universe)) throw E('format');
-  const map = {}; j[0].universe.forEach((u, i) => { if (!u.isDelisted) map[u.name] = j[1][i]; });
+  const map = Object.create(null); j[0].universe.forEach((u, i) => { if (!u.isDelisted) map[u.name] = j[1][i]; });
   CTX[k] = {t: Date.now(), map}; return map;
 }
 async function quote(sym){
   const dex = sym.includes(':') ? sym.split(':')[0] : '', m = await ctxs(dex), x = m[sym];
   if (!x) throw E('unknown_coin');
   const mk = +x.markPx, prev = +x.prevDayPx;
-  return {markPrice: mk, fundingRate: +x.funding, openInterest: +x.openInterest, change24h: prev > 0 ? (mk/prev - 1)*100 : NaN, midPx: x.midPx != null ? +x.midPx : null, oraclePx: +x.oraclePx, vol24: +x.dayNtlVlm};
+  if (!Number.isFinite(mk) || mk <= 0) throw E('format');
+  return {markPrice: mk,prev, fundingRate: x.funding == null ? NaN : +x.funding, openInterest: x.openInterest == null ? NaN : +x.openInterest, change24h: prev > 0 ? (mk/prev - 1)*100 : NaN, midPx: x.midPx != null ? +x.midPx : null, oraclePx: x.oraclePx == null ? NaN : +x.oraclePx, vol24: +x.dayNtlVlm};
 }
 const ERR = {
+  stale: 'Waiting for the latest completed candles. Signals are paused.',
+  upstream: 'The market feed is unavailable. Tap Retry.',
+  delayed: 'Price refresh interrupted. Signals are paused until the feed recovers.',
   unknown_coin: 'Hyperliquid doesn\'t list that market. Check the symbol (for example BTC, SOL, or xyz:GOLD for builder markets).',
   rate_limited: 'Hyperliquid is rate-limiting right now. Tap Retry in a minute.',
   timeout: 'The data source didn\'t answer in time. Tap Retry.',
@@ -612,12 +702,17 @@ function chips(){
 function pickCoin(c){ if (c !== cur){ cur = c; saveCoins(); chips(); load(cur); } }
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) pickCoin(b.dataset.c); });
 function addCoin(sym){
-  sym = normSym(sym); if (!sym || sym.length > 20) return;
+  sym = normSym(sym); if (!/^([a-z]{1,12}:)?[A-Za-z0-9]{1,20}$/.test(sym)){
+    toast('Check the symbol. Try BTC, SOL or xyz:GOLD.'); return false;
+  }
   if (!coins.includes(sym)){
-    if (coins.length >= MAXC){ toast(`You have ${MAXC} coins in your watchlist. Remove one first.`); renderPicker(); return; }
+    if (coins.length >= MAXC){ toast(`You have ${MAXC} coins in your watchlist. Remove one first.`); renderPicker(); return false; }
+    if (MARKETS.length && !sym.includes(':') && !MARKETS.includes(sym)){
+      toast('No matching Hyperliquid market. Check the symbol.'); return false;
+    }
     coins.push(sym); removed = removed.filter(x => x !== sym); store.set('sdl_user_set', true);
   }
-  cur = sym; saveCoins(); closePicker(); chips(); load(cur);
+  cur = sym; saveCoins(); closePicker(); chips(); load(cur); return true;
 }
 function removeCoin(r){
   if (coins.length <= 1 || !coins.includes(r)) return; const i = coins.indexOf(r);
@@ -656,7 +751,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topbar') && !$
 
 
 /* ---------- coin cards, icons, key data points ---------- */
-const QUOTES = {}; let STATS = store.get('sdl_stats', {});
+const QUOTES = Object.create(null); let STATS = store.get('sdl_stats', {});
 const cgKey = c => String(c).replace(/^[a-z]+:/, '').replace(/^k(?=[A-Z])/, '').toUpperCase();
 function iconHtml(c, cls){ const st = STATS[cgKey(c)], b = BASE(c), hue = [...b].reduce((a, ch) => a + ch.charCodeAt(0)*37, 0) % 360;
   const fb = `<span class="ico fb ${cls || ''}" style="background:hsl(${hue} 55% 42%)" aria-hidden="true">${esc(b.replace(/^k(?=[A-Z])/, '').slice(0, 1))}</span>`;
@@ -667,8 +762,8 @@ function paintChips(){
   $('chips').innerHTML = coins.map(c => { const q = QUOTES[c];
     return `<button type="button" class="cc" data-c="${esc(c)}" aria-pressed="${c === cur}"><span class="t">${iconHtml(c)}${esc(c)}</span><span class="p">${q ? fp(q.px) : '—'}</span><span class="ch">${chgHtml(q)}</span></button>`; }).join('');
   const box = $('chips'), on = box.querySelector('[aria-pressed=true]');
-  if (on && !$('pg-home').hidden){ /* slide the chip row sideways only; never scroll the page (scrollIntoView would jump you back up to the chart on every refresh) */
-    const r = on.getBoundingClientRect(), br = box.getBoundingClientRect();
+  if (on && box.dataset.selected !== cur && !$('pg-home').hidden){ /* slide the chip row sideways only; never scroll the page (scrollIntoView would jump you back up to the chart on every refresh) */
+    box.dataset.selected = cur; const r = on.getBoundingClientRect(), br = box.getBoundingClientRect();
     if (r.left < br.left) box.scrollLeft -= br.left - r.left + 14; else if (r.right > br.right) box.scrollLeft += r.right - br.right + 14; }
   renderWatch();
 }
@@ -680,7 +775,7 @@ function renderWatch(){
     return `<div class="wlr${c === cur ? ' on' : ''}" role="row" data-c="${esc(c)}"><button type="button" class="cell sy" role="cell" aria-label="Show ${esc(c)}">${iconHtml(c)}<span class="nm"><b>${esc(c)}</b><small>${esc(st.name || BASE(c))}</small></span></button>`
       + `<span class="cell r num" role="cell">${q ? fp(q.px) : '—'}</span><span class="cell r num ${cls}" role="cell">${d != null ? sg + chgAmt(q.px, d) : '—'}</span><span class="cell r num ${cls}" role="cell">${p != null ? sg + Math.abs(p).toFixed(2) + '%' : '—'}</span>`
       + `<button type="button" class="rm" data-rm="${esc(c)}" aria-label="Remove ${esc(c)} from watchlist"${coins.length <= 1 ? ' disabled' : ''}>✕</button></div>`; }).join('');
-  $('coinCount').textContent = `${coins.length} of ${MAXC} coins. Tap a coin to see its chart, levels and key data.`; $('delb').disabled = coins.length <= 1;
+  $('coinCount').textContent = `${coins.length} of ${MAXC} coins. Tap a coin to see its chart, levels and key data.`; $('delb').disabled = coins.length <= 1 || !coins.includes(cur);
   $('wlChart').innerHTML = coins.map(c => `<div class="cr"><span class="t">${iconHtml(c)}${esc(c)}${c === CHARTED ? '<span class="tag up">CHARTED</span>' : ''}</span><button type="button" class="sm${c === CHARTED ? ' pri' : ''}" data-chart="${esc(c)}" aria-label="Chart ${esc(c)}">Chart</button></div>`).join('');
 }
 $('wlRows').addEventListener('click', e => { const rm = e.target.closest('[data-rm]'); if (rm){ removeCoin(rm.dataset.rm); return; }
@@ -690,9 +785,9 @@ async function refreshQuotes(){
   try { const dexes = [...new Set(coins.filter(c => c.includes(':')).map(c => c.split(':')[0]))];
     const maps = await Promise.all([ctxs('')].concat(dexes.map(d => ctxs(d).catch(() => ({})))));
     const all = Object.assign({}, ...maps);
-    coins.forEach(c => { const x = all[c]; if (x){ const px = +x.markPx, prev = +x.prevDayPx; QUOTES[c] = {px, prev: prev > 0 ? prev : null, vol: +x.dayNtlVlm, oi: +x.openInterest*px, f: +x.funding}; } });
+    coins.forEach(c => { const x = all[c]; if (x && +x.markPx > 0){ const px = +x.markPx, prev = +x.prevDayPx; QUOTES[c] = {px, prev: prev > 0 ? prev : null, vol: +x.dayNtlVlm, oi: x.openInterest == null ? NaN : +x.openInterest*px, f: x.funding == null ? NaN : +x.funding}; } else delete QUOTES[c]; });
     paintChips();
-  } catch(e){}
+  } catch(e){ coins.forEach(c => delete QUOTES[c]); paintChips(); }
 }
 async function fetchStats(list){
   const q = '?syms=' + encodeURIComponent(list.join(','));
@@ -707,25 +802,27 @@ const STAT_SRC = 'Price, volume, open interest and funding: Hyperliquid. Market 
 
 let statsBusy = false;
 async function refreshStats(){
-  const t = store.get('sdl_stats_t', 0), need = coins.filter(c => !STATS[cgKey(c)]);
-  if (statsBusy || (!need.length && Date.now() - t < 600000)) return; statsBusy = true;
-  try { const got = await fetchStats(coins); Object.assign(STATS, got); store.set('sdl_stats', STATS); store.set('sdl_stats_t', Date.now()); paintChips(); renderKey(); renderBar(); }
+  const list = [...new Set([cur,...coins])].filter(c => !c.includes(':'));
+  const t = store.get('sdl_stats_t', 0), need = list.filter(c => !STATS[cgKey(c)]);
+  if (!list.length || statsBusy || (!need.length && Date.now() - t < 600000)) return; statsBusy = true;
+  try { const got = await fetchStats(list); Object.assign(STATS, got); store.set('sdl_stats', STATS); store.set('sdl_stats_t', Date.now()); paintChips(); renderKey(); renderBar(); }
   catch(e){} finally { statsBusy = false; }
 }
 const big = v => v == null || !isFinite(v) ? '—' : v >= 1e12 ? (v/1e12).toFixed(2) + 'T' : v >= 1e9 ? (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? (v/1e3).toFixed(2) + 'K' : v.toFixed(2);
 function renderKey(){
   const box = $('keyd'); if (!A || A.sym !== cur) return;
-  const c = cur, q = QUOTES[c] || {}, st = STATS[cgKey(c)] || {}, cs = A.c1;
+  const c = cur, q = {px:A.q.markPrice, prev:A.q.prev, vol:A.q.vol24}, st = !c.includes(':') && STATS[cgKey(c)] || {}, cs = A.c1;
+  const ath = st.ath && st.ath * (/^k[A-Z]/.test(c) ? 1000 : 1);
   const day = cs.filter(x => x.t >= Date.now() - 24*H1), hi = day.length ? Math.max(...day.map(x => x.h)) : null, lo = day.length ? Math.min(...day.map(x => x.l)) : null;
   const d0 = Math.floor(Date.now()/864e5)*864e5, open = (cs.find(x => x.t >= d0) || {}).o;
-  const px = A.sc ? A.sc.px : q.px, f = q.f != null ? q.f : +A.q.fundingRate, oi = q.oi != null ? q.oi : +A.q.openInterest*px;
+  const px = +A.q.markPrice, f = +A.q.fundingRate, oi = +A.q.openInterest*px;
   const rows = [
     ['Price', fd(px)], ['24h change', chgHtml(q.px ? q : {px, prev: q.prev})], ['Previous close', q.prev ? fd(q.prev) : '—'],
     ['Open (00:00 UTC)', open ? fd(open) : '—'], ["Day's range (24h)", lo != null ? `${fd(lo)} — ${fd(hi)}` : '—'],
     q.vol ? ['Perp volume 24h', '$' + big(q.vol)] : null, st.vol ? ['Volume 24h, all exchanges', '$' + big(st.vol)] : null,
     isFinite(oi) ? ['Open interest', '$' + big(oi)] : null, isFinite(f) ? ['Funding rate', `${(f*100).toFixed(4)}%/h · ${(f*100*24*365).toFixed(1)}%/yr`] : null,
     st.mcap ? ['Market capitalization', '$' + big(st.mcap) + (st.rank ? ` · rank #${st.rank}` : '')] : null, st.fdv ? ['Fully diluted market cap', '$' + big(st.fdv)] : null,
-    st.ath ? ['All-time high', fd(st.ath) + (px ? ` <span class="dn small">${((px/st.ath - 1)*100).toFixed(1)}%</span>` : '')] : null,
+    ath ? ['All-time high', fd(ath) + (px ? ` <span class="dn small">${((px/ath - 1)*100).toFixed(1)}%</span>` : '')] : null,
     st.circ ? ['Circulating supply', big(st.circ)] : null, st.max ? ['Max supply', big(st.max)] : null, st.total ? ['Total supply', big(st.total)] : null
   ].filter(Boolean);
   box.innerHTML = `<div class="kh">${iconHtml(c)}<div class="nm"><b style="font-size:18px">${esc(c)}</b><br><span class="small mut">${esc(st.name || BASE(c))} · Key data points</span></div></div>
@@ -737,17 +834,17 @@ function renderKey(){
 const P = {k:2, volX:1.5, tol:0.3};
 const READ = {
   reject:['Drop could continue','dn','short','It closed below support on stronger volume, bounced, and was rejected at that level. Old support is acting as resistance.'],
-  holdUp:['Trend may be changing up','up','long','It closed above the last lower high on stronger volume and held it on the pullback.'],
-  brokeUp:['Broke the lower high · watch the pullback','am','long','A 1h close above the last lower high on stronger volume. The first pullback shows whether buyers defend it.'],
+  holdUp:['Trend may be changing up','up','long','It closed above the latest swing high on stronger volume and held it on the pullback.'],
+  brokeUp:['Broke resistance · watch the pullback','am','long','A 1h close above the latest swing high on stronger volume. The first pullback shows whether buyers defend it.'],
   brokeDown:['Broke support · watch the bounce','am','short','A 1h close below support on stronger volume. If the bounce is rejected there, the drop could continue.'],
-  contested:['Contested at the lower high','am','long','Price broke the last lower high but a later 1h candle closed back below it, or the break came on light volume.'],
+  contested:['Contested at resistance','am','long','Price broke the latest swing high but a later 1h candle closed back below it, or the break came on light volume.'],
   reclaim:['Support reclaimed','up','long','Price dipped below support and closed back above it within the last 12 hours.'],
   hlTurn:['Higher low turned up','up','long','The 4h pullback stayed above the previous swing low and a 4h candle closed back up.'],
   hlWatch:['Pulling back above the prior low','am','long','The 4h pullback is still above the previous swing low. Watch for a 4h close back up.'],
-  none:['No signal','mut',null,'Price is between the levels.']
+  none:['No signal','mut',null,'No qualifying setup yet.']
 };
 const BASE = s => s.includes(':') ? s.split(':')[1] : s;
-function levelsOf(a){ const s1 = swings(a.c1.slice(-96), 2, H1); return a.st.sw4.concat(s1).map(x => x.p); }
+function levelsOf(a){ const s1 = swings(a.c1.slice(-96), 2, H1); return (a.st.sw4 || []).concat(s1).map(x => x.p); }
 function sideStatus(r, now){
   const ev = r.ev, le = ev[ev.length-1];
   if (r.st === 'held') return 'Confirmed';
@@ -755,14 +852,21 @@ function sideStatus(r, now){
   return 'Watching';
 }
 function checklist(r, side){
+  if (r.st === 'below' || r.st === 'pre'){
+    const word = side === 'bull' ? 'above' : 'below';
+    const last = r.ev.at(-1);
+    const failed = last && ['lost','failed'].includes(last.e);
+    return [{ok:failed ? false : null, t: failed ? `Previous setup failed at ${pt(last.t+H1)}. Wait for a fresh break.` :
+      r.st === 'pre' ? 'Already beyond the level when tracking began. Wait for a reset.' : `Waiting for a 1h close ${word} the level.`}];
+  }
   const ev = r.ev, br = ev.filter(x => x.e === 'break' || x.e === 'weakbreak').pop(), held = ev.filter(x => x.e === 'held').pop(), bad = ev.filter(x => x.e === 'failed' || x.e === 'lost').pop();
   const word = side === 'bull' ? 'above' : 'below';
   const out = [];
-  out.push(br ? {ok:true, t:`A 1h candle closed ${word} the level (${pt(br.t)}).`} : {ok:null, t:`No 1h close ${word} the level yet.`});
-  out.push(br ? (br.e === 'break' ? {ok:true, t:`Volume ${br.rv.toFixed(2)}× its 20-bar average, above the 1.5× bar.`} : {ok:false, t:`Volume ${br.rv != null ? br.rv.toFixed(2) + '×' : 'n/a'}, under the 1.5× bar. Light-volume breaks don't count.`}) : {ok:null, t:'Volume check waits for a close through the level.'});
+  out.push(br ? {ok:true, t:`A 1h candle closed ${word} the level (${pt(br.t + H1)}).`} : {ok:null, t:`No 1h close ${word} the level yet.`});
+  out.push(br ? (br.e === 'break' ? {ok:true, t:`Volume ${br.rv.toFixed(2)}× its 20-bar average, meeting the 1.5× minimum.`} : {ok:false, t:`Volume ${br.rv != null ? br.rv.toFixed(2) + '×' : 'n/a'}, under the 1.5× bar. Light-volume breaks don't count.`}) : {ok:null, t:'Volume check waits for a close through the level.'});
   const rt = side === 'bull' ? 'held the level on the first retest' : 'was rejected at the level on the first retest';
-  if (held) out.push({ok:true, t:`Price ${rt} (${pt(held.t)}).`});
-  else if (bad && br && bad.t > br.t) out.push({ok:false, t:`Price closed back ${side === 'bull' ? 'below' : 'above'} the level (${pt(bad.t)}). Setup failed.`});
+  if (held && br && held.t > br.t && r.st === 'held') out.push({ok:true, t:`Price ${rt} (${pt(held.t + H1)}).`});
+  else if (bad && br && bad.t > br.t) out.push({ok:false, t:`Price closed back ${side === 'bull' ? 'below' : 'above'} the level (${pt(bad.t + H1)}). Setup failed.`});
   else out.push({ok:null, t:br && br.e === 'break' ? 'Retest pending: wait for a pullback to the level.' : 'Retest pending.'});
   return out;
 }
@@ -780,7 +884,7 @@ function scenarios(a){
     let status = sideStatus(r, now), via = ''; const raw = status;
     if (bull && st.hl.state === 'turned' && st.hl.fresh && status !== 'Confirmed'){ status = 'Confirmed'; via = 'via the 4h higher-low turn'; }
     return {side, trig, tgt, inv, risk, reward, rr, placeholder, status, raw, via, room: tgt - px, roomPct: (tgt - px)/px*100, chk: checklist(r, side),
-      why: bull ? `Confirm level ${fd(trig)} is the last 4h lower high. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level above'}. The setup fails at ${fd(inv)}, just under ${iv != null ? 'the nearest swing low below the trigger' : 'support'}.`
+      why: bull ? `Confirm level ${fd(trig)} is the latest 4h swing high. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level above'}. The setup fails at ${fd(inv)}, just under ${iv != null ? 'the nearest swing low below the trigger' : 'support'}.`
         : `Confirm level ${fd(trig)} is the latest 4h swing low. Target ${fd(tgt)} is ${placeholder ? 'a 2R placeholder (no marked level in range)' : 'the next marked swing level below'}. The setup fails at ${fd(inv)}, just above ${iv != null ? 'the nearest swing high above the trigger' : 'resistance'}.`};
   };
   return {bull: mk('bull'), bear: mk('bear'), px};
@@ -791,13 +895,39 @@ function overall(a){
   const bu = sc.bull.status === 'Confirmed', be = sc.bear.status === 'Confirmed';
   if (bu && !be) return {label:'BUY', cls:'up', txt: sc.bull.via ? `${sym}'s 4h pullback held above the previous swing low (${fd(st.hl.L1)}) and a 4h candle closed back up, so the bounce setup is confirmed. It fails on a 4h close below ${fd(st.hl.pl)}. A 1h close above ${fd(sc.bull.trig)} would add a breakout.` : `${sym} closed above ${fd(sc.bull.trig)} on stronger volume and held it on the retest, so the breakout setup is confirmed. It fails on a 1h close back below ${fd(sc.bull.trig)}.`};
   if (be && !bu) return {label:'SELL', cls:'dn', txt:`${sym} closed below ${fd(sc.bear.trig)} on stronger volume and was rejected on the retest, so the breakdown setup is confirmed. It fails on a 1h close back above ${fd(sc.bear.trig)}.`};
+  if (bu && be) return {label:'WAIT', cls:'am', txt:'Both directions are confirmed. Wait for one setup to fail.'};
+  if (st.sup.st === 'weak' || st.res.st === 'weak'){
+    const down = st.sup.st === 'weak';
+    return {label:'WAIT', cls:'am', txt:`The 1h move ${down ? 'below' : 'above'} ${fd(down ? st.S : st.R)} lacked confirmed volume. Wait for a reset and a new crossing on at least 1.5× average volume.`};
+  }
+  if (st.sup.st === 'broken' || st.res.st === 'broken'){
+    const down = st.sup.st === 'broken', level = fd(down ? st.S : st.R);
+    return {label:'WAIT', cls:'am', txt:`The 1h break ${down ? 'below' : 'above'} ${level} had enough volume. Watch for a return within ${P.tol}% and a 1h close ${down ? 'below' : 'above'} that level.`};
+  }
   const bounce = a.t1 && a.t1.dir === 'up' && st.trend === 'down';
-  if (bu && be) return {label:'WAIT', cls:'am', txt:'Both a bounce and a breakdown read as confirmed at once. The signals conflict, so wait for one to fail.'};
   return {label:'WAIT', cls:'am', txt: bounce ? `${sym} is bouncing on the 1-hour chart inside a 4-hour downtrend. A 1h close above ${fd(sc.bull.trig)} with a held retest would confirm the bounce; a close below ${fd(sc.bear.trig)} with a failed reclaim would confirm the drop.`
-    : `${sym} hasn't confirmed either way. A 1h close above ${fd(sc.bull.trig)} that holds on the retest is bullish; a close below ${fd(sc.bear.trig)} that fails to reclaim is bearish.` };
+    : `${sym} hasn't confirmed either way. Watch for a high-volume break below ${fd(sc.bear.trig)} or above ${fd(sc.bull.trig)}, then a retest.` };
 }
 
-let A = null, EX = {};
+let A = null, EX = Object.create(null);
+let generation = 0, loading = false, paused = false, retryAt = 0;
+function pauseMarket(e){
+  paused = true;
+  retryAt = Date.now() + (e?.code === 'rate_limited' ? 60000 : 15000);
+  $('marketView').hidden = $('planBlock').hidden = true;
+  $('mini').textContent = '';
+  $('fresh').textContent = (e ? 'Paused · ' : 'Loading · ') + cur;
+  if (e) showErr(e);
+  else {
+    $('status').style.display = 'block';
+    $('status').textContent = 'Loading ' + cur + '…';
+  }
+}
+function currentBars(a, now = Date.now()){
+  return [['c4',H4],['c1',H1],['c15',M15],['c5',M5]].every(([k,ms]) =>
+    a[k].filter(c => c.closed).at(-1)?.t === (Math.floor(now/ms)-1)*ms);
+}
+
 async function core(sym){
   const [q, k4, k1, k15, k5] = await Promise.all([quote(sym), candles(sym,'4h',120), candles(sym,'1h',168), candles(sym,'15m',200), candles(sym,'5m',150)]);
   const st = structure(k4.cs, k1.cs, P);
@@ -806,13 +936,36 @@ async function core(sym){
   return a;
 }
 async function load(sym, fresh){
-  if (!A || A.sym !== sym){ $('keyd').innerHTML = '<div class="small mut">Loading key data…</div>'; $('cbFlow').innerHTML = ''; }
-  if (!A || A.sym !== sym){ FLOW = null; $('flow').innerHTML = ''; $('read').textContent = 'Loading ' + sym + '…'; $('read').className = 'stat-big mut'; } /* same-coin refresh: keep content in place so the page doesn't shrink and jump */
+  const id = ++generation;
+  loading = true;
+  extras(sym, fresh);
+  if (!A || A.sym !== sym){
+    A = FLOW = null; $('flow').textContent = ''; $('planMsg').textContent = '';
+    pauseMarket();
+    document.querySelectorAll('[data-coin]').forEach(el => el.textContent = '· ' + BASE(sym));
+  }
   try {
-    const a = await core(sym); if (sym !== cur) return;
-    const same = !!A && A.sym === sym;
-    $('status').style.display = 'none'; A = a; keepUi(typing => { RENDER_SKIP_TRADE = same && typing; try { render(); plan(!same); } finally { RENDER_SKIP_TRADE = false; } }); extras(sym, fresh); loadFlow(sym); refreshQuotes(); refreshStats(); renderKey();
-  } catch(e){ if (sym === cur){ showErr(e); $('read').textContent = 'NO DATA FOR ' + sym; $('read').className = 'stat-big mut'; $('readTxt').textContent = 'The figures below are from the last coin that loaded.'; } }
+    const a = await core(sym);
+    if (id !== generation || sym !== cur) return;
+    if (!currentBars(a)) throw E('stale');
+    const same = A?.sym === sym;
+    if (same && A.tickAt > a.stored){
+      a.q = A.q; a.tickAt = A.tickAt; a.sc = scenarios(a);
+    }
+    paused = false;
+    $('marketView').hidden = $('planBlock').hidden = false;
+    $('status').style.display = 'none';
+    A = a;
+    keepUi(typing => {
+      RENDER_SKIP_TRADE = same && typing;
+      try { render(); plan(!same); renderKey(); } finally { RENDER_SKIP_TRADE = false; }
+    });
+    loadFlow(sym); refreshQuotes(); refreshStats();
+    return true;
+  } catch(e){
+    if (id === generation && sym === cur) pauseMarket(e);
+    return false;
+  } finally { if (id === generation) loading = false; }
 }
 function render(){
   const {sym, q, c1, st, sc} = A, last = c1[c1.length-1];
@@ -823,26 +976,28 @@ function render(){
   $('read').textContent = ov.label; $('read').className = 'stat-big ' + ov.cls; $('readTxt').textContent = ov.txt;
   document.querySelectorAll('[data-coin]').forEach(el => el.textContent = '· ' + BASE(sym));
   const sk = !A.st.none && A.st.sig[0] ? A.st.sig[0].key : 'none';
-  $('sig1h').innerHTML = `<b>1h signal: <span class="${READ[sk][1]}">${esc(READ[sk][0])}</span></b> <span class="mut">${esc(READ[sk][3])}</span>`;
-  tfTable(); if (!RENDER_SKIP_TRADE) renderTrade(); renderQuick(); renderPlans(); renderMini(); renderBar(); draw();
+  $('sig1h').innerHTML = `<b>Setup: <span class="${READ[sk][1]}">${esc(READ[sk][0])}</span></b> <span class="mut">${esc(READ[sk][3])}</span>`;
+  renderEvidence(); tfTable(); if (!RENDER_SKIP_TRADE) renderTrade(); renderQuick(); renderPlans(); renderMini(); renderBar(); draw();
 }
-const BADGE = {Watching:'am', Confirmed:'up', Failed:'dn'};
-function card(s, title, cls){
-  const bull = s.side === 'bull', sym = BASE(A.sym), ok = {true:'✓', false:'✗', null:'○'};
-  const sentence = bull ? `A 1-hour close above ${fd(s.trig)} on stronger volume, then a retest that holds. Next target ${fd(s.tgt)}.` : `A 1-hour close below ${fd(s.trig)} on stronger volume, then a failed attempt to reclaim it. Next target ${fd(s.tgt)}.`;
-  const flag = s.rr < 2 ? `<div class="flag"><b>Target too close for the risk.</b> ${s.rr.toFixed(2)}:1 reward to risk if entered at the trigger; your rule needs 2:1.</div>` : '';
-  const dollar = n => (n >= 1 ? n.toFixed(2) : n.toPrecision(3));
-  return `<article class="card"><div class="head"><h3 class="${cls}">${title}</h3><span class="tag ${BADGE[s.status]}">${s.status.toUpperCase()}</span></div>
-  <div class="small">${esc(sentence)}${s.via ? ' <span class="mut">(' + esc(s.via) + ')</span>' : ''}</div>
-  <div class="kv">
-  <div><span class="lab">${bull ? 'Confirms above' : 'Confirms below'}</span><span class="big">${fd(s.trig)}</span></div>
-  <div><span class="lab">Next target</span><span class="big">${fd(s.tgt)}${s.placeholder ? ' <span class="small mut">(2R placeholder)</span>' : ''}</span></div>
-  <div><span class="lab">Setup fails if price hits</span><span class="big dn">${fd(s.inv)}</span></div>
-  <div><span class="lab">Room from price now</span><span class="num"><b>${s.room >= 0 ? '+' : '−'}$${dollar(Math.abs(s.room))}</b> (${pct(s.roomPct)})</span></div>
-  <div><span class="lab">If entered at the trigger</span><span>$${dollar(s.reward)} up vs $${dollar(s.risk)} down per ${esc(sym)} = <b>${s.rr.toFixed(1)}:1</b></span></div></div>
-  ${flag}
-  <details><summary>Why these levels, and what's still pending</summary><p class="small" style="margin:6px 0">${esc(s.why)}</p><ul class="chk">${s.chk.map(c => `<li><b class="${c.ok === true ? 'up' : c.ok === false ? 'dn' : 'mut'}">${ok[c.ok]}</b><span>${esc(c.t)}</span></li>`).join('')}</ul></details>
-</article>`;
+
+// Show the direction, exact close level and the outstanding confirmation together.
+function phase(r,down){
+  return ({held:down ? 'Rejected' : 'Retest held',broken:'Retest pending',weak:'Weak break',pre:'Reset needed'})[r.st] || 'Awaiting break';
+}
+function renderEvidence(){
+  const {sc,st} = A;
+  if (!sc){ $('levels').innerHTML = '<div style="grid-column:1/-1">' + esc(st.none) + '</div>'; $('evidence').textContent = ''; return; }
+  const sides = [['Short',sc.bear,st.sup,'dn','below'],['Long',sc.bull,st.res,'up','above']];
+  const next = st.now + 2*H1;
+  $('levels').innerHTML = sides.map(([name,s,r,cl,word]) =>
+    `<div><span class="${cl}">${name} ${word}</span><b>${fd(s.trig)}</b><small>${phase(r,name === 'Short')}</small></div>`).join('') +
+    `<div><span>1h close</span><b>${fmtT.format(next)}</b><small>${Math.max(0,Math.ceil((next-Date.now())/60000))} min · PT</small></div>`;
+  $('evidence').innerHTML = `<div class="cards">${sides.map(([name,s,r,cl,word]) =>
+    `<article><b class="${cl}">${name} · ${fd(s.trig)}</b>
+     <ul class="chk">${s.chk.map(c => `<li><b class="${c.ok === true ? 'up' : c.ok === false ? 'dn' : 'mut'}">${c.ok === true ? '✓' : c.ok === false ? '✕' : '○'}</b><span>${esc(c.t)}</span></li>`).join('')}</ul>
+     </article>`).join('')}</div>` +
+    (st.hl.state === 'pullback' ? `<div class="small">Alternate long · Watch for a 4h close above <b>${fd(st.hl.trigger)}</b> while the pullback stays above ${fd(st.hl.L1)}.</div>` : '') +
+    '<div class="small mut">Break rule · A 1h close on at least 1.5× average volume, then a retest within 0.3% that closes on the breakout side.</div>';
 }
 
 function tfTable(){
@@ -860,7 +1015,7 @@ function tfTable(){
     const pos = l.c > sc.bull.trig ? `above resistance ${fd(sc.bull.trig)}` : l.c < sc.bear.trig ? `below support ${fd(sc.bear.trig)}` : `between support ${fd(sc.bear.trig)} and resistance ${fd(sc.bull.trig)}`;
     return `Last ${lab} candle (${pt(l.t + ms)}): ${up ? 'green' : 'red'}, closed ${pos}${r != null ? `, ${r.toFixed(2)}× normal volume${r >= 1.5 ? ' (strong)' : r < 0.7 ? ' (weak)' : ''}` : ''}.`; };
   $('tfAll').innerHTML = ['4h','1h','15m','5m'].map(k => { const d = info[k] && info[k].dir;
-    return `<button type="button" class="tfc${k === tfv ? ' on' : ''}" data-tf2="${k}" aria-label="${k} trend ${d ? NAME[d] : 'unknown'}"><span>${k}</span><b class="${d === 'up' ? 'up' : d === 'down' ? 'dn' : 'am'}">${d === 'up' ? '▲ Up' : d === 'down' ? '▼ Down' : d === 'mixed' ? '■ Flat' : '—'}</b></button>`; }).join('');
+    return `<button type="button" class="tfc${k === tfv ? ' on' : ''}" data-tf2="${k}" aria-pressed="${k === tfv}" aria-label="${k} trend ${d ? NAME[d] : 'unknown'}"><span>${k}</span><b class="${d === 'up' ? 'up' : d === 'down' ? 'dn' : 'am'}">${d === 'up' ? '▲ Up' : d === 'down' ? '▼ Down' : d === 'mixed' ? '■ Flat' : '—'}</b></button>`; }).join('');
   const t = info[tfv], sides = SIDE === 'both' ? ['short','long'] : [SIDE];
   const dirs = Object.values(info).map(x => x && x.dir), downs = dirs.filter(d => d === 'down').length, ups = dirs.filter(d => d === 'up').length;
   const tally = downs >= 3 ? `<span class="tag dn">${downs} OF 4 POINT DOWN</span> Timeframes line up for shorts.` : ups >= 3 ? `<span class="tag up">${ups} OF 4 POINT UP</span> Timeframes line up for longs.` : `<span class="tag am">MIXED</span> ${downs} of 4 point down and ${ups} of 4 point up. Be picky.`;
@@ -876,11 +1031,12 @@ function tfTable(){
 const NAMES = {BTC:'Bitcoin', ETH:'Ethereum,Ether', SOL:'Solana', HYPE:'Hyperliquid', XRP:'XRP,Ripple', DOGE:'Dogecoin', BNB:'BNB', ADA:'Cardano', AVAX:'Avalanche', LINK:'Chainlink', SUI:'Sui', TON:'Toncoin', LTC:'Litecoin', BCH:'Bitcoin Cash', DOT:'Polkadot', NEAR:'NEAR', APT:'Aptos', ARB:'Arbitrum', OP:'Optimism', AAVE:'Aave', UNI:'Uniswap', PEPE:'Pepe', TRX:'Tron', ENA:'Ethena', TAO:'Bittensor', WIF:'dogwifhat', SEI:'Sei', TIA:'Celestia', INJ:'Injective', XLM:'Stellar', HBAR:'Hedera'};
 const isCrypto = sym => !sym.includes(':');
 async function extras(sym, fresh){
-  if (!fresh && EX[sym] && Date.now() - EX[sym] < 600000) return;
-  EX[sym] = Date.now();
+  if (!fresh && EX[sym] && Date.now() - EX[sym].at < 600000){
+    $('newsList').innerHTML = EX[sym].html; return;
+  }
   $('newsList').innerHTML = '<li class="mut small">Loading…</li>';
   const mine = () => sym === cur;
-  news(sym).then(h => mine() && ($('newsList').innerHTML = h)).catch(e => mine() && ($('newsList').innerHTML = `<li class="mut small">Headlines unavailable: ${esc(errMsg(e))}</li>`));
+  news(sym).then(h => { EX[sym] = {at:Date.now(),html:h}; if (mine()) $('newsList').innerHTML = h; }).catch(e => mine() && ($('newsList').innerHTML = `<li class="mut small">Headlines unavailable: ${esc(errMsg(e))}</li>`));
 }
 const OI = {};
 async function oiHist(sym){ const k = BASE(sym); if (OI[k] && Date.now() - OI[k].t < 300000) return OI[k].v; const v = await getJSON('/api/oi?coin=' + encodeURIComponent(k)); OI[k] = {t:Date.now(), v}; return v; }
@@ -906,7 +1062,7 @@ function atr(all, n){ const c = all.filter(x => x.closed); if (c.length < n + 1)
 function swingLong(cs, px, k, sg){
   const F = v => fp(sg*v);
   const C = cs.filter(c => c.closed); if (C.length < 30) return null;
-  const at = atr(cs, 14) || px*0.01, sw = swings(cs, k, H4), hs = sw.filter(x => x.type === 'H'), ls = sw.filter(x => x.type === 'L');
+  const at = atr(cs, 14) || Math.abs(px)*0.01, sw = swings(cs, k, H4), hs = sw.filter(x => x.type === 'H'), ls = sw.filter(x => x.type === 'L');
   if (hs.length < 2 || ls.length < 2) return null;
   const [h0, H] = hs.slice(-2), [l0, l1] = ls.slice(-2), lastC = C[C.length-1].c;
   const trend = H.p > h0.p && l1.p > l0.p ? 'with' : H.p < h0.p && l1.p < l0.p ? 'against' : 'range';
@@ -919,23 +1075,30 @@ function swingLong(cs, px, k, sg){
     x.stop = L.p - 0.25*at; x.tp1 = H.p; x.tp2 = H.p + 0.618*rng;
     x.how = `The 4h trend makes higher highs and higher lows. The plan buys the pullback into the 50–61.8% zone of the last up-move (${F(L.p)} → ${F(H.p)})${conf != null ? ', at the old swing level inside that zone' : ''}, with the stop under the swing low that started the move.`;
     x.state = px < L.p ? ['SETUP BROKEN','dn','Price is below the swing low, so the uptrend is in question. Stand aside until a new higher low forms.']
+      : px < z62 ? ['PAST THE ZONE','am','Price moved past the pullback zone. Wait for a return inside it.']
       : px <= z50 ? ['IN THE ZONE','up','Price is in the entry zone. Enter when a 4h candle closes green (back up) inside or above the zone.']
       : px > H.p ? ['TREND RUNNING','am','Price made a new high. Don\'t chase it: wait for the next pullback, and the zone will move up with it.']
-      : ['WAIT FOR PULLBACK','am',`Price is ${((px - z50)/px*100).toFixed(1)}% above the zone. Let it come to you.`];
+      : ['WAIT FOR PULLBACK','am',`Price is ${((px - z50)/Math.abs(px)*100).toFixed(1)}% above the zone. Let it come to you.`];
   } else if (trend === 'against'){
-    /* only after the downtrend breaks: a 4h close above the last lower high, then buy the retest */
+    /* only after the downtrend breaks: a 4h close above the latest swing high, then buy the retest */
     const brk = H.p, broke = lastC > brk;
+    const tolerance = Math.abs(brk)*P.tol/100;
+    x.zone = [brk, brk + tolerance];
+    // The first 5m signal must follow the completed countertrend break.
+    const reset = C.filter(b => b.c <= brk).at(-1);
+    const first = C.find(b => b.t >= H.conf && (!reset || b.t > reset.t) && b.c > brk);
+    x.after = first ? first.t + H4 : Infinity;
     x.pattern = 'Break and retest'; x.entry = brk; x.stop = brk - 1.5*at;
     const d = x.entry - x.stop, nx = lv.filter(p => p > brk + d).sort((a, b) => a - b)[0];
     x.tp1 = nx != null && nx < brk + 3*d ? nx : brk + 2*d; x.tp2 = Math.max(x.tp1 + d, brk + 3*d);
-    x.how = `The 4h trend is going the other way (lower highs and lower lows), so there is no trend to join yet. The plan waits for a 4h close above the last lower high (${F(brk)}), then enters on the retest of that level. The stop is 1.5 average 4h candles (${fp(1.5*at)}) past it.`;
-    x.state = broke ? ['BROKE, WAIT FOR RETEST','up',`A 4h candle closed past ${F(brk)}. Enter on the pullback to it.`] : ['WAIT FOR THE BREAK','am',`No 4h close past ${F(brk)} yet. Price is ${(Math.abs(brk - px)/px*100).toFixed(1)}% away.`];
+    x.how = `The 4h trend is going the other way (lower highs and lower lows), so there is no trend to join yet. The plan waits for a 4h close above the latest swing high (${F(brk)}), then enters on the retest of that level. The stop is 1.5 average 4h candles (${fp(1.5*at)}) past it.`;
+    x.state = broke ? ['BROKE, WAIT FOR RETEST','am',`A 4h candle closed past ${F(brk)}. Wait for price to return within ${P.tol}% on the breakout side.`] : ['WAIT FOR THE BREAK','am',`No 4h close past ${F(brk)} yet. Price is ${(Math.abs(brk - px)/Math.abs(px)*100).toFixed(1)}% away.`];
   } else {
     /* sideways: trade from the edge of the range back to the other edge */
     const lo = Math.min(l1.p, l0.p), hi = Math.max(H.p, h0.p), rng = hi - lo;
     x.pattern = 'Range edge'; x.entry = lo + 0.1*rng; x.stop = lo - 0.5*at; x.tp1 = lo + 0.5*rng; x.tp2 = hi - 0.05*rng; x.zone = [lo, lo + 0.2*rng];
-    x.how = `The 4h swings don't line up, so price is ranging between ${F(lo)} and ${F(hi)}. The plan enters near the edge of the range, with the stop just outside it, takes half at the middle and the rest near the far edge.`;
-    x.state = px < lo ? ['RANGE BROKEN','dn','Price left the range. Wait for a new structure.'] : px <= lo + 0.2*rng ? ['IN THE ZONE','up','Price is at the edge of the range. Enter when a 4h candle closes back toward the middle.'] : ['WAIT','am',`Price is ${((px - (lo + 0.2*rng))/px*100).toFixed(1)}% from the entry zone.`];
+    x.how = `The 4h swings don't line up, so price is ranging between ${F(sg > 0 ? lo : hi)} and ${F(sg > 0 ? hi : lo)}. The plan enters near the edge of the range, with the stop just outside it, takes half at the middle and the rest near the far edge.`;
+    x.state = px < lo || px > hi ? ['RANGE BROKEN','dn','Price left the range. Wait for a new structure.'] : px <= lo + 0.2*rng ? ['IN THE ZONE','up','Price is at the edge of the range. Enter when a 4h candle closes back toward the middle.'] : ['WAIT','am',`Price is ${((px - (lo + 0.2*rng))/Math.abs(px)*100).toFixed(1)}% from the entry zone.`];
   }
   x.d = x.entry - x.stop; x.rr1 = (x.tp1 - x.entry)/x.d; x.rr2 = (x.tp2 - x.entry)/x.d;
   return x;
@@ -947,8 +1110,9 @@ function swingPlan(a, side){
     x.marks = x.marks.map(m => ({...m, type: m.type === 'H' ? 'L' : 'H', p: -m.p}));
     x.how = x.how.replace(/higher highs and higher lows/g, 'lower highs and lower lows@').replace(/lower highs and lower lows(?!@)/g, 'higher highs and higher lows').replace(/@/g, '')
       .replace('buys the pullback', 'shorts the rally').replace('up-move', 'down-move').replace('stop under the swing low', 'stop over the swing high')
-      .replace('last lower high', 'last higher low').replace('4h close above', '4h close below'); 
+      .replace('latest swing high', 'latest swing low').replace('4h close above', '4h close below');
     x.state = x.state.slice(); x.state[2] = x.state[2].replace('below the swing low', 'above the swing high').replace('uptrend', 'downtrend').replace('closes green (back up)', 'closes red (back down)').replace('a new higher low', 'a new lower high').replace('new high', 'new low').replace('move up with it', 'move down with it').replace('above the zone', 'below the zone'); }
+  if (![x.entry,x.stop,x.tp1,x.tp2,x.d].every(v => Number.isFinite(v) && v > 0)) return null;
   x.side = side; x.zone = x.zone && x.zone.sort((p, q) => p - q);
   /* 1h, 15m and 5m: the 4h sets the trade, the faster charts say when to pull the trigger */
   const want = L ? 'up' : 'down', dirOf = t => t ? t.dir : null;
@@ -956,12 +1120,22 @@ function swingPlan(a, side){
   const s15 = a.c15 ? swings(a.c15, 2, M15).filter(s => s.type === (L ? 'H' : 'L')) : [], last15 = s15[s15.length-1];
   const c5 = (a.c5 || []).filter(c => c.closed), l5 = c5[c5.length-1];
   const inBand = p => p > Math.min(x.stop, x.tp1) && p < Math.max(x.stop, x.tp1);
-  if (last15 && inBand(last15.p)){ x.trig = last15.p; x.fired = !!l5 && (L ? l5.c > x.trig : l5.c < x.trig); }
+  const inZone = p => x.zone && p >= x.zone[0] && p <= x.zone[1] && inBand(p);
+  if (last15 && inBand(last15.p)){
+    x.trig = last15.p;
+    x.fired = !!l5 && l5.t >= Math.max(last15.conf, x.after || 0)
+      && l5.l <= x.zone[1] && l5.h >= x.zone[0]
+      && (L ? l5.c > x.trig : l5.c < x.trig);
+  }
   const okN = x.ltf.filter(t => t.ok === true).length, bad15 = x.ltf[1].ok === false;
-  if (['IN THE ZONE', 'BROKE, WAIT FOR RETEST'].includes(x.state[0])){
-    if (x.fired && !bad15){
+  if (inZone(px) && ['IN THE ZONE', 'BROKE, WAIT FOR RETEST'].includes(x.state[0])){
+    if (x.fired && !bad15 && okN > 0 && Math.abs(x.tp2 - px) >= 2*Math.abs(px - x.stop)){
       x.state = ['ENTER NOW', 'up', `Price is in the zone and a 5m candle just closed ${L ? 'above' : 'below'} the last 15m swing ${L ? 'high' : 'low'} (${fp(x.trig)}). ${okN} of 3 faster charts agree.`];
       x.entry = px; x.d = Math.abs(x.entry - x.stop); x.rr1 = Math.abs(x.tp1 - x.entry)/x.d; x.rr2 = Math.abs(x.tp2 - x.entry)/x.d;
+    } else if (x.fired && Math.abs(x.tp2 - px) < 2*Math.abs(px - x.stop)){
+      x.state = ['WAIT','am','The trigger fired, but this price leaves less than 2R to the second target.'];
+    } else if (bad15 || !okN){
+      x.state = ['IN ZONE · WAIT FOR 15M/5M TURN','am',bad15 ? 'The 15m trend still opposes this trade.' : 'Wait for at least one faster trend to agree.'];
     } else x.state = ['IN ZONE · WAIT FOR 15M/5M TURN', 'am', x.trig != null ? `Price is in the zone, but the faster charts haven't turned yet. Enter when a 5m candle closes ${L ? 'above' : 'below'} ${fp(x.trig)} (the last 15m swing ${L ? 'high' : 'low'}).` : 'Price is in the zone. Wait for the 15m and 5m to turn your way.'];
   }
   x.mtf = okN === 3 ? `All three faster charts point ${want}, in step with this trade.` : okN === 0 ? `None of the faster charts point ${want} yet, so the trade isn't ready.` : `${okN} of 3 faster charts point ${want}.`;
@@ -1048,21 +1222,21 @@ function tradeGuide(a, t){
   const stopped = (px - stop)*dir <= 0;
   /* what price most likely does next, from how the timeframes line up */
   let move, path;
-  if (stopped){ move = `Price is past ${userStop ? 'your' : 'the suggested'} stop (${fd(stop)}). The plan says you're out; don't widen the stop.`; path = [px]; }
-  else if (ok('1h') === true && ok('15m') !== false){ move = `Most likely next: a push ${L ? 'up' : 'down'} toward ${fd(tp1)}, then ${fd(tp2)} if that breaks. The 1h${ok('15m') ? ' and 15m are' : ' is'} moving your way.`; path = [px, tp1, tp2]; }
-  else if (ok('4h') === true){ move = `Most likely next: ${L ? 'a dip down' : 'a bounce up'} toward ${fd(guard)} first. The 4h is still with you, so if price stays ${L ? 'above' : 'below'} that level, the move ${L ? 'up' : 'down'} toward ${fd(tp1)} usually resumes.`; path = [px, guard, tp1]; }
-  else if (ok('4h') === false && ok('1h') === false){ move = `The 4h and 1h are both against this trade. Most likely next: a move toward ${fd(guard)}. If a 1h candle closes past it, get out.`; path = [px, guard, sug]; }
-  else { move = `Mixed signals: price will probably chop between ${fd(guard)} and ${fd(tp1)} until one side breaks.`; path = [px, tp1, guard]; }
+  if (stopped){ move = `Price is past ${userStop ? 'your' : 'the suggested'} stop (${fd(stop)}). Check your exchange for an actual fill.`; path = [px]; }
+  else if (ok('1h') === true && ok('15m') !== false){ move = `Possible path: a push ${L ? 'up' : 'down'} toward ${fd(tp1)}, then ${fd(tp2)} if that breaks. The 1h${ok('15m') ? ' and 15m are' : ' is'} moving your way.`; path = [px, tp1, tp2]; }
+  else if (ok('4h') === true){ move = `Possible path: ${L ? 'a dip down' : 'a bounce up'} toward ${fd(guard)} first. The 4h is still with you, so if price stays ${L ? 'above' : 'below'} that level, the move ${L ? 'up' : 'down'} toward ${fd(tp1)} could resume.`; path = [px, guard, tp1]; }
+  else if (ok('4h') === false && ok('1h') === false){ move = `The 4h and 1h are both against this trade. Possible path: a move toward ${fd(guard)}. If a 1h candle closes past it, get out.`; path = [px, guard, sug]; }
+  else { move = `Mixed signals. Price could move between ${fd(guard)} and ${fd(tp1)} until one side breaks.`; path = [px, tp1, guard]; }
   /* what to do with the stop */
   let todo;
-  if (stopped) todo = 'Close the trade.';
-  else if (pnl > 0 && (sug - t.entry)*dir > 0 && (sug - stop)*dir > 0) todo = `Trail your stop to ${fd(sug)}, just past the last swing at ${fd(guard)}. That locks in profit.`;
-  else if (R != null && R >= 1 && (stop - t.entry)*dir < 0) todo = `You're up ${R.toFixed(1)}R. Move your stop to your entry (${fd(t.entry)}) so this can't turn into a loss, and take half off at ${fd(tp1)}.`;
-  else if (!userStop) todo = `Set a stop. The structure says ${fd(sug)}, just past the swing at ${fd(guard)}${(sug - t.entry)*dir > 0 ? ', which is past your entry, so it locks in profit' : ''}. Exit if a 1h candle closes past it.`;
+  if (stopped) todo = 'Verify your position on BYDFi. Radar cannot see or execute orders.';
+  else if (pnl > 0 && (sug - t.entry)*dir > 0 && (sug - stop)*dir > 0) todo = `Trail your stop to ${fd(sug)}, just past the last swing at ${fd(guard)}. Actual fills and fees can change the result.`;
+  else if (R != null && R >= 1 && (stop - t.entry)*dir < 0) todo = `You're up ${R.toFixed(1)}R. Move your stop to your entry (${fd(t.entry)}) for a break-even level before costs, and take half off at ${fd(tp1)}.`;
+  else if (!userStop) todo = `Set a stop. The structure says ${fd(sug)}, just past the swing at ${fd(guard)}${(sug - t.entry)*dir > 0 ? ', which is past your entry, before fees and slippage' : ''}. Exit if a 1h candle closes past it.`;
   else if ((stop - sug)*dir < 0) todo = `Your stop (${fd(stop)}) is further away than the structure needs (${fd(sug)}). You could tighten it.`;
   else todo = `Keep your stop at ${fd(stop)}. Take half off at ${fd(tp1)} and let the rest run to ${fd(tp2)}.`;
-  const state = stopped ? ['STOPPED OUT','dn'] : pnl > 0 ? ['IN PROFIT','up'] : pnl < 0 ? ['UNDER WATER','dn'] : ['AT ENTRY','am'];
-  return {px, L, dir, tp1, tp2, guard, sug, stop, userStop, pnl, pnlPct, R, tfs, agree, move, todo, path, state, usd: t.size > 0 ? pnl*t.size : null};
+  const state = stopped ? ['STOP LEVEL REACHED','dn'] : pnl > 0 ? ['IN PROFIT','up'] : pnl < 0 ? ['UNDER WATER','dn'] : ['AT ENTRY','am'];
+  return {px, L, dir, tp1, tp2, projected:[!ahead[0],!ahead[1],!behind[0]], guard, sug, stop, userStop, pnl, pnlPct, R, tfs, agree, move, todo, path, state, usd: t.size > 0 ? pnl*t.size : null};
 }
 /* after a reset: which side looks better right now, and a box to check another coin */
 const SRANK = {'ENTER NOW':5, 'IN THE ZONE':4, 'IN ZONE · WAIT FOR 15M/5M TURN':4, 'BROKE, WAIT FOR RETEST':3, 'WAIT FOR PULLBACK':2, 'WAIT':2, 'WAIT FOR THE BREAK':1, 'TREND RUNNING':1, 'SETUP BROKEN':-3, 'RANGE BROKEN':-3};
@@ -1082,16 +1256,33 @@ function nextTrade(){
 function coinBox(){ return `<form class="planq mtcoin" id="mtCoin" autocomplete="off"><label for="mtq" class="small mut">Check another coin</label>
   <div class="crow"><input id="mtq" type="search" list="mkts" placeholder="e.g. ${esc(coins.find(c => c !== cur) || 'BTC')}" autocapitalize="characters" spellcheck="false"><button type="submit" class="pri">Check</button></div>
   <div class="small" id="mtqMsg" aria-live="polite"></div></form>`; }
+const drafts = new Map();
+$('mytrade').addEventListener('input', e => {
+  if (!A || !e.target.id) return;
+  if (!drafts.has(A.sym)) drafts.set(A.sym,{});
+  drafts.get(A.sym)[e.target.id] = e.target.value;
+});
 function renderTrade(){
+  paintTrade();
+  const draft = A && drafts.get(A.sym);
+  if (draft) for (const [id,value] of Object.entries(draft)){
+    const el = $(id); if (el && $('mytrade').contains(el)) el.value = value;
+  }
+}
+function paintTrade(){
   const box = $('mytrade'); if (!A) return; const sym = A.sym, t = TRADES[sym];
   const form = `<form class="mtform" id="mtForm" autocomplete="off">
-      <label>Side<select id="mt_side"><option value="long"${t && t.side === 'long' ? ' selected' : ''}>Long</option><option value="short"${t && t.side === 'short' ? ' selected' : ''}>Short</option></select></label>
+      <label>Side<select id="mt_side"><option value="long"${t && t.side === 'long' ? ' selected' : ''}>Long</option><option value="short"${(t ? t.side === 'short' : SIDE === 'short') ? ' selected' : ''}>Short</option></select></label>
       <label>Entry price<input id="mt_entry" type="number" step="any" inputmode="decimal" required value="${t ? t.entry : ''}" placeholder="${fp(A.sc ? A.sc.px : +A.q.markPrice)}"></label>
       <label>Stop (optional)<input id="mt_stop" type="number" step="any" inputmode="decimal" value="${t && t.stop ? t.stop : ''}"></label>
       <label>Size in ${esc(BASE(sym))} (optional)<input id="mt_size" type="number" step="any" inputmode="decimal" value="${t && t.size ? t.size : ''}"></label>
       <div class="row"><button type="submit" class="pri">${t ? 'Update' : 'Show my guide'}</button></div></form>`;
   const head = `<div class="head"><h3>${t ? 'My open trade' : 'Next trade'} <span class="mut pgcoin">· ${esc(BASE(sym))}</span></h3>${t ? '<button type="button" class="sm" id="mtClear">Reset · I exited</button>' : ''}</div>`;
-  if (!t){ box.innerHTML = head + nextTrade() + `<details class="mtin"><summary>Already in a trade on ${esc(BASE(sym))}? Enter it for a guide</summary><p class="small" style="margin:6px 0">The guide charts it from your entry and shows the next likely moves, targets and where to put your stop.</p>${form}</details>`; return; }
+  if (!t){ box.innerHTML = head + nextTrade() + `<details class="mtin"><summary>Already in a trade on ${esc(BASE(sym))}? Enter it for a guide</summary><p class="small" style="margin:6px 0">The guide charts it from your entry and shows possible moves, targets and where to put your stop.</p>${form}</details>`; return; }
+  if (!A.sc){
+    box.innerHTML = head + '<p>Waiting for enough closed candles to calculate your guide. Your trade is saved.</p>' + form;
+    return;
+  }
   const G = tradeGuide(A, t), sg = G.pnl >= 0 ? '+' : '−';
   box.innerHTML = head + `
     <div class="head"><b class="${G.L ? 'up' : 'dn'}">${G.L ? 'Long' : 'Short'} from ${fd(t.entry)}</b><span class="tag ${G.state[1]}">${G.state[0]}</span></div>
@@ -1099,15 +1290,15 @@ function renderTrade(){
     <div><span class="lab">Profit / loss</span><span class="big ${G.pnl >= 0 ? 'up' : 'dn'}">${sg}${Math.abs(G.pnlPct).toFixed(2)}%${G.usd != null ? ` · ${money(G.usd)}` : ''}${G.R != null ? ` · ${G.R >= 0 ? '+' : '−'}${Math.abs(G.R).toFixed(1)}R` : ''}</span></div></div>
     <div class="tfchk small">${G.tfs.map(x => `<span class="${x.ok === true ? 'up' : x.ok === false ? 'dn' : 'mut'}"><b>${x.ok === true ? '✓' : x.ok === false ? '✗' : '○'}</b> ${x.k} ${x.d === 'up' ? 'up' : x.d === 'down' ? 'down' : x.d === 'mixed' ? 'flat' : '—'}</span>`).join('')}<span class="mut">${G.agree} of 4 timeframes with your trade</span></div>
     <div class="tfs mtfs" role="group" aria-label="Guide chart timeframe">${['4h','1h','15m'].map(k => `<button type="button" data-mtf="${k}" aria-pressed="${k === mtTf}">${k}</button>`).join('')}</div>
-    <div class="fig swfig"><canvas id="mtcv" role="img" aria-label="Your ${G.L ? 'long' : 'short'} from ${fp(t.entry)}: stop ${fp(G.stop)}, targets ${fp(G.tp1)} and ${fp(G.tp2)}, with the predicted path"></canvas></div>
+    <div class="fig swfig"><canvas id="mtcv" role="img" aria-label="Your ${G.L ? 'long' : 'short'} from ${fp(t.entry)}: stop ${fp(G.stop)}, targets ${fp(G.tp1)} and ${fp(G.tp2)}, with a possible path"></canvas></div>
     <div class="mtnext"><b>Next move</b><p class="small" style="margin:2px 0 0">${esc(G.move)}</p></div>
     <div class="mtnext"><b>What to do</b><p class="small" style="margin:2px 0 0">${esc(G.todo)}</p></div>
     <div class="kv">
-    <div><span class="lab">Take profit 1 (next level)</span><span class="big up">${fd(G.tp1)}</span></div>
-    <div><span class="lab">Take profit 2</span><span class="big up">${fd(G.tp2)}</span></div>
+    <div><span class="lab">Take profit 1 (${G.projected[0] ? 'estimate' : 'next level'})</span><span class="big up">${fd(G.tp1)}</span></div>
+    <div><span class="lab">Take profit 2${G.projected[1] ? ' (estimate)' : ''}</span><span class="big up">${fd(G.tp2)}</span></div>
     <div><span class="lab">${G.userStop ? 'Your stop' : 'Suggested stop'}</span><span class="big dn">${fd(G.stop)}</span></div>
-    <div><span class="lab">${G.L ? 'Floor: price must stay above' : 'Ceiling: price must stay below'}</span><span class="num">${fd(G.guard)}</span></div></div>
-    <details><summary>How this guide works</summary><p class="small" style="margin:6px 0">Targets are the next swing levels past the price now (4h and 1h swings); the floor (long) or ceiling (short) is the nearest swing behind price, and the suggested stop sits a quarter of an average 1h candle past it. The next-move line reads the 4h, 1h, 15m and 5m trends: when the faster charts move your way it expects a push to the next level; when only the 4h agrees it expects a pullback first. The dotted arrow on the chart draws that path. It refreshes with the app every 2 minutes. Practice guidance from your rules, not advice.</p></details>
+    <div><span class="lab">${G.L ? 'Floor: price must stay above' : 'Ceiling: price must stay below'}${G.projected[2] ? ' (estimate)' : ''}</span><span class="num">${fd(G.guard)}</span></div></div>
+    <details><summary>How this guide works</summary><p class="small" style="margin:6px 0">Targets use the next 4h and 1h swings. Missing levels use a two-ATR projection (twice the 1h average true range); the floor (long) or ceiling (short) is the nearest swing behind price, and the suggested stop sits a quarter of an average 1h candle past it. The next-move line reads the 4h, 1h, 15m and 5m trends: when the faster charts move your way it expects a push to the next level; when only the 4h agrees it expects a pullback first. The dotted arrow on the chart draws that path. This is a scenario, not a forecast. P&amp;L excludes fees and funding. Practice guidance from your rules, not advice.</p></details>
     <details><summary>Edit this trade</summary>${form}</details>`;
   drawTrade($('mtcv'), G, t);
 }
@@ -1150,15 +1341,19 @@ function drawTrade(cv, G, t){
 $('mytrade').addEventListener('submit', async e => { e.preventDefault(); if (!A) return;
   if (e.target.id === 'mtCoin'){ const sym = normSym($('mtq').value), msg = $('mtqMsg'); if (!sym) return; msg.className = 'small mut'; msg.textContent = 'Loading ' + sym + '…';
     try { await quote(sym); } catch(err){ msg.className = 'small dn'; msg.textContent = errMsg(err); return; }
-    cur = sym; saveCoins(); chips(); await load(sym); if (!coins.includes(sym)) toast(`${sym} isn't in your watchlist. Add it with + if you want to keep it.`); return; }
-  const v = id => +$(id).value, entry = v('mt_entry'); if (!(entry > 0)) return;
+    if (drafts.has(A?.sym)) delete drafts.get(A.sym).mtq; cur = sym; saveCoins(); chips(); await load(sym); if (!coins.includes(sym)) toast(`${sym} isn't in your watchlist. Add it with + if you want to keep it.`); return; }
+  const v = id => +$(id).value, entry = v('mt_entry');
+  if (!(entry > 0) || ['mt_stop','mt_size'].some(id => $(id).value && !(v(id) > 0))){
+    toast('Enter positive prices and size, or leave optional fields empty.'); return;
+  }
+  drafts.delete(A.sym);
   TRADES[A.sym] = {side: $('mt_side').value, entry, stop: v('mt_stop') > 0 ? v('mt_stop') : null, size: v('mt_size') > 0 ? v('mt_size') : null, at: Date.now()};
   store.set('sdl_trades', TRADES); renderTrade(); });
 $('mytrade').addEventListener('click', e => {
   const nb = e.target.closest('[data-nt]'); if (nb){ const [act, sd] = nb.dataset.nt.split(':');
     if (act === 'side'){ SIDE = sd; store.set('sdl_side', SIDE); syncSide(); renderPlans(); renderQuick(); tfTable(); jump('quick'); }
     else { const x = swingPlan(A, sd); if (x){ setPlan({side:sd, entry:x.entry, stop:x.stop, tgt:x.tp2}); plan(false); jump('sec-calc'); } } return; }
-  if (e.target.id === 'mtClear'){ delete TRADES[A.sym]; store.set('sdl_trades', TRADES); renderTrade(); toast('Trade reset. Pick your next one below. Nothing was sent to any exchange.'); return; }
+  if (e.target.id === 'mtClear'){ drafts.delete(A.sym); delete TRADES[A.sym]; store.set('sdl_trades', TRADES); renderTrade(); toast('Trade reset. Pick your next one below. Nothing was sent to any exchange.'); return; }
   const b = e.target.closest('[data-mtf]'); if (b){ mtTf = b.dataset.mtf; renderTrade(); } });
 new ResizeObserver(() => { const c = $('mtcv'); if (c && c._g) drawTrade(c, ...c._g); }).observe($('mytrade'));
 
@@ -1166,12 +1361,11 @@ new ResizeObserver(() => { const c = $('mtcv'); if (c && c._g) drawTrade(c, ...c
 let SIDE = store.get('sdl_side', 'both'); if (!['both','short','long'].includes(SIDE)) SIDE = 'both';
 function syncSide(){ [...$('sidesel').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.side === SIDE)); $('shortplan').style.display = SIDE === 'both' ? '' : 'none'; $('longplan').style.display = SIDE === 'both' ? '' : 'none'; }
 syncSide();
-$('sidesel').addEventListener('click', e => { const b = e.target.closest('[data-side]'); if (!b) return; SIDE = b.dataset.side; store.set('sdl_side', SIDE); syncSide(); if (A){ renderPlans(); renderQuick(); tfTable(); plan(true); } });
+$('sidesel').addEventListener('click', e => { const b = e.target.closest('[data-side]'); if (!b) return; SIDE = b.dataset.side; store.set('sdl_side', SIDE); syncSide(); if (A){ renderPlans(); renderQuick(); tfTable(); if (!TRADES[A.sym] && !drafts.has(A.sym) && $('mt_side')) $('mt_side').value = SIDE === 'short' ? 'short' : 'long'; plan(true); } });
 function ideas(a, side){
   const sc = a.sc, st = a.st; if (!sc) return null;
   const px = sc.px, a1 = atr(a.c1, 14) || px*0.01, lv = levelsOf(a), R = st.R, S = st.S, dir = side === 'short' ? -1 : 1;
-  const risk = +$('p_risk').value || 8, fee = (+$('p_fee').value || 0.06)/100, slip = (+$('p_slip').value || 0.02)/100, f = +a.q.fundingRate || 0, acct = +$('p_acct').value || 800;
-  const sizeOf = (entry, stop) => { const d = Math.abs(stop - entry), qty = risk/d, notional = qty*entry; return {qty, cost: notional*(fee + slip)*2, perDay: notional*f*24, notional, lev: notional/acct}; };
+  const f = +a.q.fundingRate;
   const next = (p, d) => d < 0 ? lv.filter(x => x < p*0.997).sort((x,y) => y - x)[0] : lv.filter(x => x > p*1.003).sort((x,y) => x - y)[0];
   const c1 = a.c1.filter(c => c.closed).slice(-24);
   let A_, B_;
@@ -1179,12 +1373,12 @@ function ideas(a, side){
     const wick = c1.map(c => c.h).filter(h => h > R && h < R*1.03), stop = Math.max(R + a1, wick.length ? Math.max(...wick) : 0)*1.001;
     const t1 = S < R ? S : next(R, -1), t2 = t1 != null ? (next(t1, -1) ?? t1 - (stop - R)) : null, off = px > R*1.002, far = !off && (R - px)/px > 0.03;
     A_ = {name:'Short the rejection at resistance', entry:R, stop, t1, t2,
-      when:`Wait for price to push up into ${fd(R)} (the last lower high) and a 1h candle to close back below it, ideally a red candle on stronger volume.`,
+      when:`Wait for price to push up into ${fd(R)} (the latest swing high) and a 1h candle to close back below it, ideally a red candle on stronger volume.`,
       status: off ? ['OFF FOR NOW','dn',`Price is above ${fd(R)}. This idea only comes back if a 1h candle closes back below it.`] : far ? ['WAITING','am',`Price is ${((R - px)/px*100).toFixed(1)}% below the level. Let it come to you.`] : ['NEAR THE LEVEL','up',`Price is ${((R - px)/px*100).toFixed(1)}% under the level. Watch the next 1h close.`]};
     const b = sc.bear;
     B_ = {name:'Short the breakdown below support', entry:b.trig, stop:b.inv, t1:b.tgt, t2: next(b.tgt, -1) ?? (b.tgt - (b.inv - b.trig)),
       when:`Wait for a 1h candle to close below ${fd(b.trig)} on stronger volume, then short the first bounce that fails to get back above it.`,
-      status: b.status === 'Confirmed' ? ['CONFIRMED','up','The breakdown and failed retest have happened.'] : b.status === 'Failed' ? ['FAILED','dn','Price broke down and then closed back above. Stand aside.'] : ['WAITING','am', px <= b.trig ? `Price is just below ${fd(b.trig)} but no 1h candle has closed below it on stronger volume yet.` : `Price is ${((px - b.trig)/px*100).toFixed(1)}% above the level.`]};
+      status: st.sup.st === 'broken' ? ['WAIT FOR RETEST','am','The 1h break has volume. Watch for a bounce that closes below support.'] : b.status === 'Confirmed' ? ['CONFIRMED','up','The breakdown and failed retest have happened.'] : b.status === 'Failed' ? ['FAILED','dn','Price broke down and then closed back above. Stand aside.'] : ['WAITING','am', px <= b.trig ? `Price is just below ${fd(b.trig)} but no 1h candle has closed below it on stronger volume yet.` : `Price is ${((px - b.trig)/px*100).toFixed(1)}% above the level.`]};
   } else {
     const wick = c1.map(c => c.l).filter(l => l < S && l > S*0.97), stop = Math.min(S - a1, wick.length ? Math.min(...wick) : Infinity)*0.999;
     const t1 = R > S ? R : next(S, 1), t2 = t1 != null ? (next(t1, 1) ?? t1 + (S - stop)) : null, off = px < S*0.998, far = !off && (px - S)/px > 0.03;
@@ -1194,25 +1388,25 @@ function ideas(a, side){
     const b = sc.bull;
     B_ = {name:'Buy the breakout above resistance', entry:b.trig, stop:b.inv, t1:b.tgt, t2: next(b.tgt, 1) ?? (b.tgt + (b.trig - b.inv)),
       when:`Wait for a 1h candle to close above ${fd(b.trig)} on stronger volume, then buy the first pullback that holds above it.`,
-      status: b.raw === 'Confirmed' ? ['CONFIRMED','up','The breakout and held retest have happened.'] : b.raw === 'Failed' ? ['FAILED','dn','Price broke out and then closed back below. Stand aside.'] : ['WAITING','am', px >= b.trig ? `Price is just above ${fd(b.trig)} but no 1h candle has closed above it on stronger volume yet.` : `Price is ${((b.trig - px)/px*100).toFixed(1)}% below the level.`]};
+      status: st.res.st === 'broken' ? ['WAIT FOR RETEST','am','The 1h break has volume. Watch for a pullback that closes above resistance.'] : b.raw === 'Confirmed' ? ['CONFIRMED','up','The breakout and held retest have happened.'] : b.raw === 'Failed' ? ['FAILED','dn','Price broke out and then closed back below. Stand aside.'] : ['WAITING','am', px >= b.trig ? `Price is just above ${fd(b.trig)} but no 1h candle has closed above it on stronger volume yet.` : `Price is ${((b.trig - px)/px*100).toFixed(1)}% below the level.`]};
   }
   [A_, B_].forEach(x => { x.d = Math.abs(x.stop - x.entry);
     x.block = lv.filter(p => dir < 0 ? (p < x.entry - 0.25*x.d && p > x.entry - 2*x.d) : (p > x.entry + 0.25*x.d && p < x.entry + 2*x.d)).sort((p,q) => (p - q)*dir)[0];
-    x.rr1 = x.t1 != null ? (x.t1 - x.entry)*dir/x.d : null; x.rr2 = x.t2 != null ? (x.t2 - x.entry)*dir/x.d : null; Object.assign(x, sizeOf(x.entry, x.stop)); });
+    x.rr1 = x.t1 != null ? (x.t1 - x.entry)*dir/x.d : null; x.rr2 = x.t2 != null ? (x.t2 - x.entry)*dir/x.d : null; });
   const withT = side === 'short' ? st.trend === 'down' : st.trend === 'up', against = side === 'short' ? st.trend === 'up' : st.trend === 'down';
   const nm = side === 'short' ? 'Shorts' : 'Longs';
   const trend = withT ? [`WITH THE 4H ${st.trend === 'down' ? 'DOWN' : 'UP'}TREND`, 'up', `The 4h trend is ${st.trend}, so ${nm.toLowerCase()} trade with the big picture.`]
     : against ? [`AGAINST THE 4H ${st.trend === 'down' ? 'DOWN' : 'UP'}TREND`, 'dn', `The 4h trend is ${st.trend}. ${nm} here fight the big picture: use smaller size and take profit early.`]
     : ['4H TREND MIXED', 'am', `The 4h trend is mixed. Only take the cleanest ${side}.`];
   const paid = side === 'short' ? f > 0 : f < 0, yr = Math.abs(f*100*24*365).toFixed(1) + '%/yr';
-  const fund = f === 0 ? 'Funding is flat.' : paid ? `Funding: ${nm.toLowerCase()} <b class="up">get paid</b> (${yr}).`
+  const fund = !Number.isFinite(f) ? 'Funding unavailable.' : f === 0 ? 'Funding is flat.' : paid ? `Funding: ${nm.toLowerCase()} <b class="up">get paid</b> (${yr}).`
     : `Funding: ${nm.toLowerCase()} <b class="dn">pay</b> (${yr})${side === 'short' ? ', and it can mean too many traders are already short, which raises the chance of a squeeze up' : ', and it can mean too many traders are already long'}.`;
   return {A:A_, B:B_, trend, fund};
 }
 function renderPlan(side){
   const box = $(side === 'short' ? 'shortplan' : 'longplan'), I = ideas(A, side), L = side === 'long';
   if (!I){ box.innerHTML = `<h3>${L ? 'Long' : 'Short'} plan</h3><p class="small mut">Not enough data yet.</p>`; return; }
-  const sym = BASE(A.sym), risk = +$('p_risk').value || 8;
+  const sym = BASE(A.sym);
   const idea = (x, k) => `<div style="border-top:2px solid var(--ink);padding-top:6px">
     <div class="head"><b>${esc(x.name)}</b><span class="tag ${x.status[1]}">${x.status[0]}</span></div>
     <p class="small" style="margin:4px 0">${esc(x.when)} <span class="mut">${esc(x.status[2])}</span></p>
@@ -1223,7 +1417,7 @@ function renderPlan(side){
     <div><span class="lab">Reward to risk</span><span class="wrapv">${x.rr1 != null ? x.rr1.toFixed(1) + ':1 at TP1' : '—'}${x.rr2 != null ? ' · ' + x.rr2.toFixed(1) + ':1 at TP2' : ''}</span></div>
     </div>
     ${x.rr2 != null && x.rr2 < 2 ? '<div class="flag"><b>Under 2:1 to TP2.</b> Your rule needs 2:1, so skip it or wait for a better entry.</div>' : ''}${x.block != null ? `<div class="flag"><b>Level in the way at ${fd(x.block)}</b>, before 2:1. Price may ${L ? 'stall' : 'bounce'} there, so your rule says pass unless it breaks first.</div>` : ''}
-    <div class="row" style="margin-top:6px"><button type="button" class="sm" data-pk="${side}|${k}">Use in calculator</button></div></div>`;
+    <div class="row" style="margin-top:6px"><button type="button" class="sm" data-pk="${side}|${k}" ${(x.t2 ?? x.t1) > 0 ? '' : 'disabled'}>Use in calculator</button></div></div>`;
   box.innerHTML = `<div class="head"><h3 class="${L ? 'up' : 'dn'}">${L ? 'Long plan (buy)' : 'Short plan (sell)'}</h3><span class="tag ${I.trend[1]}">${I.trend[0]}</span></div>
     <p class="small" style="margin:0">${esc(I.trend[2])} ${I.fund}</p>
     <div class="qgrid">${idea(I.A, 'A')}${idea(I.B, 'B')}</div>
@@ -1238,50 +1432,54 @@ function renderPlans(){ syncSide(); if (!A || SIDE !== 'both') return; renderPla
 async function getBook(sym){ const j = await hl({type:'book', coin:sym}, {type:'l2Book', coin:sym}); const L = j && j.levels; if (!L) throw E('format');
   return {bids: L[0].map(x => ({px:+x.px, sz:+x.sz})), asks: L[1].map(x => ({px:+x.px, sz:+x.sz}))}; }
 async function getTrades(sym){ const j = await hl({type:'trades', coin:sym}, {type:'recentTrades', coin:sym}); if (!Array.isArray(j)) throw E('format');
+  if (j.some(x => !['B','A'].includes(x.side))) throw E('format');
   return j.map(x => ({buy: x.side === 'B', usd: +x.px * +x.sz, t: +x.time})); }
 const FLOW_SRC = 'Hyperliquid live order book and recent trades';
 
-let FLOW = null;
+let FLOW = null, flowRequest = 0;
 async function loadFlow(sym){
+  const id = ++flowRequest;
   try {
-    const [bk, tr] = await Promise.all([getBook(sym), getTrades(sym).catch(() => null)]); if (sym !== cur) return;
+    const [bk, tr] = await Promise.all([getBook(sym), getTrades(sym).catch(() => null)]); if (id !== flowRequest || sym !== cur || A?.sym !== sym) return;
     const b = bk.bids.reduce((s,x) => s + x.px*x.sz, 0), a = bk.asks.reduce((s,x) => s + x.px*x.sz, 0);
-    let t = null; if (tr && tr.length){ const by = tr.filter(x => x.buy).reduce((s,x) => s + x.usd, 0), tot = tr.reduce((s,x) => s + x.usd, 0), t0 = Math.min(...tr.map(x => x.t));
-      t = {buy: tot ? by/tot*100 : 50, n: tr.length, mins: Math.max(1, Math.round((Date.now() - t0)/60000)), tot}; }
-    FLOW = {book: b + a ? b/(b + a)*100 : 50, bUsd:b, aUsd:a, levels: bk.bids.length, t, at: Date.now()}; renderFlow(); renderMini(); renderBar();
-  } catch(e){ if (sym === cur) $('flow').innerHTML = `<div class="small mut">Buy/sell bar unavailable: ${esc(errMsg(e))}</div>`; }
+    if (!(b > 0 && a > 0 && Number.isFinite(b+a))) throw E('format');
+    let t = null; if (tr && tr.length && tr.every(x => x.usd > 0 && Number.isFinite(x.usd) && x.t > 0)){ const by = tr.filter(x => x.buy).reduce((s,x) => s + x.usd, 0), tot = tr.reduce((s,x) => s + x.usd, 0), t0 = Math.min(...tr.map(x => x.t));
+      t = {buy: by/tot*100, n: tr.length, mins: Math.max(1, Math.round((Date.now() - t0)/60000)), tot}; }
+    FLOW = {book: b/(b + a)*100, bUsd:b, aUsd:a, levels: bk.bids.length + ' bids / ' + bk.asks.length + ' asks', t, at: Date.now()}; renderFlow(); renderMini(); renderBar();
+  } catch(e){ if (id !== flowRequest || sym !== cur) return; FLOW = null; renderMini(); renderBar(); $('flow').innerHTML = `<div class="small mut">Buy/sell bar unavailable: ${esc(errMsg(e))}</div>`; }
 }
-const kUsd = v => v >= 1e6 ? '$' + (v/1e6).toFixed(1) + 'M' : '$' + (v/1e3).toFixed(0) + 'K';
-function bar(title, bp, note){ const sp = 100 - bp;
+const kUsd = v => v < 1000 ? money(v) : v >= 1e6 ? '$' + (v/1e6).toFixed(1) + 'M' : '$' + (v/1e3).toFixed(0) + 'K';
+function bar(title, bp, note){ bp = Math.round(bp); const sp = 100 - bp;
   return `<div class="fbar"><div class="lbl"><span class="up">B ${bp.toFixed(0)}%</span><span class="t">${title}</span><span class="dn">${sp.toFixed(0)}% S</span></div>
   <div class="bar" role="img" aria-label="${title}: buyers ${bp.toFixed(0)} percent, sellers ${sp.toFixed(0)} percent"><i style="width:${bp}%;background:var(--grn)"></i><i style="width:${sp}%;background:var(--red)"></i></div>${note ? `<div class="small mut">${note}</div>` : ''}</div>`; }
 function renderFlow(){
   if (!FLOW) return; const F = FLOW, s = 100 - F.book;
   let read;
   const bookSell = s >= 55, bookBuy = F.book >= 55, trSell = F.t && F.t.buy <= 45, trBuy = F.t && F.t.buy >= 55;
-  if (bookSell && (trSell || !F.t)) read = 'Sellers have the upper hand right now. That supports a short at your level, if your setup also says so.';
-  else if (bookBuy && (trBuy || !F.t)) read = 'Buyers have the upper hand right now. Shorting into this is fighting the flow: wait for the rejection at your level.';
+  if (!F.t) read = 'Recent trades unavailable. The bar shows resting orders only.';
+  else if (bookSell && trSell) read = 'Sell orders and recent selling both outweigh buying.';
+  else if (bookBuy && trBuy) read = 'Buy orders and recent buying both outweigh selling.';
   else if (F.t && trSell && bookBuy) read = 'Traders are selling hard into a lot of waiting buy orders. Watch whether those buy orders hold or get eaten.';
   else if (F.t && trBuy && bookSell) read = 'Traders are buying into a wall of sell orders. If the wall holds, that is where shorts like to step in.';
   else read = 'Roughly balanced right now. No edge from the flow.';
-  $('flow').innerHTML = bar('Order book', F.book, `Waiting orders, top ${F.levels} levels each side: ${kUsd(F.bUsd)} to buy vs ${kUsd(F.aUsd)} to sell.`)
+  $('flow').innerHTML = bar('Order book', F.book, `Waiting orders (${F.levels}): ${kUsd(F.bUsd)} to buy vs ${kUsd(F.aUsd)} to sell.`)
     + (F.t ? bar(`Last ${F.t.mins} min trades`, F.t.buy, `Who actually traded, by dollars: last ${F.t.n} trades (${kUsd(F.t.tot)}).`) : '')
-    + `<div class="small"><b>${esc(read)}</b> <span class="mut">It changes every few seconds and big orders can be pulled, so use it to time an entry at your levels, not as a signal on its own. ${esc(FLOW_SRC)}, updated ${fmtT.format(F.at)} PT.</span></div>`;
+    + `<div class="small"><b>${esc(read)}</b> <span class="mut">It changes every few seconds and big orders can be pulled, so use it to time an entry at your levels, not as a signal on its own. ${esc(FLOW_SRC)}, updated ${fmtS.format(F.at)} PT.</span></div>`;
 }
-setInterval(() => { if (!document.hidden && A && !$('pg-home').hidden) loadFlow(cur); }, 10000);
+setInterval(() => { if (!document.hidden && A && !paused && !$('pg-home').hidden) loadFlow(cur); }, 10000);
 
 
 /* ---------- sticky mini status (phones) ---------- */
-function renderMini(){ if (!A) return; const ov = overall(A), ch = +A.q.change24h, F = typeof FLOW !== 'undefined' ? FLOW : null;
-  $('mini').innerHTML = `<b>${esc(BASE(A.sym))} ${fp(A.sc ? A.sc.px : +A.q.markPrice)}</b><span class="${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%' : ''}</span><b class="${ov.cls}">${ov.label}</b>${F ? `<span><span class="up">B ${F.book.toFixed(0)}%</span> / <span class="dn">${(100 - F.book).toFixed(0)}% S</span></span>` : ''}`; }
+function renderMini(){ if (!A || paused) return; const ov = overall(A), ch = +A.q.change24h, F = typeof FLOW !== 'undefined' ? FLOW : null;
+  $('mini').innerHTML = `<b>${esc(BASE(A.sym))} ${fp(A.sc ? A.sc.px : +A.q.markPrice)}</b><span class="${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%' : ''}</span><b class="${ov.cls}">${ov.label}</b>${F ? `<span><span class="up">B ${F.book.toFixed(0)}%</span> / <span class="dn">${(100 - Math.round(F.book))}% S</span></span>` : ''}`; }
 /* coin bar at the top of the chart: same facts as the sticky line, for whichever coin is selected */
-function renderBar(){ if (!A || A.sym !== cur) return; const ov = overall(A), ch = +A.q.change24h, F = FLOW;
+function renderBar(){ if (!A || paused || A.sym !== cur) return; const ov = overall(A), ch = +A.q.change24h, F = FLOW;
   $('symName').innerHTML = iconHtml(A.sym) + esc(BASE(A.sym));
   $('price').textContent = fp(A.sc ? A.sc.px : +A.q.markPrice);
   $('chg').innerHTML = isFinite(ch) ? `<span class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%</span>` : '';
   const s = $('cbStat'); s.textContent = ov.label; s.className = 'cbst ' + ov.cls; s.setAttribute('aria-label', `${ov.label}: see why`);
-  $('cbFlow').innerHTML = F ? `<span class="up">B ${F.book.toFixed(0)}%</span> / <span class="dn">${(100 - F.book).toFixed(0)}% S</span>` : '';
-  $('cbFlow').setAttribute('aria-label', F ? `Buyers ${F.book.toFixed(0)} percent, sellers ${(100 - F.book).toFixed(0)} percent: see the order book` : 'Buyers versus sellers'); }
+  $('cbFlow').innerHTML = F ? `<span class="up">B ${Math.round(F.book)}%</span><i aria-hidden="true" style="--bid:${F.book}%"></i><span class="dn">${100 - Math.round(F.book)}% S</span>` : 'Order book · ' + ($('flow').textContent ? 'Unavailable' : 'Loading…');
+  $('cbFlow').setAttribute('aria-label', F ? `Buyers ${F.book.toFixed(0)} percent, sellers ${(100 - Math.round(F.book))} percent: see the order book` : 'Buyers versus sellers'); }
 function jump(id){ const el = $(id); if (el && !el.hidden) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 $('coinbar').addEventListener('click', e => { const a = e.target.closest('[data-jump]'); if (a){ e.preventDefault(); jump(a.dataset.jump); } });
 new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)), {threshold:0}).observe($('price'));
@@ -1343,13 +1541,23 @@ function route(){
   const moved = k !== PG; PG = k;
   ['home','watch','plan','scan','news'].forEach(p => $('pg-' + p).hidden = p !== k);
   $('menu').querySelectorAll('a').forEach(a => a.dataset.pg === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  setNav(['home','watch','chart','plan'].includes(k) ? k : '');
+  setNav(['home','watch','chart','plan','scan'].includes(k) ? k : '');
   if (k === 'chart'){ openSheet('tvsheet'); mountTv(); return; }
   closeSheets(); if (moved) window.scrollTo(0, 0);
   if (k === 'home' || k === 'watch'){ const t = $(k === 'home' ? 'homeTools' : 'watchTools'); if (!t.contains($('coinTools'))){ closePicker(); t.appendChild($('coinTools')); } }
   if (k === 'home' || k === 'plan'){ const t = $(k === 'home' ? 'homePlanSlot' : 'pgPlanSlot'); if (!t.contains($('planBlock'))) t.appendChild($('planBlock')); }
+  if (k === 'plan' || k === 'home'){
+    const slot = k === 'plan' ? $('pgPlanSlot') : $('homePlanSlot');
+    if ($('status').parentElement !== slot) slot.prepend($('status'));
+    if (A && !loading && (paused || !currentBars(A) || Date.now() - (A.tickAt || A.stored) > 20000)){
+      pauseMarket(); load(cur);
+    }
+  }
   if (k === 'plan'){ $('planq').placeholder = 'Type a coin, e.g. ' + BASE(cur); }
-  if (k === 'home'){ draw(); paintChips(); if (A && A.sym === cur) loadFlow(cur); }
+  if (k === 'home'){ draw(); paintChips(); if (A && !paused && A.sym === cur){
+    if (FLOW && Date.now()-FLOW.at > 20000){ FLOW = null; $('flow').textContent = ''; renderBar(); renderMini(); }
+    loadFlow(cur);
+  } }
   if (k === 'watch'){ renderWatch(); refreshQuotes(); }
   if ((k === 'plan' || k === 'home') && A) plan(false);
 }
@@ -1358,10 +1566,12 @@ $('planForm').addEventListener('submit', async e => { e.preventDefault();
   const sym = normSym($('planq').value), msg = $('planMsg'); if (!sym) return;
   msg.className = 'small mut'; msg.textContent = 'Loading ' + sym + '…';
   try { await quote(sym); } catch(err){ msg.className = 'small dn'; msg.textContent = errMsg(err); return; }
-  cur = sym; saveCoins(); chips(); await load(sym); $('planq').value = '';
+  cur = sym; saveCoins(); chips(); msg.textContent = '';
+  if (!await load(sym)) return;
+  $('planq').value = '';
   msg.className = 'small'; msg.innerHTML = coins.includes(sym) ? `Showing the plan for <b>${esc(sym)}</b>.` : `Showing the plan for <b>${esc(sym)}</b>. It isn't in your watchlist. <button type="button" class="sm" id="planAdd">Add to watchlist</button>`;
 });
-$('planMsg').addEventListener('click', e => { if (e.target.id === 'planAdd'){ addCoin(cur); $('planMsg').textContent = `${cur} added to your watchlist.`; } });
+$('planMsg').addEventListener('click', e => { if (e.target.id === 'planAdd' && addCoin(cur)){ $('planMsg').textContent = `${cur} added to your watchlist.`; } });
 function go(k){ if (location.hash !== HASH[k] && !(k === 'home' && !location.hash)) location.hash = HASH[k]; else route(); }
 window.addEventListener('hashchange', route);
 $('bnav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; const k = b.dataset.nav;
@@ -1381,50 +1591,73 @@ function autoPlan(){
   if (!sc) return {side:'long', entry:px, stop:px*0.98, tgt:px*1.04};
   const bu = sc.bull.status === 'Confirmed', be = sc.bear.status === 'Confirmed';
   let s;
+  if (SIDE !== 'both'){ const x = swingPlan(A, SIDE); if (x) return {side:SIDE, entry:x.entry, stop:x.stop, tgt:x.tp2}; }
   if (bu && !be){ s = sc.bull; return {side:'long', entry:px, stop:s.inv, tgt:s.tgt}; }
   if (be && !bu){ s = sc.bear; return {side:'short', entry:px, stop:s.inv, tgt:s.tgt}; }
-  if (SIDE !== 'both'){ const x = swingPlan(A, SIDE); if (x) return {side:SIDE, entry:x.entry, stop:x.stop, tgt:x.tp2}; }
-  const nearR = Math.abs(sc.bull.trig - px) <= Math.abs(sc.bear.trig - px) && st.trend !== 'down';
+  const nearR = SIDE === 'long' || SIDE === 'both' && Math.abs(sc.bull.trig - px) <= Math.abs(sc.bear.trig - px) && st.trend !== 'down';
   s = nearR ? sc.bull : sc.bear; return {side: nearR ? 'long' : 'short', entry:s.trig, stop:s.inv, tgt:s.tgt};
 }
 function setPlan(p){ $('p_side').value = p.side; $('p_entry').value = +p.entry.toPrecision(6); $('p_stop').value = +p.stop.toPrecision(6); $('p_tgt').value = +p.tgt.toPrecision(6); }
+// Price-distance risk plus modeled costs at the stop. Never size up on expected credits.
+function paperEstimate({e,s,t,dir,risk,lev,fee,slip,hrs,f}){
+  const d = (e-s)*dir, rw = (t-e)*dir, carry = hrs ? e*f*hrs*dir : 0;
+  const qty = risk / (d + (e+s)*(fee+slip) + Math.max(0,carry));
+  const notional = qty*e, fees = qty*(e+s)*fee, sl = qty*(e+s)*slip, fund = qty*carry;
+  const cost = fees+sl+fund, loss = d*qty+cost, gain = qty*(rw-(e+t)*(fee+slip)-carry);
+  return {qty,notional,margin:notional/lev,gain,loss,bad:loss+s*.001*qty,
+    rr:rw/d,net:gain/loss,fees,sl,fund,cost};
+}
 function plan(reset){
-  if (!A || A.st.none) return;
-  if (reset) setPlan(autoPlan());
+  if (!A) return;
+  if (A.st.none && reset){
+    ['p_entry','p_stop','p_tgt'].forEach(id => $(id).value = '');
+  }
+  if (reset && !A.st.none) setPlan(autoPlan());
   const v = id => +$(id).value, side = $('p_side').value, e = v('p_entry'), s = v('p_stop'), t = v('p_tgt');
-  const risk = v('p_risk'), acct = v('p_acct'), lev = v('p_lev') || 1, fee = v('p_fee')/100, slip = v('p_slip')/100, hrs = v('p_hrs');
-  const f = +A.q.fundingRate || 0, dir = side === 'long' ? 1 : -1, d = (e - s)*dir, rw = (t - e)*dir;
+  const risk = v('p_risk'), acct = v('p_acct'), lev = v('p_lev'), fee = v('p_fee')/100, slip = v('p_slip')/100, hrs = v('p_hrs');
+  const f = +A.q.fundingRate, dir = side === 'long' ? 1 : -1, d = (e - s)*dir, rw = (t - e)*dir;
   const out = $('p_out'), ver = $('p_verdict'), why = $('p_why');
-  const last = A.c1.filter(c => c.closed).slice(-1)[0];
   $('p_px').textContent = `Hyperliquid now: mark ${fp(A.q.markPrice)} · book mid ${fp(A.q.midPx)} · oracle (index) ${fp(A.q.oraclePx)}. BYDFi's own mark and last prices will differ a little.`;
-  if (!(d > 0) || !(rw > 0) || !(risk > 0)){ ver.textContent = 'Check the numbers'; ver.style.color = 'var(--ink)'; why.textContent = side === 'long' ? 'For a long, the stop sits below entry and the target above.' : 'For a short, the stop sits above entry and the target below.'; out.innerHTML = ''; A.plan = null; draw(); return; }
-  const qty = risk/d, notional = qty*e, fees = notional*fee*2, sl = notional*slip*2, fund = notional*f*hrs*dir;
-  const cost = fees + sl + fund, gain = rw*qty - cost, loss = risk + cost, bad = loss + s*0.001*qty, rr = rw/d, margin = notional/lev;
-  const liq = side === 'long' ? e*(1 - 1/lev + 0.005) : e*(1 + 1/lev - 0.005), stopFirst = side === 'long' ? s > liq : s < liq;
+  const invalid = msg => {
+    ver.textContent = 'Check the numbers'; ver.style.color = 'var(--ink)'; why.textContent = msg;
+    out.innerHTML = ''; A.plan = null; draw();
+  };
+  if (pin.slice(1).some(id => $(id).value === '' || !Number.isFinite(v(id))) ||
+      Math.min(e,s,t,risk,acct) <= 0 || lev < 1 || Math.min(fee,slip,hrs) < 0)
+    return invalid('Use positive prices, account and budget, leverage of at least 1×, and nonnegative fees, slippage and hours.');
+  if (d <= 0 || rw <= 0) return invalid(side === 'long' ? 'A long needs stop < entry < target.' : 'A short needs target < entry < stop.');
+  if (hrs && !Number.isFinite(f)) return invalid('Funding unavailable. Set hours to zero for a calculation without funding.');
+  const {qty,notional,margin,gain,loss,bad,rr,net,fees,sl,fund,cost} =
+    paperEstimate({e,s,t,dir,risk,lev,fee,slip,hrs,f});
+  if (![qty,margin,gain,loss,bad,rr,net].every(Number.isFinite) || loss <= 0)
+    return invalid('Review the inputs. A positive estimated loss is required to compare reward and risk.');
   const twoR = e + 2*d*dir, lv = levelsOf(A);
   const block = lv.filter(p => dir > 0 ? (p > e*1.0005 && p < twoR) : (p < e*0.9995 && p > twoR)).sort((a,b) => (a-b)*dir)[0];
-  let verdict = 'VALID PRACTICE SETUP', color = 'var(--grn)', reason = `Target is ${rr.toFixed(2)}R away and nothing marked sits in the way of 2R.`;
+  let verdict = 'PAPER CHECKS MET', color = 'var(--grn)', reason = `Target is ${rr.toFixed(2)}R away and nothing marked sits in the way of 2R.`;
   if (rr < 2){ verdict = 'PASS'; color = 'var(--red)'; reason = `Target is only ${rr.toFixed(2)}R away. Your rule needs 2R.` + (block != null ? ` The level at ${fp(block)} is in the way.` : ''); }
   else if (block != null){ verdict = 'PASS'; color = 'var(--red)'; reason = `A level at ${fp(block)} sits ${(Math.abs(block - e)/d).toFixed(2)}R away, short of 2R.`; }
   if (cost/risk > 0.25){ reason += ` Costs eat ${(cost/risk).toFixed(2)}R.`; if (verdict !== 'PASS'){ verdict = 'PASS'; color = 'var(--red)'; } }
-  if (margin > acct) reason += ` Margin needed ($${margin.toFixed(0)}) is more than the account.`;
+  if (net < 2 && rr >= 2){ verdict = 'PASS'; color = 'var(--red)'; reason += ' After estimated costs the target falls below 2R.'; }
+  if (margin > acct || risk > acct || loss >= margin){
+    verdict = 'REVIEW MARGIN'; color = 'var(--red)';
+    reason = margin > acct ? 'Estimated initial margin exceeds the account.' : risk > acct ? 'Risk budget exceeds the account.' : 'The modeled stop loss uses all initial margin or more.';
+  }
   ver.textContent = verdict; ver.style.color = color; why.textContent = reason;
   const cell = (k, val, cls) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls||''}">${val}</div></div>`;
-  out.innerHTML = cell('Reward-to-risk (after costs ' + ((rw*qty - cost)/(risk + cost)).toFixed(2) + ')', rr.toFixed(2) + 'R') + cell('Size', `${qty < 1 ? qty.toPrecision(3) : qty.toFixed(2)} ${esc(BASE(A.sym))}`) + cell('Position value', '$' + notional.toFixed(0))
+  out.innerHTML = cell('After costs',net.toFixed(2)+'R') + cell('Before costs', rr.toFixed(2) + 'R') + cell('Size', `${qty < 1 ? qty.toPrecision(3) : qty.toFixed(2)} ${esc(BASE(A.sym))}`) + cell('Position value', '$' + notional.toFixed(0))
     + cell('Margin at ' + lev + '×', '$' + margin.toFixed(2))
     + cell('Move to stop', (d/e*100).toFixed(2) + '%') + cell('Move to target', (rw/e*100).toFixed(2) + '%')
-    + cell('Net gain at target', money(gain), 'up') + cell('Net loss at stop', money(-loss), 'dn') + cell('Loss if stop slips 0.1%', money(-bad), 'dn')
-    + cell('Costs', `${money(fees)} fees + ${money(sl)} slip ${fund >= 0 ? '+' : '−'} ${money(Math.abs(fund))} funding`, 'wrap');
+    + cell('Net at target', money(gain), gain >= 0 ? 'up' : 'dn') + cell('Net loss at stop', money(-loss), 'dn') + cell('Loss if stop slips 0.1%', money(-bad), 'dn')
+    + cell('Estimated costs at stop', `${money(fees)} fees + ${money(sl)} slip ${fund >= 0 ? '+' : '−'} ${money(Math.abs(fund))} funding`, 'wrap');
   A.plan = {e, s, t}; draw();
 }
-pin.forEach(id => $(id).addEventListener('input', () => { plan(false); if (['p_risk','p_fee','p_slip'].includes(id)){ renderQuick(); renderPlans(); } }));
+pin.forEach(id => $(id).addEventListener('input', () => { plan(false);  }));
 $('p_side').addEventListener('change', () => { if (!A || !A.sc) return; const side = $('p_side').value, s = side === 'long' ? A.sc.bull : A.sc.bear, e = +$('p_entry').value || s.trig; setPlan({side, entry:e, stop:s.inv, tgt:s.tgt}); plan(false); });
 $('p_reset').addEventListener('click', () => plan(true));
 
 /* ---------- chart ---------- */
 let tfv = '1h';
-function setTf(k){ tfv = k; [...$('tfsel').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === k)); draw(); if (A) tfTable(); }
-$('tfsel').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if (b) setTf(b.dataset.tf); });
+function setTf(k){ tfv = k; draw(); if (A) tfTable(); }
 $('tfAll').addEventListener('click', e => { const b = e.target.closest('[data-tf2]'); if (b) setTf(b.dataset.tf2); });
 const cv = $('cv'), probe = document.body.appendChild(Object.assign(document.createElement('span'), {hidden:true}));
 const col = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
@@ -1482,7 +1715,7 @@ function applyTick(q){
   const before = A.sc ? A.sc.px : +A.q.markPrice, px = +q.markPrice, now = Date.now(); if (!(px > 0)) return;
   A.q = Object.assign({}, A.q, q); A.tickAt = now;
   [['4h','c4'],['1h','c1'],['15m','c15'],['5m','c5']].forEach(([k, key]) => { const cs = A[key]; if (!cs || !cs.length) return; const ms = TFMS[k]; let l = cs[cs.length-1];
-    if (now >= l.t + ms){ l.closed = true; l = {t: Math.floor(now/ms)*ms, o: l.c, h: px, l: px, c: px, v: 0, closed: false}; cs.push(l); }
+    if (l.closed || now < l.t || now >= l.t + ms) return;
     l.c = px; l.h = Math.max(l.h, px); l.l = Math.min(l.l, px); });
   A.sc = scenarios(A);
   keepUi(typing => { RENDER_SKIP_TRADE = typing; try { render(); plan(false); renderKey(); } finally { RENDER_SKIP_TRADE = false; } });
@@ -1491,15 +1724,30 @@ function applyTick(q){
 let ticking = false, RENDER_SKIP_TRADE = false;
 async function tick(){
   if (document.hidden || ticking) return; ticking = true;
+  const sym = cur, id = generation;
   try {
-    if ((PG === 'home' || PG === 'plan') && A && A.sym === cur && !$('pg-' + PG).hidden){ const q = await quote(cur); if (A && A.sym === cur) applyTick(q); }
+    if (PG === 'home' || PG === 'plan'){
+      if ((!A || paused || !currentBars(A)) && !loading){
+        if (A && !paused) $('fresh').textContent = 'Checking the latest candle close…';
+        if (!paused || Date.now() >= retryAt) await load(sym);
+        return;
+      }
+      if (!paused && A?.sym === sym){
+        const q = await quote(sym);
+        if (id !== generation || sym !== cur || paused || !A) return;
+        if (!currentBars(A)){ if (!loading) await load(sym); return; }
+        applyTick(q);
+      }
+    }
     if (PG === 'home' || PG === 'watch') await refreshQuotes();
-  } catch(e){} finally { ticking = false; }
+  } catch(e){
+    if (id === generation && sym === cur && A) pauseMarket(E('delayed'));
+  } finally { ticking = false; }
 }
 
 /* ---------- toast, home-screen app ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 15000); }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 4200); }
 
 /* ---------- scanner ---------- */
 let SCAN = [], FLT = 'all';
@@ -1507,30 +1755,34 @@ const SQ = 0.00003;
 async function scanOne(s){
   const [q, k4, k1] = await Promise.all([quote(s), candles(s,'4h',120), candles(s,'1h',168)]);
   const a = {sym:s, q, c4:k4.cs, c1:k1.cs, st: structure(k4.cs, k1.cs, P)}; a.sc = scenarios(a);
-  let squeeze = null; const f = +q.fundingRate, ch = +q.change24h;
+  let squeeze = null, oiMissing = false; const f = +q.fundingRate, ch = +q.change24h;
   if ((f <= -SQ && ch > 0) || (f >= SQ && ch < 0)){
-    if (isCrypto(s)) try { const o = await oiHist(s), h = o.history, oc = (h[h.length-1].oiUsd/h[0].oiUsd - 1)*100; if (oc >= 2) squeeze = f < 0 ? 'Possible short squeeze' : 'Possible long squeeze'; } catch(e){}
+    if (!isCrypto(s)) oiMissing = true; else try { const o = await oiHist(s), h = o.history, oc = (h[h.length-1].oiUsd/h[0].oiUsd - 1)*100; if (!(h[0].oiUsd > 0 && h.at(-1).oiUsd > 0 && h.at(-1).t - h[0].t === 24*H1 && Date.now() - h.at(-1).t < 2*H1)) oiMissing = true;
+      else if (oc >= 2) squeeze = f < 0 ? 'Possible short squeeze' : 'Possible long squeeze'; } catch(e){ oiMissing = true; }
   }
-  return {s, q, st:a.st, sc:a.sc, squeeze};
+  return {s, q, st:a.st, sc:a.sc, oiMissing, squeeze};
 }
 function scanRows(){
   const key = r => r.st && !r.st.none && r.st.sig[0] ? r.st.sig[0].key : 'none';
   const has = (r, k) => r.st && !r.st.none && r.st.sig.some(x => x.key === k);
-  const flt = { all: () => true, reclaim: r => has(r,'reclaim'), held: r => has(r,'holdUp'), broke: r => has(r,'brokeDown') || has(r,'reject'), squeeze: r => !!r.squeeze, hl: r => has(r,'hlTurn') };
-  const rows = SCAN.filter(r => r.err || flt[FLT](r));
+  const verdict = r => overall({...r,sym:r.s}).label;
+  const flt = { all: () => true, SELL:r => verdict(r) === 'SELL', BUY:r => verdict(r) === 'BUY',
+    pending:r => has(r,'brokeDown') || has(r,'brokeUp'), reclaim: r => has(r,'reclaim'), held: r => has(r,'holdUp'), broke: r => has(r,'brokeDown') || has(r,'reject'), squeeze: r => !!r.squeeze, hl: r => has(r,'hlTurn') };
+  const rows = SCAN.filter(r => r.err ? FLT === 'all' : flt[FLT](r));
   if (!rows.length) return '<tr><td colspan="7" class="mut">No coin matches this filter in the last scan.</td></tr>';
   const pr = {reject:0, holdUp:0, brokeUp:1, brokeDown:1, contested:2, reclaim:2, hlTurn:3, hlWatch:4, none:5};
   rows.sort((a,b) => (a.err ? 9 : pr[key(a)]) - (b.err ? 9 : pr[key(b)]));
-  return rows.map(r => { if (r.err) return `<tr data-c="${esc(r.s)}"><td data-l="Coin"><b>${esc(r.s)}</b></td><td data-l="Status" colspan="6" class="mut">${esc(r.err)}</td></tr>`;
+  return rows.map(r => { if (r.err) return `<tr data-c="${esc(r.s)}"><td data-l="Coin"><button type="button" class="sm">${esc(r.s)}</button></td><td data-l="Status" colspan="6" class="mut">${esc(r.err)}</td></tr>`;
     const [lab, cls] = READ[key(r)], ch = +r.q.change24h, f = +r.q.fundingRate, ov = overall({sym:r.s, sc:r.sc, st:r.st, t1:null});
-    const sig = (r.squeeze ? `<b class="am">${esc(r.squeeze)}</b><br>` : '') + `<span class="${cls}">${esc(lab)}</span>`;
-    return `<tr data-c="${esc(r.s)}"><td data-l="Coin"><b>${esc(r.s)}</b></td><td data-l="Status"><b class="${ov.cls}">${esc(ov.label)}</b></td><td data-l="Signal">${sig}</td><td data-l="4h trend">${r.st.none ? '—' : esc(r.st.trend)}</td><td data-l="Price" class="r num">${fp(+r.q.markPrice)}</td><td data-l="24h" class="r num ${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%' : '—'}</td><td data-l="Funding/yr" class="r num">${isFinite(f) ? (f*100*24*365).toFixed(0) + '%' : '—'}</td></tr>`; }).join('');
+    const sig = (r.oiMissing ? '<span class="mut">24h OI unavailable</span><br>' : '') + (r.squeeze ? `<b class="am">${esc(r.squeeze)}</b><br>` : '') + `<span class="${cls}">${esc(lab)}</span>`;
+    return `<tr data-c="${esc(r.s)}"><td data-l="Coin"><button type="button" class="sm">${esc(r.s)}</button></td><td data-l="Status"><b class="${ov.cls}">${esc(ov.label)}</b></td><td data-l="Signal">${sig}</td><td data-l="4h trend">${r.st.none ? '—' : esc(r.st.trend)}</td><td data-l="Price" class="r num">${fp(+r.q.markPrice)}</td><td data-l="24h" class="r num ${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%' : '—'}</td><td data-l="Funding/h" class="r num">${isFinite(f) ? (f*100).toFixed(4) + '%' : '—'}</td></tr>`; }).join('');
 }
 $('scanGo').addEventListener('click', async () => {
-  $('scanGo').disabled = true; const list = coins.slice(); SCAN = []; let done = 0;
-  const work = async () => { while (list.length){ const s = list.shift(); try { SCAN.push(await scanOne(s)); } catch(e){ SCAN.push({s, err: errMsg(e)}); } $('scanStat').textContent = `${++done} of ${coins.length}`; } };
+  $('scanGo').disabled = true; const list = coins.slice(), total = list.length; SCAN = []; let done = 0;
+  $('scanTab').innerHTML = '<tr><td colspan="7">Checking closed candles…</td></tr>';
+  const work = async () => { while (list.length){ const s = list.shift(); try { SCAN.push(await scanOne(s)); } catch(e){ SCAN.push({s, err: errMsg(e)}); } $('scanStat').textContent = `${++done} of ${total}`; } };
   await Promise.all([work(), work(), work()]);
-  $('scanTab').innerHTML = scanRows(); $('scanStat').textContent = 'Scanned ' + fmtT.format(Date.now()) + ' PT'; $('scanGo').disabled = false;
+  $('scanTab').innerHTML = scanRows(); $('scanStat').textContent = `Snapshot · ${fmtT.format(Date.now())} PT · ${SCAN.filter(x => !x.err).length}/${total} loaded` + (SCAN.some(x => x.oiMissing) ? ' · Some squeeze checks unavailable' : ''); $('scanGo').disabled = false;
 });
 $('flt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; FLT = b.dataset.f; [...$('flt').children].forEach(x => x.setAttribute('aria-pressed', x === b)); if (SCAN.length) $('scanTab').innerHTML = scanRows(); });
 $('scanTab').addEventListener('click', e => { const tr = e.target.closest('tr'); const c = tr && tr.dataset.c; if (c){ pickCoin(c); go('home'); } });
@@ -1541,9 +1793,12 @@ chips(); route();
   ctxs('').then(m => { MARKETS = Object.keys(m).sort(); $('mkts').innerHTML = MARKETS.map(x => `<option value="${esc(x)}">`).join(''); if (!$('picker').hidden) renderPicker(); }).catch(() => {});
   events();
   await load(cur);
-  setInterval(() => { if (!document.hidden) load(cur); }, 60000);
+  setInterval(() => { if (!document.hidden && !loading && (!paused || Date.now() >= retryAt)) load(cur); }, 60000);
   setInterval(tick, 5000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && A && Date.now() - A.stored > 60000) load(cur); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading){
+      if (!A || !currentBars(A) || Date.now() - (A.tickAt || A.stored) > 20000){ pauseMarket(); load(cur); }
+      else tick();
+    } });
 })();
 }
 </script>

@@ -1,0 +1,10 @@
+# NAZ RADAR changes
+
+## 2026-12-25
+
+- Placed the two 4h levels, next 1h close, bid/ask split and timeframe trends above the chart. Added a closed-candle checklist and a Scan tab with SELL, BUY and retest filters.
+- Required strict swings and a true high-volume crossing. Reset failed retests and disallow a higher-low turn if the pullback touched the prior low.
+- Limited swing entries to the actual zone, with a completed 5m touch and trigger after the 15m swing confirmation. Require one agreeing faster timeframe, no opposing 15m trend and 2R to TP2 before costs.
+- Stopped live ticks from creating closed candles. Isolated concurrent coin loads, cleared failed feeds, restored cached news by symbol, reduced duplicate market requests and preserved unsaved guide values during refreshes.
+- Included modeled costs in paper sizing, separated net and gross R and added margin and input checks. Labeled projected guide levels and removed claims that Radar knows if a stop filled.
+- Added tests for both trading directions, data freshness, API failures and paper arithmetic. Retained existing storage keys, the ten-coin limit and Frankfurt deployment.
