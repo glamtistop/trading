@@ -33,9 +33,14 @@ export default async function handler(req, res) {
   try {
     const r = await fetchWithTimeout(HL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(built.body) });
     const text = await r.text();
-    if (!r.ok) return send(res, r.status >= 500 || r.status === 422 ? 400 : 502, { error: r.status === 429 ? 'rate_limited' : 'unknown_coin', upstream: r.status });
+    if (!r.ok) {
+      const status = r.status === 422 ? 400 : r.status === 429 ? 429 : 502;
+      const error = status === 400 ? 'unknown_coin' : status === 429 ? 'rate_limited' : 'upstream';
+      return send(res, status, { error, upstream: r.status });
+    }
     if (text === 'null') return send(res, 400, { error: 'unknown_coin' });
-    return send(res, 200, text, built.ttl);
+    // Limit cached market snapshots to their TTL, without serving stale quotes.
+    return send(res, 200, text, built.ttl, 0);
   } catch (e) {
     return send(res, 502, { error: 'upstream', detail: String(e.message || e) });
   }

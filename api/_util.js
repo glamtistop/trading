@@ -17,11 +17,11 @@ export async function getJSON(url, opts, ms) {
   return r.json();
 }
 
-export function send(res, status, body, cacheSeconds = 0) {
+export function send(res, status, body, cacheSeconds = 0, staleSeconds = cacheSeconds * 4) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (cacheSeconds > 0 && status === 200) {
-    res.setHeader('Cache-Control', `public, s-maxage=${cacheSeconds}, stale-while-revalidate=${cacheSeconds * 4}`);
+    res.setHeader('Cache-Control', `public, s-maxage=${cacheSeconds}, stale-while-revalidate=${staleSeconds}`);
   } else {
     res.setHeader('Cache-Control', 'no-store');
   }

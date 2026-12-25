@@ -38,6 +38,7 @@ test('hl: passes data through with an edge cache header; null means unknown coin
     await hl({ query: { type: 'ctx' } }, res);
     assert.equal(res.statusCode, 200);
     assert.match(res.headers['cache-control'], /s-maxage=3/);
+    assert.match(res.headers["cache-control"], /stale-while-revalidate=0/);
   }, async () => new Response('[{"universe":[]},[]]', { status: 200 }));
   await withFetch(async () => {
     const res = mockRes();
@@ -105,4 +106,16 @@ test('stats: maps Hyperliquid symbols and keeps the largest coin per symbol', as
     const j = JSON.parse(res.body);
     assert.equal(res.statusCode, 200); assert.equal(j.coins.BTC.mcap, 1); assert.match(res.headers['cache-control'], /s-maxage=600/);
   }, async (url) => { assert.match(String(url), /symbols=btc,pepe/); return new Response(JSON.stringify([{ symbol: 'btc', name: 'Bitcoin', market_cap: 1 }])); });
+});
+
+test('hl: upstream failures do not masquerade as missing coins', async () => {
+  for (const [status,expected,code] of [[500,502,'upstream'],[429,429,'rate_limited'],[422,400,'unknown_coin']]) {
+    await withFetch(async () => {
+      const res = mockRes();
+      await hl({query:{type:'ctx'}},res);
+      assert.equal(res.statusCode,expected);
+      assert.equal(JSON.parse(res.body).error,code);
+      assert.equal(res.headers['cache-control'],'no-store');
+    }, async () => new Response('{}',{status}));
+  }
 });
