@@ -1,21 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-
-// Execute the production rules without booting the page or calling a market.
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-function section(from, to) {
-  const i = html.indexOf(from), j = html.indexOf(to,i);
-  assert.ok(i >= 0 && j > i, from);
-  return html.slice(i,j);
-}
-const {swings,levelScan,neg,rvol,structure,baseRead,overall,strictRead,scenarios,swingPlan,higherLow,checklist,H1,H4,M15,M5} =
-  Function(section('/* ---------- engine','async function getJSON') +
-    section('const P = {k:', 'let A = null') + section('function atr(', 'const SWLAB') + section('function paperEstimate(', 'function plan(reset)') +
-    'return {swings,levelScan,neg,rvol,structure,baseRead,overall,strictRead,scenarios,swingPlan,higherLow,checklist,H1,H4,M15,M5}')();
+import { H1,H4,M15,M5,TFMS,neg,swings,trendOf,rvol,levelScan,higherLow,structure,fmtT,fmtD,pt,fp,fd,E,normalizeBars,P,READ,BASE,levelsOf,sideStatus,checklist,scenarios,strictRead,baseRead,currentBars,paperEstimate } from "../engine.js";
+const overall = a => strictRead(a,baseRead(a));
+const html = (await import('node:fs')).readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const section=(from,to)=>html.slice(html.indexOf(from),html.indexOf(to,html.indexOf(from)));
+const swingPlan = Function('atrSrc','fp','swings','neg','P','H4','M15','strictMode',
+  section('function atr(', 'const SWLAB')+';return swingPlan;')(null,fp,swings,neg,P,H4,M15,true);
 const bar = (t,c,v=10) => ({t,c,o:c,h:c+1,l:c-1,v,closed:true});
 const bars = (vs,tf) => vs.map((v,i)=>bar(i*tf,v));
-const P={k:2,volX:1.5,tol:0.3};
+
 const values=[100,101,108,103,100,96,99,101,106,104,101,95,98,100,101,104,102,100,94,97,98,99,100,101,102,103,103,103,103,103];
 test('swings require two completed neighbors and a strict extreme',()=>{
   const cs=bars([2,3,6,4,3],H4);
@@ -75,11 +68,6 @@ test('higher low must stay strictly above prior low, only on completed candles',
   assert.notEqual(higherLow(c,2).state,'turned');
 });
 
-const {paperEstimate,normalizeBars,currentBars} = Function(
-  section('const H1 =', 'const neg =')+section('const E = (code','async function getJSON')+
-  section('function normalizeBars(', 'const CTX =')+section('function currentBars(', 'async function core(')+
-  section('function paperEstimate(', 'function plan(reset)')+
-  'return {paperEstimate,normalizeBars,currentBars}')();
 test('bars are sorted, normalized and never promoted by elapsed wall time',()=>{
   const rows=bars([100,101,102],M5).reverse();
   const cs=normalizeBars(rows,M5,M5*2+50);
@@ -195,4 +183,16 @@ test('standalone higher low remains visible but cannot issue a strict BUY',()=>{
   assert.equal(baseRead(a).label,'BUY');
   assert.equal(overall(a).label,'WAIT');
   assert.match(overall(a).brief,/Higher low/);
+});
+
+import {assess} from '../paper.js';
+for(const d of [1,-1]) test('priority '+(d>0?'long':'short')+' needs 2x volume, 3R and a matching 5m trend',()=>{
+  const a=candidate(d),scan=d>0?a.st.res:a.st.sup;
+  a.t5=a.t1;
+  assert.equal(assess(a).priority,false);
+  scan.ev[0].rv=2;
+  assert.equal(assess(a).priority,true);
+  a.t5={dir:'mixed'};assert.equal(assess(a).priority,false);
+  a.t5=a.t1;a.st.sw4[1].p=100+d*3.5;
+  assert.ok(assess(a).net>=2);assert.equal(assess(a).priority,false);
 });

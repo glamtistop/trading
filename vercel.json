@@ -1,5 +1,6 @@
 {
   "regions": ["fra1"],
+  "git": { "deploymentEnabled": { "radar-paper-data": false } },
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },

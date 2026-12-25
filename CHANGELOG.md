@@ -1,5 +1,11 @@
 # NAZ RADAR changes
 
+## 2026-12-25 · Practice and priority pings
+
+- Added visual and optional sound alerts for aligned Strict retests with at least 2× volume and 3R. Stale, repeated and replay signals do not ping.
+- Shared one signal engine across Radar and a scheduled five-market paper model. Added next-open fills, risk limits, performance split by side, journal and a separate historical 24h replay.
+- Added on-device CSV review without logins or real orders. Added simulation, priority and import tests.
+
 ## 2026-12-25 · Strict signals
 
 - Enabled the same strict default on Radar, Plan and Scan. Added an explanation for each rejected setup, a calculator shortcut for qualifying setups and a saved Classic comparison option.
