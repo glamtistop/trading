@@ -7,7 +7,17 @@ A phone-first crypto futures study app. Pick a coin and it shows, in plain Engli
 ## Live updates
 While the page is open, the price refreshes every 5 seconds and moves the live candle on every chart; the status, coin bar, key data, swing trade, trade guide, plans and calculator results all recalculate with it. Full candles reload every minute. Open "why" sections stay open and the trade form isn't touched while you type. It pauses when the tab is in the background. Live mark ticks only update the chart's open candle. At an interval boundary the app requests a fresh snapshot and waits for the completed bar. If the latest close is missing, the quote fails, or the coin changes, the app hides the affected market view and plan until data returns. Retry is available on Radar and Plan. A missing order book clears the split. Unsubmitted guide edits stay in memory per coin until the page reloads.
 
-## Reading the signal
+## Strict signals (default)
+
+Radar, Plan and Scan share the same decision. Tap the Strict strip below the levels to see why a setup passed or is waiting. Under Settings, turn off Strict signals to compare the Classic rules described below. The preference stays on this device.
+
+- Strict starts with the Classic result and never upgrades WAIT. A higher low alone remains a watch condition. A volume-qualified break must have a successful retest in one of the last two completed 1h candles. The 4h, 1h and 15m trends must all point the same way.
+- The latest completed 5m close must be on the breakout side within 0.3% of the level. Missing 5m evidence since the retest, a lost level or a touched stop or target after confirmation blocks the call.
+- The reference stop is the farther of the scenario stop and 0.1% beyond the retest wick. The first confirmed swing beyond the break must offer at least 2R after 0.06% fees and 0.02% slippage per side. A projected target never qualifies. These fixed screening assumptions exclude funding. The paper calculator separately uses its own editable assumptions.
+- A qualified call shows the 5m close time, reference entry, stop and target. Plan → Check signal in calculator copies the reference prices. A live mark can differ from the last close. A scan is a snapshot. Rescan for updated prices and decisions.
+- Strict labels a separate 4h swing trigger as a study scenario. Only Classic can display ENTER NOW. Both modes are unbacktested.
+
+## Reading the Classic signal
 The strip above the chart shows the short and long break levels, their current stages, and the next 1h close in Pacific Time. Tap BUY, WAIT or SELL for the closed-candle evidence. Tap the B/S bar for resting order value and a separate breakdown of executed trades. The order book does not trigger a signal.
 
 A swing must be strictly higher or lower than both candles on each side. Confirmation requires the second following candle to close. For a breakout or breakdown the 1h close must cross the confirmed 4h level on at least 1.5 times the prior 20 candles’ average volume. A light crossing must reset before another attempt. A later retest must reach within 0.3% and finish on the breakout side. A 1h close back to or through the level cancels confirmation. A fresh 4h higher-low turn can independently confirm a long only if the pullback low stayed strictly above the prior swing low. Conflicting signals produce WAIT. These rules have not been backtested.

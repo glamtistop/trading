@@ -308,6 +308,12 @@ details summary{padding-block:10px}
   .levelstrip>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
   .chips .cc{flex:1}.fig:not(.swfig){min-height:410px}
 }
+#decision,#planSignal{width:100%;font-size:14px;line-height:1.45;text-align:left;background:var(--card);padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:500}
+#decision{margin-top:8px;display:flex;gap:10px;align-items:center}
+#decision b{color:var(--accent);font-size:12px;letter-spacing:.04em;flex:none}
+#decision span{flex:1}#decision::after{content:"›";font-size:20px;color:var(--mut)}
+#planSignal{margin-bottom:12px}#planSignal button{margin-top:8px}
+#tradeCheck{margin:10px 0}
 </style>
 </head>
 <body>
@@ -339,6 +345,7 @@ details summary{padding-block:10px}
 <div class="sec cbwrap" id="cbwrap">
   <div class="coinbar" id="coinbar"><span class="cbsym" id="symName">—</span><span class="cbpx num" id="price">—</span><span class="num" id="chg"></span><a href="#sec-setup" class="cbst am" id="cbStat" data-jump="sec-setup">…</a><a href="#sec-flow" class="cbflow" id="cbFlow" data-jump="sec-flow"></a></div>
   <div id="levels" class="levelstrip"></div>
+  <button type="button" id="decision" hidden></button>
 </div>
 <section class="sec" id="sec-chart" aria-label="Chart">
   <div class="tfall" id="tfAll" role="group" aria-label="Chart timeframe and trend"></div>
@@ -357,6 +364,7 @@ details summary{padding-block:10px}
 <section class="sec" id="sec-setup" aria-label="Buy, wait or sell">
   <div class="stat-big am" id="read" role="status">Loading…</div>
   <p id="readTxt" style="margin:6px 0 0;font-size:17px"></p>
+  <div id="tradeCheck" class="small mut"></div>
   <div id="evidence"></div>
   <p class="small" id="sig1h" style="margin:8px 0 0"></p>
   <div class="inst small mut" id="inst"></div>
@@ -374,6 +382,7 @@ details summary{padding-block:10px}
   <section class="sec" id="sec-plan" aria-label="Trade plan">
   <h2 class="homeonly">Trade plan <span class="mut pgcoin" data-coin></span></h2>
   <div class="seg sidesel" id="sidesel" role="group" aria-label="Which side you trade"><span class="small mut">I mostly trade:</span><button type="button" data-side="both" aria-pressed="false">Both sides</button><button type="button" data-side="short" aria-pressed="false">Short</button><button type="button" data-side="long" aria-pressed="false">Long</button></div>
+  <div id="planSignal"></div>
   <div class="card" id="mytrade"></div>
   <div class="card" id="quick"></div>
   <div class="card" id="shortplan" aria-live="polite"><h3>Short plan</h3><p class="small mut">Loading…</p></div>
@@ -434,9 +443,9 @@ details summary{padding-block:10px}
 
 <main class="page" id="pg-scan" hidden aria-label="Scanner">
   <section class="sec" id="sec-scan" aria-labelledby="h-scan">
-  <h2 id="h-scan">Coin scanner</h2>
+  <h2 id="h-scan">Coin scanner <span class="tag mut" id="scanMode"></span></h2>
   <p class="small mut">Runs the same rules on every coin in your watchlist. Add coins on the Watchlist page. Prices come from one shared Hyperliquid call, so scanning is quick.</p>
-  <div class="row"><button class="pri" id="scanGo" type="button">Scan watchlist</button><span class="small mut" id="scanStat"></span></div>
+  <div class="row"><button class="pri" id="scanGo" type="button">Scan watchlist</button><span class="small mut" id="scanStat" role="status"></span></div>
   <div class="row seg" id="flt" role="group" aria-label="Filter" style="margin-top:8px">
     <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="SELL" aria-pressed="false">SELL</button><button type="button" data-f="BUY" aria-pressed="false">BUY</button><button type="button" data-f="pending" aria-pressed="false">Retest pending</button><button type="button" data-f="reclaim" aria-pressed="false">Support reclaimed</button><button type="button" data-f="held" aria-pressed="false">Breakout held</button><button type="button" data-f="broke" aria-pressed="false">Support broke</button><button type="button" data-f="squeeze" aria-pressed="false">Possible squeeze</button><button type="button" data-f="hl" aria-pressed="false">Higher low turned</button>
   </div>
@@ -474,6 +483,9 @@ details summary{padding-block:10px}
 <div class="sheet" id="setsheet" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="shead"><h2 id="setTitle" style="margin:0">Settings</h2><button type="button" class="sm" id="setClose" aria-label="Close settings">✕</button></div>
   <div class="setbody">
+    <h3>Signal rules</h3>
+    <label class="setrow"><span>Strict signals</span><input type="checkbox" id="strictMode" class="sw" checked></label>
+    <p class="small mut">Strict requires a fresh break and retest, aligned trends and at least 2R to a marked swing after estimated trading costs. Turn off to study the original setups, including standalone higher lows.</p>
     <h3>Show on the pages</h3>
     <p class="small mut">Turn sections off to keep things simple. Your coins always show.</p>
     <div id="setList" class="setlist"></div>
@@ -844,7 +856,7 @@ const READ = {
   none:['No signal','mut',null,'No qualifying setup yet.']
 };
 const BASE = s => s.includes(':') ? s.split(':')[1] : s;
-function levelsOf(a){ const s1 = swings(a.c1.slice(-96), 2, H1); return (a.st.sw4 || []).concat(s1).map(x => x.p); }
+function levelsOf(a){ const s1 = swings(a.c1.filter(c => c.closed).slice(-96), 2, H1); return (a.st.sw4 || []).concat(s1).map(x => x.p); }
 function sideStatus(r, now){
   const ev = r.ev, le = ev[ev.length-1];
   if (r.st === 'held') return 'Confirmed';
@@ -889,11 +901,63 @@ function scenarios(a){
   };
   return {bull: mk('bull'), bear: mk('bear'), px};
 }
+let strictMode = store.get('sdl_strict', true) !== false;
 function overall(a){
+  const base = baseRead(a);
+  if (!strictMode) return {...base,brief:'Original setup rules'};
+  return strictRead(a,base);
+}
+
+// Filter confirmed structures using completed candles only. Live quotes are never entry evidence.
+function strictRead(a,base){
+  const {st,sc} = a;
+  const wait = (brief,txt=brief) => ({label:'WAIT',cls:'am',brief,txt});
+  if (!sc) return wait(st.none || 'Insufficient history');
+  if (base.label === 'WAIT'){
+    const conflict = sc.bull.status === 'Confirmed' && sc.bear.status === 'Confirmed';
+    if (conflict) return wait('Conflicting setups',base.txt);
+    const stages = [st.sup.st,st.res.st];
+    return wait(stages.includes('broken') ? 'Waiting for the retest' :
+      stages.includes('weak') ? 'Break lacks volume' : 'Waiting for a confirmed break',base.txt);
+  }
+  const long = base.label === 'BUY', dir = long ? 1 : -1, want = long ? 'up' : 'down';
+  const setup = long ? sc.bull : sc.bear, scan = long ? st.res : st.sup;
+  if (scan.st !== 'held') return wait('Higher low only · retest required',
+    `The higher low is worth watching. Strict mode still needs a high-volume 1h break above ${fd(st.R)} and a held retest.`);
+  const held = scan.ev.filter(x => x.e === 'held').at(-1);
+  if (!held || st.now-held.t > H1) return wait('Retest is too old','The retest is outside the last two completed 1h candles. Wait for a new setup.');
+  const off = [['4h',st.trend],['1h',a.t1?.dir],['15m',a.t15?.dir]].filter(([,d]) => d !== want);
+  if (off.length) return wait(`${off.map(([tf])=>tf).join(' / ')} trend mismatch`,
+    `The retest passed. Strict mode needs the 4h, 1h and 15m trends to point ${want}. Still waiting on ${off.map(([tf])=>tf).join(', ')}.`);
+  const close = held.t + H1;
+  const recent = a.c5.filter(b => b.closed && b.t + M5 >= close);
+  const last = recent.at(-1), retest = a.c1.find(c => c.t === held.t && c.closed);
+  if (!retest || !last || last.t + M5 < st.now + H1 || recent[0].t + M5 !== close || recent.some((b,i)=> i && b.t-recent[i-1].t !== M5))
+    return wait('Missing 5m or retest data');
+  const entry = last.c, level = setup.trig;
+  if (recent.some(b => (b.c-level)*dir <= 0)) return wait('Retest level lost','A completed 5m candle lost the retest level. Wait for a new setup.');
+  if ((entry-level)*dir > level*P.tol/100) return wait('Outside the entry zone',
+    `The last 5m close at ${fd(entry)} was more than ${P.tol}% past ${fd(level)}. Wait for a closer price.`);
+  const stop = long ? Math.min(setup.inv,retest.l*.999) : Math.max(setup.inv,retest.h*1.001);
+  const target = levelsOf(a).filter(p => (p-level)*dir > 0).sort((x,y)=>(x-y)*dir)[0];
+  if (!target) return wait('No marked target','There is no confirmed swing ahead. Strict mode excludes projected targets.');
+  if (!(stop > 0 && (entry-stop)*dir > 0 && (target-entry)*dir > 0) ||
+      recent.slice(1).some(b => long ? b.h >= target || b.l <= stop : b.l <= target || b.h >= stop))
+    return wait('Target or stop already reached','The price moved past a setup boundary. Wait for a fresh setup.');
+  // Stable per-side assumptions, independent of live funding and editable calculator inputs.
+  const net = paperEstimate({e:entry,s:stop,t:target,dir,risk:1,lev:1,fee:.0006,slip:.0002,hrs:0,f:0}).net;
+  const ratio = (Math.floor(net*100)/100).toFixed(2)+'R';
+  if (!Number.isFinite(net) || net < 2) return wait('Less than 2R after costs',
+    `The next swing at ${fd(target)} leaves ${ratio} after estimated fees and slippage. Strict mode requires 2R.`);
+  return {...base,brief:`${ratio} · 5m close ${fmtT.format(last.t+M5)} PT`,
+    txt:`The 4h, 1h and 15m trends agree. The retest held at ${fd(level)}. Last 5m close ${fd(entry)}, paper stop ${fd(stop)}, first swing target ${fd(target)} (${ratio}).`,
+    paper:{side:long ? 'long':'short',entry,stop,tgt:target}};
+}
+function baseRead(a){
   const sc = a.sc, st = a.st, sym = BASE(a.sym);
   if (!sc) return {label:'WAIT', cls:'am', txt: st.none || 'Not enough data.'};
   const bu = sc.bull.status === 'Confirmed', be = sc.bear.status === 'Confirmed';
-  if (bu && !be) return {label:'BUY', cls:'up', txt: sc.bull.via ? `${sym}'s 4h pullback held above the previous swing low (${fd(st.hl.L1)}) and a 4h candle closed back up, so the bounce setup is confirmed. It fails on a 4h close below ${fd(st.hl.pl)}. A 1h close above ${fd(sc.bull.trig)} would add a breakout.` : `${sym} closed above ${fd(sc.bull.trig)} on stronger volume and held it on the retest, so the breakout setup is confirmed. It fails on a 1h close back below ${fd(sc.bull.trig)}.`};
+  if (bu && !be) return {label:'BUY', cls:'up', txt: sc.bull.via ? `${sym}'s 4h pullback held above the previous swing low (${fd(st.hl.L1)}) and a 4h candle closed back up, so the bounce setup is confirmed. It fails on a 4h close below ${fd(st.hl.pl)}. The separate breakout still needs a held retest.` : `${sym} closed above ${fd(sc.bull.trig)} on stronger volume and held it on the retest, so the breakout setup is confirmed. It fails on a 1h close back below ${fd(sc.bull.trig)}.`};
   if (be && !bu) return {label:'SELL', cls:'dn', txt:`${sym} closed below ${fd(sc.bear.trig)} on stronger volume and was rejected on the retest, so the breakdown setup is confirmed. It fails on a 1h close back above ${fd(sc.bear.trig)}.`};
   if (bu && be) return {label:'WAIT', cls:'am', txt:'Both directions are confirmed. Wait for one setup to fail.'};
   if (st.sup.st === 'weak' || st.res.st === 'weak'){
@@ -905,7 +969,7 @@ function overall(a){
     return {label:'WAIT', cls:'am', txt:`The 1h break ${down ? 'below' : 'above'} ${level} had enough volume. Watch for a return within ${P.tol}% and a 1h close ${down ? 'below' : 'above'} that level.`};
   }
   const bounce = a.t1 && a.t1.dir === 'up' && st.trend === 'down';
-  return {label:'WAIT', cls:'am', txt: bounce ? `${sym} is bouncing on the 1-hour chart inside a 4-hour downtrend. A 1h close above ${fd(sc.bull.trig)} with a held retest would confirm the bounce; a close below ${fd(sc.bear.trig)} with a failed reclaim would confirm the drop.`
+  return {label:'WAIT', cls:'am', txt: bounce ? `${sym} is bouncing on the 1-hour chart inside a 4-hour downtrend. Watch for a strong 1h break and retest at ${fd(sc.bull.trig)} or ${fd(sc.bear.trig)}.`
     : `${sym} hasn't confirmed either way. Watch for a high-volume break below ${fd(sc.bear.trig)} or above ${fd(sc.bull.trig)}, then a retest.` };
 }
 
@@ -973,6 +1037,7 @@ function render(){
   const lastClose = A.c1.filter(c => c.closed).slice(-1)[0], age = (Date.now() - (lastClose.t + H1))/60000, stale = age > 75;
   $('inst').innerHTML = `<b>Hyperliquid</b> (public API) · ${esc(BASE(sym))}-USD perpetual contract · updated ${fmtT.format(A.stored)} PT · <span class="${stale ? 'dn' : 'up'}"><b>${stale ? 'STALE (last 1h close ' + Math.round(age) + ' min ago)' : 'LIVE'}</b></span> · BYDFi pair for comparison: ${esc(BASE(sym))}USDT.P`;
   $('fresh').innerHTML = `<span class="livedot" aria-hidden="true"></span>Live · price ${fmtS.format(A.tickAt || A.stored)} PT · candles ${fmtT.format(A.stored)} PT`;
+  renderDecision(ov);
   $('read').textContent = ov.label; $('read').className = 'stat-big ' + ov.cls; $('readTxt').textContent = ov.txt;
   document.querySelectorAll('[data-coin]').forEach(el => el.textContent = '· ' + BASE(sym));
   const sk = !A.st.none && A.st.sig[0] ? A.st.sig[0].key : 'none';
@@ -980,6 +1045,22 @@ function render(){
   renderEvidence(); tfTable(); if (!RENDER_SKIP_TRADE) renderTrade(); renderQuick(); renderPlans(); renderMini(); renderBar(); draw();
 }
 
+function renderDecision(ov){
+  const mode = strictMode ? 'STRICT' : 'CLASSIC';
+  $('decision').hidden = HIDE.includes('sec-setup');
+  $('decision').innerHTML = `<b>${mode}</b><span>${esc(ov.brief)}</span>`;
+  $('tradeCheck').textContent = strictMode ? 'Strict · 4h, 1h and 15m aligned · retest in the last two 1h candles · 5m close within 0.3% · 2R to the first marked swing. Assumes 0.06% fees and 0.02% slippage per side, before funding.' : 'Classic · Base setups only. Trend alignment and net 2R are not required.';
+  $('planSignal').innerHTML = `<b class="${ov.cls}">${ov.label}</b> · ${mode} · ${esc(ov.brief)}
+    <div class="small">${esc(ov.txt)}</div>` +
+    (ov.paper ? '<button type="button" class="sm" id="paperSignal">Check signal in calculator</button>' :
+      '<div class="small mut">The plans below are practice scenarios.</div>');
+}
+$('decision').onclick = () => jump('sec-setup');
+$('planSignal').onclick = e => {
+  if (e.target.id !== 'paperSignal' || !A) return;
+  const p = overall(A).paper;
+  if (p){ setPlan(p); plan(false); jump('sec-calc'); }
+};
 // Show the direction, exact close level and the outstanding confirmation together.
 function phase(r,down){
   return ({held:down ? 'Rejected' : 'Retest held',broken:'Retest pending',weak:'Weak break',pre:'Reset needed'})[r.st] || 'Awaiting break';
@@ -1138,6 +1219,9 @@ function swingPlan(a, side){
       x.state = ['IN ZONE · WAIT FOR 15M/5M TURN','am',bad15 ? 'The 15m trend still opposes this trade.' : 'Wait for at least one faster trend to agree.'];
     } else x.state = ['IN ZONE · WAIT FOR 15M/5M TURN', 'am', x.trig != null ? `Price is in the zone, but the faster charts haven't turned yet. Enter when a 5m candle closes ${L ? 'above' : 'below'} ${fp(x.trig)} (the last 15m swing ${L ? 'high' : 'low'}).` : 'Price is in the zone. Wait for the 15m and 5m to turn your way.'];
   }
+  if (strictMode && x.state[0] === 'ENTER NOW'){
+    x.state = ['SWING TRIGGER','am','The 5m swing trigger fired. Check the strict result above for the full setup.'];
+  }
   x.mtf = okN === 3 ? `All three faster charts point ${want}, in step with this trade.` : okN === 0 ? `None of the faster charts point ${want} yet, so the trade isn't ready.` : `${okN} of 3 faster charts point ${want}.`;
   return x;
 }
@@ -1239,13 +1323,14 @@ function tradeGuide(a, t){
   return {px, L, dir, tp1, tp2, projected:[!ahead[0],!ahead[1],!behind[0]], guard, sug, stop, userStop, pnl, pnlPct, R, tfs, agree, move, todo, path, state, usd: t.size > 0 ? pnl*t.size : null};
 }
 /* after a reset: which side looks better right now, and a box to check another coin */
-const SRANK = {'ENTER NOW':5, 'IN THE ZONE':4, 'IN ZONE · WAIT FOR 15M/5M TURN':4, 'BROKE, WAIT FOR RETEST':3, 'WAIT FOR PULLBACK':2, 'WAIT':2, 'WAIT FOR THE BREAK':1, 'TREND RUNNING':1, 'SETUP BROKEN':-3, 'RANGE BROKEN':-3};
+const SRANK = {'SWING TRIGGER':5, 'ENTER NOW':5, 'IN THE ZONE':4, 'IN ZONE · WAIT FOR 15M/5M TURN':4, 'BROKE, WAIT FOR RETEST':3, 'WAIT FOR PULLBACK':2, 'WAIT':2, 'WAIT FOR THE BREAK':1, 'TREND RUNNING':1, 'SETUP BROKEN':-3, 'RANGE BROKEN':-3};
 function sideScore(x){ return (SRANK[x.state[0]] ?? 1) + (x.trend === 'with' ? 2 : x.trend === 'range' ? 0.5 : 0) + 0.5*x.ltf.filter(t => t.ok === true).length + (x.rr2 >= 2 ? 1 : 0); }
 function nextTrade(){
   const ps = ['short','long'].map(sd => swingPlan(A, sd)).filter(Boolean); if (!ps.length) return '<p class="small mut">Not enough 4-hour data yet to compare sides.</p>' + coinBox();
   ps.forEach(x => x.score = sideScore(x)); ps.sort((a, b) => b.score - a.score);
-  const b = ps[0], o = ps[1], L = b.side === 'long', clean = b.score >= 4 && (!o || b.score - o.score >= 1);
+  const b = ps[0], o = ps[1], L = b.side === 'long', clean = !strictMode && b.score >= 4 && (!o || b.score - o.score >= 1);
   const line = x => `${SWLAB[x.pattern].toLowerCase()} · <span class="${x.state[1]}">${esc(x.state[0].toLowerCase())}</span> · enter near <b>${fd(x.entry)}</b>, stop ${fd(x.stop)}, TP1 ${fd(x.tp1)}, TP2 ${fd(x.tp2)} (${x.rr2.toFixed(1)}:1)`;
+  if (strictMode) return `<div class="small mut">4h swing scenarios for comparison</div>${ps.map(x => `<div class="small"><b>${x.side === 'short' ? 'Short' : 'Long'}</b> · ${esc(x.pattern)} · ${esc(x.state[0].toLowerCase())}</div>`).join('')}` + coinBox();
   return `<div class="mtbest">
     <div class="head"><b>${clean ? 'Better side right now' : 'No clear edge right now'}</b>${clean ? `<span class="tag ${L ? 'up' : 'dn'}">${L ? 'LONG' : 'SHORT'}</span>` : '<span class="tag am">WAIT</span>'}</div>
     <p class="small" style="margin:2px 0">${clean ? `<b class="${L ? 'up' : 'dn'}">${L ? 'Long' : 'Short'}:</b> ${line(b)}. <span class="mut">${esc(b.state[2])}</span>` : `Neither side has a clean setup on ${esc(BASE(A.sym))}. Best of the two is the <b>${b.side}</b>: ${line(b)}. Waiting, or checking another coin, is a fine choice.`}</p>
@@ -1406,6 +1491,8 @@ function ideas(a, side){
 function renderPlan(side){
   const box = $(side === 'short' ? 'shortplan' : 'longplan'), I = ideas(A, side), L = side === 'long';
   if (!I){ box.innerHTML = `<h3>${L ? 'Long' : 'Short'} plan</h3><p class="small mut">Not enough data yet.</p>`; return; }
+  if (strictMode && I.B.status[0] === 'CONFIRMED')
+    I.B.status = ['RETEST HELD','mut','This is one check. See the strict result above.'];
   const sym = BASE(A.sym);
   const idea = (x, k) => `<div style="border-top:2px solid var(--ink);padding-top:6px">
     <div class="head"><b>${esc(x.name)}</b><span class="tag ${x.status[1]}">${x.status[0]}</span></div>
@@ -1460,7 +1547,7 @@ function renderFlow(){
   else if (bookSell && trSell) read = 'Sell orders and recent selling both outweigh buying.';
   else if (bookBuy && trBuy) read = 'Buy orders and recent buying both outweigh selling.';
   else if (F.t && trSell && bookBuy) read = 'Traders are selling hard into a lot of waiting buy orders. Watch whether those buy orders hold or get eaten.';
-  else if (F.t && trBuy && bookSell) read = 'Traders are buying into a wall of sell orders. If the wall holds, that is where shorts like to step in.';
+  else if (F.t && trBuy && bookSell) read = 'Traders are buying into a wall of sell orders. Resting orders may be canceled before they trade.';
   else read = 'Roughly balanced right now. No edge from the flow.';
   $('flow').innerHTML = bar('Order book', F.book, `Waiting orders (${F.levels}): ${kUsd(F.bUsd)} to buy vs ${kUsd(F.aUsd)} to sell.`)
     + (F.t ? bar(`Last ${F.t.mins} min trades`, F.t.buy, `Who actually traded, by dollars: last ${F.t.n} trades (${kUsd(F.t.tot)}).`) : '')
@@ -1490,12 +1577,22 @@ const SECTIONS = [['sec-chart','Chart with levels'],['sec-key','Key data points'
 let HIDE = store.get('sdl_hide', []), TVX = store.get('sdl_tvx', 'BYDFI'), tvFor = null;
 function applyHidden(){
   SECTIONS.forEach(([id]) => { const el = $(id); if (el) el.hidden = HIDE.includes(id); });
+  $('decision').hidden = HIDE.includes('sec-setup');
   if (!HIDE.includes('sec-chart')) draw();
 }
 function renderSettings(){
   $('setList').innerHTML = SECTIONS.map(([id, nm]) => `<label class="setrow"><span>${esc(nm)}</span><input type="checkbox" class="sw" data-sec="${id}" ${HIDE.includes(id) ? '' : 'checked'} aria-label="Show ${esc(nm)}"></label>`).join('');
+  $('strictMode').checked = strictMode;
   $('tvEx').value = TVX;
 }
+$('strictMode').onchange = e => {
+  strictMode = e.target.checked; store.set('sdl_strict',strictMode);
+  if (A && !paused) keepUi(() => render());
+  if (SCAN.length) $('scanTab').innerHTML = scanRows();
+  updateScanMode();
+};
+function updateScanMode(){ $('scanMode').textContent = strictMode ? 'Strict' : 'Classic'; }
+updateScanMode();
 $('setList').addEventListener('change', e => { const id = e.target.dataset.sec; if (!id) return; HIDE = e.target.checked ? HIDE.filter(x => x !== id) : HIDE.concat(id); store.set('sdl_hide', HIDE); applyHidden(); });
 $('tvEx').addEventListener('change', () => { TVX = $('tvEx').value; store.set('sdl_tvx', TVX); tvFor = null; });
 $('setReset').addEventListener('click', () => { HIDE = []; store.set('sdl_hide', HIDE); applyHidden(); renderSettings(); });
@@ -1587,13 +1684,15 @@ applyHidden();
 /* ---------- calculator ---------- */
 const pin = ['p_side','p_entry','p_stop','p_tgt','p_acct','p_risk','p_lev','p_fee','p_slip','p_hrs'];
 function autoPlan(){
+  const signal = overall(A);
+  if (signal.paper && (SIDE === 'both' || signal.paper.side === SIDE)) return signal.paper;
   const sc = A.sc, px = sc ? sc.px : +A.q.markPrice, st = A.st;
   if (!sc) return {side:'long', entry:px, stop:px*0.98, tgt:px*1.04};
   const bu = sc.bull.status === 'Confirmed', be = sc.bear.status === 'Confirmed';
   let s;
   if (SIDE !== 'both'){ const x = swingPlan(A, SIDE); if (x) return {side:SIDE, entry:x.entry, stop:x.stop, tgt:x.tp2}; }
-  if (bu && !be){ s = sc.bull; return {side:'long', entry:px, stop:s.inv, tgt:s.tgt}; }
-  if (be && !bu){ s = sc.bear; return {side:'short', entry:px, stop:s.inv, tgt:s.tgt}; }
+  if (!strictMode && bu && !be){ s = sc.bull; return {side:'long', entry:px, stop:s.inv, tgt:s.tgt}; }
+  if (!strictMode && be && !bu){ s = sc.bear; return {side:'short', entry:px, stop:s.inv, tgt:s.tgt}; }
   const nearR = SIDE === 'long' || SIDE === 'both' && Math.abs(sc.bull.trig - px) <= Math.abs(sc.bear.trig - px) && st.trend !== 'down';
   s = nearR ? sc.bull : sc.bear; return {side: nearR ? 'long' : 'short', entry:s.trig, stop:s.inv, tgt:s.tgt};
 }
@@ -1753,28 +1852,29 @@ function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display 
 let SCAN = [], FLT = 'all';
 const SQ = 0.00003;
 async function scanOne(s){
-  const [q, k4, k1] = await Promise.all([quote(s), candles(s,'4h',120), candles(s,'1h',168)]);
-  const a = {sym:s, q, c4:k4.cs, c1:k1.cs, st: structure(k4.cs, k1.cs, P)}; a.sc = scenarios(a);
+  const a = await core(s), q = a.q;
+  if (!currentBars(a)) throw E('stale');
   let squeeze = null, oiMissing = false; const f = +q.fundingRate, ch = +q.change24h;
   if ((f <= -SQ && ch > 0) || (f >= SQ && ch < 0)){
     if (!isCrypto(s)) oiMissing = true; else try { const o = await oiHist(s), h = o.history, oc = (h[h.length-1].oiUsd/h[0].oiUsd - 1)*100; if (!(h[0].oiUsd > 0 && h.at(-1).oiUsd > 0 && h.at(-1).t - h[0].t === 24*H1 && Date.now() - h.at(-1).t < 2*H1)) oiMissing = true;
       else if (oc >= 2) squeeze = f < 0 ? 'Possible short squeeze' : 'Possible long squeeze'; } catch(e){ oiMissing = true; }
   }
-  return {s, q, st:a.st, sc:a.sc, oiMissing, squeeze};
+  return {...a,s,oiMissing,squeeze};
 }
 function scanRows(){
   const key = r => r.st && !r.st.none && r.st.sig[0] ? r.st.sig[0].key : 'none';
   const has = (r, k) => r.st && !r.st.none && r.st.sig.some(x => x.key === k);
-  const verdict = r => overall({...r,sym:r.s}).label;
+  const verdict = r => overall(r).label;
   const flt = { all: () => true, SELL:r => verdict(r) === 'SELL', BUY:r => verdict(r) === 'BUY',
     pending:r => has(r,'brokeDown') || has(r,'brokeUp'), reclaim: r => has(r,'reclaim'), held: r => has(r,'holdUp'), broke: r => has(r,'brokeDown') || has(r,'reject'), squeeze: r => !!r.squeeze, hl: r => has(r,'hlTurn') };
   const rows = SCAN.filter(r => r.err ? FLT === 'all' : flt[FLT](r));
   if (!rows.length) return '<tr><td colspan="7" class="mut">No coin matches this filter in the last scan.</td></tr>';
   const pr = {reject:0, holdUp:0, brokeUp:1, brokeDown:1, contested:2, reclaim:2, hlTurn:3, hlWatch:4, none:5};
-  rows.sort((a,b) => (a.err ? 9 : pr[key(a)]) - (b.err ? 9 : pr[key(b)]));
+  const rank = r => r.err ? 99 : verdict(r) === 'WAIT' ? 10+pr[key(r)] : 0;
+  rows.sort((a,b) => rank(a)-rank(b));
   return rows.map(r => { if (r.err) return `<tr data-c="${esc(r.s)}"><td data-l="Coin"><button type="button" class="sm">${esc(r.s)}</button></td><td data-l="Status" colspan="6" class="mut">${esc(r.err)}</td></tr>`;
-    const [lab, cls] = READ[key(r)], ch = +r.q.change24h, f = +r.q.fundingRate, ov = overall({sym:r.s, sc:r.sc, st:r.st, t1:null});
-    const sig = (r.oiMissing ? '<span class="mut">24h OI unavailable</span><br>' : '') + (r.squeeze ? `<b class="am">${esc(r.squeeze)}</b><br>` : '') + `<span class="${cls}">${esc(lab)}</span>`;
+    const [lab, cls] = READ[key(r)], ch = +r.q.change24h, f = +r.q.fundingRate, ov = overall(r);
+    const sig = (r.oiMissing ? '<span class="mut">24h OI unavailable</span><br>' : '') + (r.squeeze ? `<b class="am">${esc(r.squeeze)}</b><br>` : '') + `<span class="${cls}">${esc(lab)}</span>` + (strictMode ? `<br><span class="small mut">${esc(ov.brief)}</span>` : '');
     return `<tr data-c="${esc(r.s)}"><td data-l="Coin"><button type="button" class="sm">${esc(r.s)}</button></td><td data-l="Status"><b class="${ov.cls}">${esc(ov.label)}</b></td><td data-l="Signal">${sig}</td><td data-l="4h trend">${r.st.none ? '—' : esc(r.st.trend)}</td><td data-l="Price" class="r num">${fp(+r.q.markPrice)}</td><td data-l="24h" class="r num ${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%' : '—'}</td><td data-l="Funding/h" class="r num">${isFinite(f) ? (f*100).toFixed(4) + '%' : '—'}</td></tr>`; }).join('');
 }
 $('scanGo').addEventListener('click', async () => {
